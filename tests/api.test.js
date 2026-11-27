@@ -30,6 +30,7 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
  let client,board,task,approval,form,proposal,member,viewer;
  await t.test('saúde confirma o PostgreSQL',async()=>assert.equal((await req('/health')).body.database,'connected'));
  await t.test('API rejeita acesso anônimo',async()=>assert.equal((await req('/bootstrap','GET',undefined,'anon')).status,401));
+ await t.test('situação de e-mail exige autenticação e não devolve credenciais',async()=>{assert.equal((await req('/integrations/status','GET',undefined,'anon')).status,401);});
  await t.test('configuração inicial cria administrador sem senha padrão',async()=>{const r=await req('/auth/setup','POST',{name:'Administrador de teste',agency:'Agência de teste',email:'admin@example.test',password:'Teste-Local-12345'});assert.equal(r.status,201,JSON.stringify(r.body));assert.equal(r.body.role,'admin');assert.equal(r.body.password,undefined);assert.equal(r.body.password_hash,undefined);assert.match(r.headers.get('set-cookie'),/HttpOnly/i);assert.match(r.headers.get('set-cookie'),/SameSite=Lax/i);});
  await t.test('Blob privado exige sessão, destino autorizado e ticket válido antes de acessar storage',async()=>{
   const previous=process.env.BLOB_READ_WRITE_TOKEN;

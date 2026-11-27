@@ -164,6 +164,7 @@ export async function buildApp({runMigrations=true}={}) {
     if(!user)fail(401,'Sua sessão expirou. Entre novamente.'); req.user=user;next();
   });
   app.get('/api/auth/me',async(req,res)=>res.json(currentUser(req.user)));
+  app.get('/api/integrations/status',async(_req,res)=>res.json({resend:{configured:Boolean(process.env.RESEND_API_KEY&&process.env.MAIL_FROM)}}));
   installInternalServiceCatalog(app);
   installWorkspaceSettings(app);
   installRewards(app);
