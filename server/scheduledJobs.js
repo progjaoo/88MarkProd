@@ -8,7 +8,8 @@ import {cleanAbandonedUploads} from './blobStorage.js';
 export async function runScheduledJobs(){
   // Transaction-scoped lock works with Neon's transaction pooler too.
   return transaction(async db=>{
-    const {rows}=await db.query('SELECT pg_try_advisory_xact_lock(884499) AS locked');
+    // 884499 belongs to runAutomations; the outer scheduler must use its own lock.
+    const {rows}=await db.query('SELECT pg_try_advisory_xact_lock(884498) AS locked');
     if(!rows[0].locked)return {skipped:true,reason:'already-running'};
     const admin=(await db.query("SELECT * FROM users WHERE active AND role='admin' ORDER BY created_at LIMIT 1")).rows[0];
     if(!admin)return {skipped:true,reason:'no-admin'};

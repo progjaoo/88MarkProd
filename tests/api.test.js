@@ -46,6 +46,11 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
   }finally{if(previous===undefined)delete process.env.BLOB_READ_WRITE_TOKEN;else process.env.BLOB_READ_WRITE_TOKEN=previous;}
  });
  await t.test('configuração inicial não pode ser repetida',async()=>assert.equal((await req('/auth/setup','POST',{name:'Outra pessoa',agency:'Outra agência',email:'other@example.test',password:'Teste-Local-12345'})).status,409));
+ await t.test('agendador conclui rotinas sem colidir com a trava de automações',{timeout:10000},async()=>{
+  const {runScheduledJobs}=await import('../server/scheduledJobs.js');
+  const result=await runScheduledJobs();assert.deepEqual(result.errors,[]);
+  assert.ok(result.completed.includes('automations'));
+ });
  await t.test('senha incorreta e e-mail arbitrário não autenticam',async()=>{assert.equal((await req('/auth/login','POST',{email:'admin@example.test',password:'errada'},'bad')).status,401);assert.equal((await req('/auth/login','POST',{email:'unknown@example.test',password:'1234'},'bad')).status,401);});
  await t.test('origem externa não pode alterar dados autenticados',async()=>assert.equal((await req('/records/clients','POST',{title:'Bloqueado',status:'Ativo'},'admin',{Origin:'https://evil.example'})).status,403));
  await t.test('frontend estático do Craft recebe CORS com credenciais somente na origem prevista',async()=>{
