@@ -2,7 +2,7 @@ import {installPortalPeople} from './portalPeople.js';
 import {installPortalDelegation} from './portalDelegation.js';
 import {portalMailReady,sendPortalInvitation} from './portalMail.js';
 import multer from 'multer';
-import {unlink} from 'node:fs/promises';
+import {removeStoredFile as unlink} from './blobStorage.js';
 import {attachmentResponse} from './attachmentResponse.js';
 import {randomUUID} from 'node:crypto';
 import {z} from 'zod';

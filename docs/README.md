@@ -16,6 +16,7 @@ Comece por este índice e pelo [PROGRESS.MD](../PROGRESS.MD). Nenhuma funcionali
 | [Integrações](INTEGRACOES.md) | Provedores implementados, pendências e regras |
 | [Google Agenda, Tasks e Drive](GOOGLE_WORKSPACE.md) | OAuth, escopos, importação/exportação e Picker |
 | [Social Media: contexto de implementação](SOCIAL_MEDIA_CONTEXTO_IMPLEMENTACAO.md) | Levantamento de Instagram/Facebook, YouTube/TikTok, telas, APIs e planejamento |
+| [Arquivos privados em produção](ARMAZENAMENTO_BLOB.md) | Upload direto, permissões, limites e operação do Blob |
 | [Segurança](SEGURANCA.md) | Sessões, permissões, tokens, cofre e segredos |
 | [Login e recuperação de senha](PLANO_LOGIN_RECUPERACAO_SENHA.md) | AUTH-04: perfil responsável, fluxo, contratos, Resend e critérios de aceite |
 | [Qualidade e contribuição](QUALIDADE.md) | Build, testes isolados, revisão e documentação |

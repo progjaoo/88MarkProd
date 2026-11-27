@@ -11,7 +11,8 @@ import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 import multer from 'multer';
 import { randomUUID } from 'node:crypto';
-import { mkdir, unlink } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
+const unlink=removeStoredFile;
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { z } from 'zod';
@@ -41,6 +42,7 @@ import {clientOnboardingFacts} from './onboardingFacts.js';
 import {installWorkspaceSettings} from './workspaceSettings.js';
 import {installTwoFactor,consumeFactor} from './twoFactor.js';
 import {installPasswordRecovery} from './passwordRecovery.js';
+import {installBlobStorage,removeStoredFile} from './blobStorage.js';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const uploadDir=resolve(process.env.UPLOAD_DIR||resolve(root,'uploads'));
@@ -59,14 +61,14 @@ export async function buildApp({runMigrations=true}={}) {
   const app=express();
   app.disable('x-powered-by');
   if(process.env.VERCEL) app.set('trust proxy',1);
-  // Local disk is ephemeral on Vercel. Durable storage must be implemented before enabling uploads.
+  // Browser uploads go directly to private Blob; Functions accept only their small JSON tickets.
   if(process.env.VERCEL) app.use('/api',(req,res,next)=>{
     if(/^multipart\/form-data/i.test(req.headers['content-type']||''))
-      return res.status(503).json({error:'Uploads aguardam armazenamento permanente.'});
+      return res.status(503).json({error:'Use o envio direto de arquivos pelo aplicativo.'});
     next();
   });
   const pickerEnabled=Boolean(process.env.GOOGLE_PICKER_API_KEY);
-  app.use(helmet({referrerPolicy:{policy:pickerEnabled?'strict-origin-when-cross-origin':'no-referrer'},contentSecurityPolicy:{directives:{defaultSrc:["'self'"],scriptSrc:["'self'",...(pickerEnabled?['https://apis.google.com']:[])],styleSrc:["'self'","'unsafe-inline'"],imgSrc:["'self'",'data:','https:'],connectSrc:["'self'"],frameSrc:["'self'",...(pickerEnabled?['https://docs.google.com','https://drive.google.com','https://apis.google.com']:[])],upgradeInsecureRequests:null}},crossOriginEmbedderPolicy:false}));
+  app.use(helmet({referrerPolicy:{policy:pickerEnabled?'strict-origin-when-cross-origin':'no-referrer'},contentSecurityPolicy:{directives:{defaultSrc:["'self'"],scriptSrc:["'self'",...(pickerEnabled?['https://apis.google.com']:[])],styleSrc:["'self'","'unsafe-inline'"],imgSrc:["'self'",'data:','https:'],connectSrc:["'self'",...(process.env.BLOB_READ_WRITE_TOKEN?["https://*.blob.vercel-storage.com"]:[])],frameSrc:["'self'",...(pickerEnabled?['https://docs.google.com','https://drive.google.com','https://apis.google.com']:[])],upgradeInsecureRequests:null}},crossOriginEmbedderPolicy:false}));
   app.use(express.json({limit:'2mb'}));
   app.use('/api',(req,res,next)=>{
     res.set('Cache-Control','no-store');
@@ -77,7 +79,7 @@ export async function buildApp({runMigrations=true}={}) {
     if(origin&&!sameOrigin&&!allowed.has(origin))return next(Object.assign(new Error('Origem não autorizada.'),{status:403}));
     if(origin&&allowed.has(origin)){
       res.set('Access-Control-Allow-Origin',origin);res.set('Access-Control-Allow-Credentials','true');res.vary('Origin');
-      res.set('Access-Control-Allow-Headers','Content-Type');res.set('Access-Control-Allow-Methods','GET,POST,PUT,PATCH,DELETE,OPTIONS');
+      res.set('Access-Control-Allow-Headers','Content-Type,X-Direct-Upload');res.set('Access-Control-Allow-Methods','GET,POST,PUT,PATCH,DELETE,OPTIONS');
     }
     if(req.method==='OPTIONS')return res.sendStatus(204);
     next();
@@ -87,6 +89,8 @@ export async function buildApp({runMigrations=true}={}) {
   const publicLimit=rateLimit(publicRate);
   const agendaLimit=rateLimit(publicRate);
   installPasswordRecovery(app,{authLimit});
+  const uploadLimit=rateLimit({...publicRate,limit:100});
+  installBlobStorage(app,{uploadDir,limit:uploadLimit});
   installDrivePublic(app,{uploadDir,publicLimit});
   app.get('/api/health',async(_req,res)=>{await pool.query('SELECT 1');res.json({status:'ok',database:'connected',version:'1.0.0'});});
   app.get('/api/auth/status',async(_req,res)=>res.json({needsSetup:!(await pool.query('SELECT id FROM users LIMIT 1')).rowCount}));

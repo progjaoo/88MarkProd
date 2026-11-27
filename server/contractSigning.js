@@ -1,6 +1,6 @@
 import {z} from 'zod';
 import {randomUUID,createHash} from 'node:crypto';
-import {readFile} from 'node:fs/promises';
+import {readStoredFile as readFile} from './blobStorage.js';
 import {resolve} from 'node:path';
 import {pool,transaction,unpack} from './db.js';
 import {authorize,getRecord,audit} from './records.js';

@@ -3,6 +3,7 @@ import {closeRewardDay} from './rewards.js';
 import {runAutomations} from './workflows.js';
 import {runCadences} from './cadences.js';
 import {generateOpenEndedSeries} from './finance.js';
+import {cleanAbandonedUploads} from './blobStorage.js';
 
 export async function runScheduledJobs(){
   // Transaction-scoped lock works with Neon's transaction pooler too.
@@ -14,7 +15,8 @@ export async function runScheduledJobs(){
     const completed=[],errors=[];
     for(const [name,job] of [
       ['rewards',()=>closeRewardDay()],['automations',()=>runAutomations(admin)],
-      ['cadences',()=>runCadences(admin)],['finance-series',()=>generateOpenEndedSeries(admin)]
+      ['cadences',()=>runCadences(admin)],['finance-series',()=>generateOpenEndedSeries(admin)],
+      ['blob-cleanup',()=>cleanAbandonedUploads()]
     ]){
       try{await job();completed.push(name);}
       catch(error){console.error('Tarefa '+name+':',error.message);errors.push(name);}

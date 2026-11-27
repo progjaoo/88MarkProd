@@ -1,3 +1,4 @@
+import {ensureStoredLocal} from './blobStorage.js';
 import {guardSignedContract} from './contractSigning.js';
 import {awardTask,awardChecks} from './rewards.js';
 import {open} from 'node:fs/promises';
@@ -50,7 +51,7 @@ async function references(db, user, resource, data, recordId) {
     if(['asset','pdfAsset'].includes(field.type)&&data[field.key]){
       const image=(await db.query('SELECT resource,record_id,mime,filename FROM attachments WHERE id=$1',[data[field.key]])).rows[0];
       if(!image||image.resource!==resource||image.record_id!==recordId||!(field.type==='pdfAsset'?['application/pdf']:['image/png','image/jpeg','image/webp']).includes(image.mime))fail(422,'Selecione um arquivo válido anexado a este registro.');
-      if(field.type==='pdfAsset'){const file=await open(resolve(process.env.UPLOAD_DIR||'uploads',image.filename),'r');try{const header=Buffer.alloc(5);await file.read(header,0,5,0);if(header.toString()!=='%PDF-')fail(422,'O documento não contém um cabeçalho PDF válido.');}finally{await file.close();}}
+      if(field.type==='pdfAsset'){await ensureStoredLocal(image.filename);const file=await open(resolve(process.env.UPLOAD_DIR||'uploads',image.filename),'r');try{const header=Buffer.alloc(5);await file.read(header,0,5,0);if(header.toString()!=='%PDF-')fail(422,'O documento não contém um cabeçalho PDF válido.');}finally{await file.close();}}
     }
     if (field.type === 'ref' && data[field.key]) await getRecord(db,user,field.resource,data[field.key],'key');
     if (field.type === 'refs') for (const id of data[field.key] || []) await getRecord(db,user,field.resource,id,'key');

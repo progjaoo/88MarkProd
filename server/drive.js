@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { resolve, sep } from 'node:path';
-import { unlink } from 'node:fs/promises';
+import {removeStoredFile as unlink} from './blobStorage.js';
 import multer from 'multer';
 import { z } from 'zod';
 import { pool, transaction } from './db.js';

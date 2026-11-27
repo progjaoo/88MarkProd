@@ -3,6 +3,11 @@ export class ApiError extends Error { status:number; constructor(message:string,
 const apiBase=import.meta.env.VITE_API_BASE_URL || (['127.0.0.1','localhost'].includes(location.hostname)&&location.port==='56252'?`http://${location.hostname}:8088/api`:'/api');
 export const apiUrl=(path:string)=>apiBase+path;
 export async function api<T=any>(path:string, options:RequestInit={}):Promise<T>{
+  if(options.body instanceof FormData){
+    const {uploadBody}=await import('./directUpload');
+    const prepared=await uploadBody(path,options.body,apiBase);
+    if(prepared)options={...options,body:JSON.stringify(prepared),headers:{...options.headers,'Content-Type':'application/json','X-Direct-Upload':'1'}};
+  }
   const multipart=options.body instanceof FormData;
   const response=await fetch(apiUrl(path),{credentials:'include',...options,headers:{...(!multipart&&options.body?{'Content-Type':'application/json'}:{}),...options.headers}});
   if(!response.headers.get('content-type')?.includes('application/json'))throw new ApiError('O servidor não respondeu com JSON. Confira o endereço da API e os containers.',502);

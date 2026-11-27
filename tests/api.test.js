@@ -31,6 +31,19 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
  await t.test('saúde confirma o PostgreSQL',async()=>assert.equal((await req('/health')).body.database,'connected'));
  await t.test('API rejeita acesso anônimo',async()=>assert.equal((await req('/bootstrap','GET',undefined,'anon')).status,401));
  await t.test('configuração inicial cria administrador sem senha padrão',async()=>{const r=await req('/auth/setup','POST',{name:'Administrador de teste',agency:'Agência de teste',email:'admin@example.test',password:'Teste-Local-12345'});assert.equal(r.status,201,JSON.stringify(r.body));assert.equal(r.body.role,'admin');assert.equal(r.body.password,undefined);assert.equal(r.body.password_hash,undefined);assert.match(r.headers.get('set-cookie'),/HttpOnly/i);assert.match(r.headers.get('set-cookie'),/SameSite=Lax/i);});
+ await t.test('Blob privado exige sessão, destino autorizado e ticket válido antes de acessar storage',async()=>{
+  const previous=process.env.BLOB_READ_WRITE_TOKEN;
+  process.env.BLOB_READ_WRITE_TOKEN='vercel_blob_rw_test_test-only';
+  try{
+   assert.deepEqual((await req('/storage/config','GET',undefined,'anon')).body,{direct:true});
+   const input={type:'blob.generate-client-token',payload:{pathname:'files/'+randomUUID(),multipart:false,clientPayload:JSON.stringify({target:'/api/drive/files',name:'teste.txt',mime:'text/plain',size:5})}};
+   assert.equal((await req('/storage/upload','POST',input,'anon')).status,401);
+   input.payload.clientPayload=JSON.stringify({target:'/api/admin/invalid',name:'teste.txt',mime:'text/plain',size:5});
+   assert.equal((await req('/storage/upload','POST',input)).status,422);
+   assert.equal((await req('/drive/files','POST',{fields:{},uploads:[{field:'file',filename:randomUUID()}]},'admin',{'X-Direct-Upload':'1'})).status,422);
+   assert.equal((await pool.query('SELECT count(*)::int AS n FROM blob_upload_tickets')).rows[0].n,0);
+  }finally{if(previous===undefined)delete process.env.BLOB_READ_WRITE_TOKEN;else process.env.BLOB_READ_WRITE_TOKEN=previous;}
+ });
  await t.test('configuração inicial não pode ser repetida',async()=>assert.equal((await req('/auth/setup','POST',{name:'Outra pessoa',agency:'Outra agência',email:'other@example.test',password:'Teste-Local-12345'})).status,409));
  await t.test('senha incorreta e e-mail arbitrário não autenticam',async()=>{assert.equal((await req('/auth/login','POST',{email:'admin@example.test',password:'errada'},'bad')).status,401);assert.equal((await req('/auth/login','POST',{email:'unknown@example.test',password:'1234'},'bad')).status,401);});
  await t.test('origem externa não pode alterar dados autenticados',async()=>assert.equal((await req('/records/clients','POST',{title:'Bloqueado',status:'Ativo'},'admin',{Origin:'https://evil.example'})).status,403));

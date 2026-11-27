@@ -28,6 +28,13 @@ export async function migrate() {
     await db.query('CREATE INDEX IF NOT EXISTS staff_password_resets_user_created ON staff_password_resets(user_id,created_at DESC)');
     await db.query('CREATE INDEX IF NOT EXISTS staff_password_resets_expiry ON staff_password_resets(expires_at)');
     await db.query('INSERT INTO schema_migrations(version) VALUES(35) ON CONFLICT DO NOTHING');
+    await db.query(`CREATE TABLE IF NOT EXISTS blob_upload_tickets(
+      filename uuid PRIMARY KEY,actor text NOT NULL,target text NOT NULL,name text NOT NULL,mime text NOT NULL,
+      size bigint NOT NULL CHECK(size>0 AND size<=20971520),expires_at timestamptz NOT NULL,
+      created_at timestamptz NOT NULL DEFAULT now(),consumed_at timestamptz
+    )`);
+    await db.query('CREATE INDEX IF NOT EXISTS blob_upload_tickets_expiry ON blob_upload_tickets(expires_at)');
+    await db.query('INSERT INTO schema_migrations(version) VALUES(36) ON CONFLICT DO NOTHING');
     for (const mod of modules) {
       const table = tables[mod.key];
       await db.query(`CREATE TABLE IF NOT EXISTS ${table} (

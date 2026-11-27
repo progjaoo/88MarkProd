@@ -1,6 +1,6 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {createReadStream} from 'node:fs';
-import {unlink} from 'node:fs/promises';
+import {removeStoredFile as unlink} from './blobStorage.js';
 import multer from 'multer';
 import {z} from 'zod';
 import {transaction,unpack} from './db.js';
