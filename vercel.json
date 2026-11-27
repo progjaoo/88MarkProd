@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "npm ci && npm ci --prefix app",
+  "installCommand": "npm ci && npm ci --include=dev --prefix app",
   "buildCommand": "npm run build",
   "outputDirectory": "app/dist",
   "crons": [{"path": "/api/cron", "schedule": "* * * * *"}],
