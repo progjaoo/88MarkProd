@@ -1,0 +1,8 @@
+import {useState} from 'react';
+import {Check} from 'lucide-react';
+import './ColorPalette.css';
+const colorPresets=['#faa422','#e14b4b','#3fb56f','#4b9fe1','#a855f7','#ec4899','#eab308','#14b8a6','#6b7280'];
+export default function ColorPalette({value,onChange,label='Cor',disabled=false,presets=colorPresets}:{value:string;onChange:(value:string)=>void;label?:string;disabled?:boolean;presets?:string[]}){
+ const [draft,setDraft]=useState(value);const valid=/^#[0-9a-f]{6}$/i.test(draft);
+ return <div className="color-palette"><div className="color-palette-swatches" role="group" aria-label={label}>{presets.map(c=><button type="button" key={c} aria-label={'Usar a cor '+c} aria-pressed={value.toLowerCase()===c.toLowerCase()} style={{background:c}} disabled={disabled} onClick={()=>{setDraft(c);onChange(c);}}>{value.toLowerCase()===c.toLowerCase()&&<Check size={14}/>}</button>)}</div><div className="color-palette-custom"><label title="Escolher qualquer cor" className="color-palette-wheel"><input aria-label={'Escolher qualquer cor: '+label} type="color" disabled={disabled} value={valid?draft:'#faa422'} onChange={e=>setDraft(e.target.value)}/></label><input aria-label={'Código da cor: '+label} value={draft} maxLength={7} disabled={disabled} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();if(valid&&!disabled)onChange(draft.toLowerCase());}}} spellCheck={false}/><button type="button" disabled={disabled||!valid||draft.toLowerCase()===value.toLowerCase()} onClick={()=>onChange(draft.toLowerCase())}>+ Salvar cor</button></div>{draft&&!valid&&<small role="status">Use # e seis dígitos hexadecimais.</small>}</div>;
+}

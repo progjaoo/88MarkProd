@@ -1,0 +1,11 @@
+import {useState} from 'react';
+import {Search,BriefcaseBusiness,Check} from 'lucide-react';
+import PublicExperience from './PublicExperience';
+import {money} from '../lib/api';
+import {projectIcons,projectInk} from './projectSquadDesign';
+import '../pages/Services.css';
+import './PublicCatalog.css';
+export default function PublicServiceCatalog({record}:{record:any}){
+ const [query,setQuery]=useState(''),[category,setCategory]=useState('');const all=record.services||[],rows=all.filter((i:any)=>(!query||[i.title,i.description].join(' ').toLowerCase().includes(query.toLowerCase()))&&(!category||(i.category||'Sem categoria')===category));
+ return <PublicExperience className="public-catalog" agency={record.agency} title="Catálogo de serviços" print><section className="public-hero"><span className="public-eyebrow">SERVIÇOS</span><h1>{record.title||"Tabela de Serviços"}</h1><p>{record.intro||record.agency?.name}</p></section><section className="public-content-panel"><h2>Serviços disponíveis</h2><label className="search-input"><Search size={15}/><input aria-label="Buscar no catálogo" placeholder="Buscar serviço" value={query} onChange={e=>setQuery(e.target.value)}/></label><nav className="service-category-tabs" aria-label="Categorias do catálogo">{['',...new Set(all.map((i:any)=>i.category||'Sem categoria'))].map(c=><button type="button" key={String(c)} className="btn" aria-pressed={category===c} onClick={()=>setCategory(String(c))}>{String(c)||'Todas'}</button>)}</nav><div className="services-grid">{rows.map((i:any)=>{const Icon=projectIcons[i.icon as keyof typeof projectIcons]||BriefcaseBusiness;return <article className="service-card" key={i.id}><span className="service-icon" style={{background:i.color||'#e99a18',color:projectInk(i.color||'#e99a18')}}><Icon size={22}/></span><h2>{i.title}</h2><p>{i.description}</p>{record.showPrices!==false&&<strong>{money(Number(i.amount)||0)} <small>{i.cadence}</small></strong>}{i.audience&&<p>{i.audience}</p>}<ul>{i.inclusions?.map((s:string,index:number)=><li key={index}><Check size={13}/>{s}</li>)}</ul>{i.delivery&&<small>Prazo: {i.delivery}</small>}</article>;})}</div>{!rows.length&&<p className="empty">Nenhum serviço disponível com estes filtros.</p>}</section></PublicExperience>;
+}

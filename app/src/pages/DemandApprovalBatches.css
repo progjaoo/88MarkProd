@@ -1,0 +1,50 @@
+.demand-approval-composer{max-width:1080px}
+.demand-approval-composer>h1{display:flex;align-items:center;gap:12px;margin:14px 0 22px;font-size:clamp(25px,4vw,36px);line-height:1.2;font-weight:540}
+.demand-approval-composer>h1 svg{flex:none;color:var(--accent)}
+.demand-approval-composer .demand-batch-back{min-height:34px;padding:6px 12px}
+.demand-lot-form,.demand-lot-history,.demand-lot-result{background:var(--bg2);border:1px solid var(--line);border-radius:16px;margin:0 0 20px}
+.demand-lot-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;border-bottom:1px solid var(--line);padding:20px}
+.demand-lot-fields>div,.demand-lot-fields label,.demand-lot-draft-head label{min-width:0}
+.demand-lot-fields label,.demand-lot-draft-head label{display:grid;gap:6px;font-size:13px;font-weight:600}
+.demand-lot-fields label small{color:var(--muted);font-weight:400}
+.demand-lot-fields input,.demand-lot-draft-head input,.demand-lot-link input{width:100%;min-width:0}
+.demand-lot-label{display:block;margin-bottom:6px;font-size:13px;font-weight:600}
+.demand-lot-fields .ref-select-trigger{min-height:41px;border-radius:10px}
+.demand-lot-items{padding:16px 20px}
+.demand-lot-section-head,.demand-lot-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.demand-lot-items h2,.demand-lot-history h2,.demand-lot-result h2{display:flex;align-items:center;gap:8px;margin:0;font-size:17px}
+.demand-lot-items h2 span{padding:3px 7px;border-radius:6px;background:var(--bg3);font-size:12px}
+.demand-lot-items ol{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:14px}
+.demand-lot-draft{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;min-width:0}
+.demand-lot-draft-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px}
+.demand-lot-draft-head .demand-lot-icon{display:grid;place-items:center;min-height:40px;min-width:40px;padding:0;color:var(--muted)}
+.demand-lot-editor{min-width:0}
+.demand-lot-editor .rich-editable{overflow-wrap:anywhere}
+.demand-lot-attach-actions,.demand-lot-link{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.demand-lot-link input{flex:1 1 210px}
+.demand-lot-attach-actions .btn,.demand-lot-link .btn{font-size:12px;min-height:34px;padding:6px 10px}
+.demand-lot-attachments,.demand-lot-history ul,.demand-lot-result ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.demand-lot-attachments li,.demand-lot-history li,.demand-lot-result li{display:flex;align-items:center;gap:8px;min-width:0}
+.demand-lot-attachments li{background:var(--bg3);border-radius:8px;padding:4px 8px;font-size:12px}
+.demand-lot-attachments li span,.demand-lot-attachments li a{flex:1;overflow-wrap:anywhere}
+.demand-lot-attachments li button{display:grid;place-items:center;min-width:30px;min-height:30px;color:var(--text);background:transparent;border:0;border-radius:5px;cursor:pointer}
+.demand-lot-attachments svg{flex:none}
+.demand-lot-actions{border-top:1px solid var(--line);padding:14px 20px;font-size:13px}
+.demand-lot-history,.demand-lot-result{padding:18px 20px}
+.demand-lot-history-entry{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px}
+.demand-lot-history-entry summary{cursor:pointer;overflow-wrap:anywhere}
+.demand-lot-history-entry summary span,.demand-lot-history li small{display:block;color:var(--muted);font-size:12px;margin:4px 0}
+.demand-lot-history-entry ul,.demand-lot-result ul{margin-top:10px}
+.demand-lot-history li,.demand-lot-result li{justify-content:space-between;flex-wrap:wrap;background:var(--bg3);border-radius:7px;padding:7px 9px;font-size:13px}
+.demand-lot-history li>div,.demand-lot-result li strong{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}
+.demand-lot-result h2{overflow-wrap:anywhere}
+.demand-lot-result h2 svg{flex:none}
+.demand-approval-composer button:focus-visible,.demand-approval-composer a:focus-visible,.demand-approval-composer summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:600px){
+ .demand-lot-fields{grid-template-columns:minmax(0,1fr);padding:14px}
+ .demand-lot-items,.demand-lot-actions,.demand-lot-history,.demand-lot-result{padding:14px}
+ .demand-lot-draft{padding:10px}
+ .demand-lot-actions .btn{width:100%;justify-content:center}
+}
+.demand-lot-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+#demand-lot-history-heading{scroll-margin-top:80px}

@@ -1,0 +1,14 @@
+import {z} from 'zod';
+import {randomUUID} from 'node:crypto';
+import {pool,transaction} from './db.js';
+import {authorize,listRecords,audit} from './records.js';
+import {moduleMap} from '../shared/catalog.js';
+import {normaliseTags} from '../shared/tags.js';
+import {fail} from './security.js';
+function permit(user,resource,write=false){if(!moduleMap[resource]?.fields.some(f=>f.type==='tagList'))fail(404,'Etiquetas indisponíveis.');authorize(user,resource,write);}
+const body=z.object({name:z.string().trim().min(1).max(80),color:z.string().regex(/^#[\da-fA-F]{6}$/)}).strict();
+export function installLabels(app){
+ app.get('/api/labels/:resource',async(req,res)=>{const resource=req.params.resource;permit(req.user,resource);const catalog=(await pool.query('SELECT id,name,color,version FROM tag_catalog WHERE resource=$1 ORDER BY lower(name)',[resource])).rows;const names=new Set(catalog.map(t=>t.name.toLowerCase()));for(const row of await listRecords(req.user,resource))for(const tag of normaliseTags(row.tags))if(!names.has(tag.name.toLowerCase())){catalog.push({...tag,id:null,version:0});names.add(tag.name.toLowerCase());}res.json(catalog);});
+ app.post('/api/labels/:resource',async(req,res)=>{const resource=req.params.resource;permit(req.user,resource,true);const input=body.parse(req.body);const out=await transaction(async db=>{await db.query('SELECT pg_advisory_xact_lock(884512)');if((await db.query('SELECT id FROM tag_catalog WHERE resource=$1 AND lower(name)=lower($2)',[resource,input.name])).rowCount)fail(409,'Já existe uma etiqueta com esse nome.');const row=(await db.query('INSERT INTO tag_catalog(id,resource,name,color,created_by) VALUES($1,$2,$3,$4,$5) RETURNING id,name,color,version',[randomUUID(),resource,input.name,input.color,req.user.id])).rows[0];await audit(db,req.user,'label_create',resource,row.id);return row;});res.status(201).json(out);});
+ app.put('/api/labels/:resource/:id',async(req,res)=>{const resource=req.params.resource;permit(req.user,resource,true);const {version,...input}=z.object({version:z.number().int().positive(),...body.shape}).strict().parse(req.body),id=z.uuid().parse(req.params.id);const out=await transaction(async db=>{await db.query('SELECT pg_advisory_xact_lock(884512)');const old=(await db.query('SELECT * FROM tag_catalog WHERE id=$1 AND resource=$2 FOR UPDATE',[id,resource])).rows[0];if(!old)fail(404,'Etiqueta indisponível.');if(old.version!==version)fail(409,'A etiqueta mudou. Atualize antes de salvar.');if((await db.query('SELECT id FROM tag_catalog WHERE resource=$1 AND lower(name)=lower($2) AND id<>$3',[resource,input.name,id])).rowCount)fail(409,'Já existe uma etiqueta com esse nome.');const row=(await db.query('UPDATE tag_catalog SET name=$2,color=$3,version=version+1 WHERE id=$1 RETURNING id,name,color,version',[id,input.name,input.color])).rows[0];await audit(db,req.user,'label_update',resource,id);return row;});res.json(out);});
+}

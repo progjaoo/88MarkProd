@@ -1,0 +1,8 @@
+.search-field{display:flex;align-items:center;gap:9px;flex:0 0 40px;height:40px;min-height:40px;max-height:40px;min-width:0;width:100%;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg2);color:var(--muted);margin:0}
+.search-field>svg{flex:0 0 15px}
+.search-field>input{flex:1;min-width:0;width:100%;padding:0;border:0;border-radius:0;outline:0;background:transparent;color:var(--text);font-size:12px;height:100%}
+.search-field>input::placeholder{color:var(--muted)}
+.search-field:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.search-field-dark{background:var(--panel-2);color:var(--panel-muted);border-color:transparent}
+.search-field-dark>input{color:var(--panel-ink)}
+.search-field-dark>input::placeholder{color:var(--panel-muted)}

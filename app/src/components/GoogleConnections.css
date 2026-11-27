@@ -1,0 +1,8 @@
+.modal.google-connection-modal{width:min(520px,calc(100% - 24px))}
+.google-modal-body{display:grid;gap:16px;margin:12px 0 20px;font-size:13px}
+.google-modal-body p{margin:0;overflow-wrap:anywhere}
+.google-modal-card,.google-modal-permissions{display:flex;align-items:flex-start;gap:12px;border-radius:14px;padding:14px;background:var(--bg3)}
+.google-modal-card svg,.google-modal-permissions svg{flex:none;color:var(--accent)}
+.google-modal-card strong{overflow-wrap:anywhere}
+.google-modal-card p{color:var(--muted);margin-top:4px}
+.google-modal-management{display:flex;flex-wrap:wrap;align-items:center;gap:8px}

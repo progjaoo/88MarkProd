@@ -1,0 +1,7 @@
+import {useState} from 'react';
+import Modal from './Modal';
+import {apiUrl} from '../lib/api';
+export default function ApprovalMedia({files=[],url}:{files?:{id:string;name:string}[];url:(id:string)=>string}){
+ const [expanded,setExpanded]=useState<{name:string;src:string}|null>(null);
+ return <div className="approval-media">{files.map(file=>{const download=apiUrl(url(file.id));const src=download+'?preview=1';return <figure key={file.id}>{/\.(png|jpe?g|webp|gif)$/i.test(file.name)?<button type="button" className="approval-image" aria-label={'Ampliar '+file.name} onClick={()=>setExpanded({name:file.name,src})}><img src={src} alt={file.name} loading="lazy"/></button>:/\.(mp4|webm|mov)$/i.test(file.name)?<video controls preload="metadata" src={src} aria-label={file.name}/>:null}<figcaption><a className="attachment" href={download} target="_blank" rel="noreferrer">{file.name}</a></figcaption></figure>;})}{expanded&&<Modal wide title={expanded.name} onClose={()=>setExpanded(null)}><img style={{display:'block',maxWidth:'calc(100% - 56px)',maxHeight:'70vh',objectFit:'contain'}} src={expanded.src} alt={expanded.name}/></Modal>}</div>;
+}

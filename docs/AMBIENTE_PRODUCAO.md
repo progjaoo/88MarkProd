@@ -1,0 +1,30 @@
+# Variáveis e contas necessárias
+
+Nunca use prefixo VITE_ para segredos: valores VITE_ podem ir para o navegador.
+
+| Variável | Uso | Onde configurar |
+|---|---|---|
+| DATABASE_URL | Neon pooled com TLS | Vercel, somente servidor |
+| DATABASE_URL_UNPOOLED | Neon direto para migrations/backup | Ambiente de release confiável; não necessário no runtime |
+| PUBLIC_ORIGIN | URL HTTPS canônica do sistema | Vercel |
+| COOKIE_SECURE | true em HTTPS | Vercel |
+| VAULT_MASTER_KEY | 32 bytes em base64url; cofre | Vercel; backup seguro |
+| LINK_MASTER_KEY | 32 bytes em base64url; tokens/OAuth/links | Vercel; backup seguro |
+| CRON_SECRET | Segredo aleatório do agendador | Vercel e scheduler |
+| SETUP_TOKEN | Proteção temporária da criação inicial | Vercel e shell de bootstrap; remover depois |
+| BOOTSTRAP_NAME/AGENCY/EMAIL/PASSWORD | Dados do primeiro administrador | Apenas shell local para npm run admin:setup; nunca CI/build |
+| CORS_ALLOWED_ORIGINS | Origens adicionais exatas, separadas por vírgula | Opcional; vazio com mesmo domínio |
+| RESEND_API_KEY | Envio externo | Vercel; configurar por último |
+| MAIL_FROM | Nome e e-mail verificado no domínio de envio | Vercel; um domínio sozinho não é um remetente |
+| GOOGLE_DRIVE_CLIENT_ID/SECRET | OAuth Drive por usuário | Vercel |
+| GOOGLE_CALENDAR_CLIENT_ID/SECRET | OAuth Calendar | Vercel |
+| GOOGLE_OAUTH_REDIRECT_URI | https://DOMINIO/api/integrations/google/callback | Vercel e Google Console |
+| GOOGLE_PICKER_API_KEY | Chave restrita por API e referrer | Vercel; é enviada ao Picker pelo fluxo existente |
+| GOOGLE_PICKER_PROJECT_NUMBER | Número do projeto Google | Vercel |
+| UPLOAD_DIR | /tmp interno da Function, nunca armazenamento permanente | Definido no adaptador; não habilita anexos |
+
+Para gerar chaves novas em instalação nova: node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))". Rodar separadamente para cada chave e guardar fora do Git. Se migrar dados, preservar as chaves de origem em vez de gerar novas.
+
+Necessário do responsável: projeto/região Neon, banco/branch de cada ambiente, domínio desejado, conta/plano Vercel, armazenamento durável dos arquivos, frequência de tarefas, configuração Google e depois remetente/chave Resend. Não enviar chaves ou senhas no chat.
+
+Para AUTH-04, a chave existente identificada na conta é markt-prod. Esse nome não é o segredo e não deve ser colocado como valor de RESEND_API_KEY. A API do Resend lista o nome/ID, mas não recupera o segredo de uma chave antiga. Inserir o valor guardado pelo proprietário no .env local ignorado e, depois, nas Environment Variables do servidor Vercel. MAIL_FROM continua obrigatório; não há remetente definido só por ter um domínio. Nenhuma chave foi criada/substituída por esta tarefa.

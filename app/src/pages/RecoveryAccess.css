@@ -1,0 +1,10 @@
+.access-forgot,.recovery-back{display:inline-flex;align-items:center;gap:6px;margin-top:20px;font-size:13px;text-decoration:underline;text-underline-offset:3px;color:var(--text)}
+.recovery-back{color:var(--muted)}
+.recovery-success p,.recovery-error p{font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.recovery-success>svg{color:var(--success,#238452);width:34px;height:34px;margin:8px 0}
+.recovery-symbol{width:84px;height:84px;border-radius:24px;display:grid;place-items:center;background:#ffffff88;margin-top:28px}
+.recovery-layout .access-form input{width:100%}
+.recovery-layout .access-form .error{margin:0}
+.recovery-layout .access-submit{white-space:normal;min-height:44px;height:auto;text-align:left;gap:10px}
+.recovery-layout .access-submit svg{flex-shrink:0}
+@media(max-width:600px){.recovery-layout{padding:12px}.recovery-layout .access-main{padding:20px 16px}.recovery-layout .access-form{padding:34px 0}.recovery-layout .access-form h1{font-size:28px}}

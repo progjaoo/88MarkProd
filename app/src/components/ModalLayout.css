@@ -1,0 +1,24 @@
+/* Keep the document position and gutter while any native modal is open.
+   :has also handles nested dialogs and coexists with the mobile drawer lock. */
+html{scrollbar-gutter:stable}
+html:has(dialog.modal[open]),html:has(dialog.modal[open]) body{overflow:hidden!important;overscroll-behavior:none}
+dialog.modal,dialog.modal *, .ref-popover{overscroll-behavior:contain}
+dialog.modal{box-sizing:border-box;min-width:0;max-width:calc(100vw - 24px)}
+dialog.modal .modal-head{min-width:0;gap:12px}
+dialog.modal .modal-head h2{min-width:0;overflow-wrap:anywhere}
+dialog.modal .modal-head-actions{flex-shrink:0}
+dialog.modal .ref-modal-body,dialog.modal fieldset,dialog.modal form{min-width:0}
+dialog.modal input,dialog.modal textarea,dialog.modal .ref-select{max-width:100%;box-sizing:border-box}
+@media(max-width:760px){
+ dialog.approval-schedule-dialog>.approval-schedule-body{grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;padding:16px 20px;gap:20px}
+ dialog.approval-schedule-dialog .approval-schedule-preview{min-height:0;width:100%;max-width:304px;justify-self:center}
+ dialog.approval-schedule-dialog .approval-schedule-controls{min-width:0}
+}
+@media(max-width:480px){
+ dialog.modal{max-width:calc(100vw - 12px);max-height:calc(100dvh - 16px)}
+ dialog.modal .ref-modal-footer{flex-wrap:wrap;gap:8px}
+ dialog.modal .task-compose-properties{grid-template-columns:minmax(0,1fr)}
+ dialog.modal .post-review-mode .approval-decisions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ dialog.modal .ref-two-fields{grid-template-columns:minmax(0,1fr)}
+ dialog.modal .approval-schedule-preview-caption{min-height:0}
+}

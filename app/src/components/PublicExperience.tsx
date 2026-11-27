@@ -1,0 +1,9 @@
+import {accentInk} from '../../../shared/colorContrast.js';
+import {useState,type ReactNode} from 'react';
+import {Moon,Sun,Printer,Link2} from 'lucide-react';
+import './PublicExperience.css';
+export default function PublicExperience({agency,title,children,print=false,className=''}:{agency?:{name?:string;logoDataUrl?:string;brand?:{accent?:string;horizontalLight?:string;horizontalDark?:string}};title:string;children:ReactNode;print?:boolean;className?:string}){
+ const [dark,setDark]=useState(()=>localStorage.getItem('m88_public_theme')==='dark');
+ const logo=(dark?agency?.brand?.horizontalDark:agency?.brand?.horizontalLight)||agency?.brand?.horizontalLight||agency?.logoDataUrl;
+ return <div className={'public-experience '+className} data-theme={dark?'dark':'light'} style={agency?.brand?.accent?{'--accent':agency.brand.accent,'--accentText':accentInk(agency.brand.accent)} as React.CSSProperties:undefined}><div className="public-container"><header className="public-header"><a href="#documento" className="public-brand">{logo?<img className="public-agency-logo" src={logo} alt={agency?.name||'Agência'}/>:<span className="public-brand-symbol">88M</span>}<span><strong>{agency?.name||'88MarkPro'}</strong><small>{title}</small></span></a><div className="row">{print&&<button type="button" className="btn" onClick={()=>window.print()}><Printer size={15}/>Imprimir / PDF</button>}<button type="button" className="icon-btn" aria-label={dark?'Mudar para tema claro':'Mudar para tema escuro'} onClick={()=>{setDark(!dark);localStorage.setItem('m88_public_theme',dark?'light':'dark');}}>{dark?<Sun size={18}/>:<Moon size={18}/>}</button></div></header><main id="documento">{children}</main><footer className="public-footer"><Link2 size={13}/> Compartilhado por {agency?.name||'sua agência'} · 88MarkPro</footer></div></div>;
+}

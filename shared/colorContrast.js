@@ -1,0 +1,1 @@
+export function accentInk(hex){if(!/^#[0-9a-f]{6}$/i.test(hex||''))return '#151515';const rgb=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),l=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];return (l+.05)/.05>=1.05/(l+.05)?'#000000':'#ffffff';}

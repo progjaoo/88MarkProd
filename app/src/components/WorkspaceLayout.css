@@ -1,0 +1,74 @@
+/* The shell stays in document flow on desktop. Only contained boards/tables
+   scroll horizontally; a closed mobile drawer never consumes content width. */
+.workspace>.workspace-body{min-width:0;max-width:100%}
+.workspace>.workspace-body>.workspace-content{min-width:0}
+.workspace>.workspace-body>.topbar{min-height:66px;flex-shrink:0;gap:12px}
+.workspace-header-start,.workspace-header-actions{min-width:0;flex-wrap:nowrap}
+.workspace-header-start{flex:1}
+.workspace-header-actions{flex-shrink:0}
+.workspace-mobile-brand,.workspace-mobile-search{display:none}
+.production-brand-mark{display:none}
+.workspace .production-brand>a{min-width:0}
+.workspace .production-brand-wordmark>span{color:var(--accent)}
+.workspace .production-brand-wordmark{color:var(--text)}
+.workspace .production-profile>span:nth-child(2){min-width:0}
+.workspace .production-profile strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.workspace .production-heading{min-width:0}
+.workspace .production-heading h1{min-width:0;flex-wrap:wrap}
+.workspace .production-heading h1>svg{flex-shrink:0}
+.workspace .production-toolbar>.ref-select{max-width:100%}
+.workspace .production-toolbar .search-input{min-width:min(180px,100%)}
+.workspace .record-grid{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+@media(min-width:801px){
+ .workspace>.sidebar:has(.production-sidebar){position:sticky;inset:auto;top:var(--sidebar-sticky-top,0px);align-self:flex-start;flex-shrink:0;overflow:visible;min-height:100dvh;max-height:none;width:268px;padding:16px 12px}
+ .workspace:has(.production-sidebar)>.workspace-body{margin-left:0}
+ .workspace>.sidebar>.production-sidebar{min-height:calc(100dvh - 32px)}
+ .workspace>.sidebar:has(.is-collapsed){width:104px}
+ .workspace .production-sidebar .nav-link{min-height:40px}
+ .workspace .is-collapsed .production-brand{position:relative;padding:0;justify-content:center}
+ .workspace .is-collapsed .production-brand>a{display:flex;width:80px;min-height:64px;align-items:center;justify-content:center;background:var(--bg2);border-radius:24px}
+ .workspace .is-collapsed .production-brand-wordmark{display:none}
+ .workspace .is-collapsed .production-brand-mark{display:inline-flex;align-items:baseline;font-size:24px;letter-spacing:-1.5px;font-weight:700;color:var(--text)}
+ .workspace .is-collapsed .production-brand-mark>span{color:var(--accent);font-size:14px}
+ .workspace .is-collapsed .sidebar-collapse-toggle{position:absolute;right:-8px;top:-9px;display:grid;place-items:center;width:24px;height:24px;padding:3px;border-radius:50%;background:var(--bg2)}
+ .workspace .is-collapsed .sidebar-collapse-toggle svg{transform:rotate(180deg)}
+ .workspace .is-collapsed nav{width:80px;align-items:center;padding:8px 16px;border-radius:28px;gap:4px}
+ .workspace .is-collapsed nav>.nav-link{width:48px;height:48px;min-height:48px;padding:0;justify-content:center;gap:0;border-radius:18px;flex-shrink:0}
+ .workspace .is-collapsed .production-section-toggle{margin:8px 0 4px;height:25px!important;min-height:25px!important;border-radius:0!important}
+ .workspace .is-collapsed nav>.nav-link>svg:last-child:not(:first-child){display:none}
+ .workspace .is-collapsed .production-profile{order:2;align-self:center;justify-content:center;width:48px;height:48px;border-radius:50%;padding:0;flex-shrink:0}
+ .workspace .is-collapsed .production-profile>svg{display:none}
+ .workspace .is-collapsed .production-profile-menu{order:3;width:220px;position:relative;z-index:3;box-shadow:0 8px 24px #0002}
+ .workspace .is-collapsed .more-nav{margin:0;padding:0;border:0;max-width:70px}
+ .workspace .is-collapsed .more-nav .nav-link{justify-content:center;font-size:9px;padding:6px 2px;overflow-wrap:anywhere;text-align:center}
+}
+@media(min-width:801px) and (max-width:1023px){.workspace .sidebar-collapse-toggle{display:none!important}}
+@media(max-width:800px){
+ .workspace>.sidebar:has(.production-sidebar){position:fixed;inset:12px auto 12px 12px;width:min(304px,calc(100vw - 24px));height:calc(100dvh - 24px);min-height:0;max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:28px;overflow:hidden;overscroll-behavior:contain;transform:translateX(calc(-100% - 24px));box-shadow:0 18px 60px #0003;z-index:40}
+ .workspace>.sidebar.mobile-open{transform:translateX(0);visibility:visible}
+ .workspace>.sidebar>.production-sidebar{height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:16px;gap:12px}
+ .workspace .production-brand{position:sticky;top:-16px;background:var(--bg);padding:8px 0 10px;z-index:2;gap:8px;flex-shrink:0}
+ .workspace .production-brand>a{font-size:22px;letter-spacing:-1px}
+ .workspace .sidebar-mobile-close{display:grid;place-items:center;width:32px;height:32px;padding:0;border-radius:50%;background:var(--bg2);color:var(--muted);flex-shrink:0}
+ .workspace .production-sidebar>nav{flex-shrink:0;padding:8px}
+ .workspace .production-sidebar .nav-link{min-height:40px}
+ .workspace .production-sidebar .production-bottom{margin-top:12px;flex-shrink:0}
+ .workspace .sidebar-scrim{position:fixed;inset:0;background:#11111170;backdrop-filter:blur(3px);z-index:39}
+ .workspace:has(.production-sidebar)>.workspace-body{margin-left:0;width:100%}
+ .workspace>.workspace-body>.topbar{min-height:58px;height:58px;gap:8px;padding:0 16px}
+ .workspace-header-start{gap:8px}
+ .workspace-header-actions{gap:4px}
+ .workspace-mobile-brand{display:block;font-size:14px;font-weight:650;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0}
+ .workspace-mobile-search{display:inline-flex}
+ .workspace-desktop-label,.workspace-header-avatar{display:none}
+ .workspace-header-actions .running-timer span{display:none}
+ .workspace .production-heading{gap:12px;align-items:flex-start}
+ .workspace .production-heading h1{font-size:30px;gap:10px;line-height:1.2}
+ .workspace .production-heading>.row{min-width:0;max-width:100%}
+ .workspace .production-toolbar{min-width:0}
+ .workspace .workspace-footer{gap:8px;flex-wrap:wrap}
+ .workspace .toolbar>label,.workspace .production-toolbar>label{min-width:0}
+ .workspace .production-options{min-width:0}
+ .workspace .production-options>label{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){.workspace>.sidebar{transition:none}}

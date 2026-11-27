@@ -1,0 +1,3 @@
+import {Link} from 'react-router-dom';
+import {UserRound,Users,KeyRound} from 'lucide-react';
+export default function PortalAccountNavigation({record,active}:{record:any;active:string}){return <nav className="portal-subnav portal-account-nav" aria-label="Conta e acessos"><Link to="/portal/conta" aria-current={active==='conta'?'page':undefined}><UserRound size={14}/>Minha conta</Link>{(record.areas.includes('acessos')||record.lockedAreas?.includes('acessos'))&&<><Link to="/portal/acessos" aria-current={active==='acessos'?'page':undefined}><Users size={14}/>Acessos</Link>{record.accesses?.length>0&&<Link to="/portal/credenciais" aria-current={active==='credenciais'?'page':undefined}><KeyRound size={14}/>Credenciais compartilhadas</Link>}</>}</nav>;}

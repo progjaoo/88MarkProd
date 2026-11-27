@@ -1,0 +1,34 @@
+# Operação e recuperação
+
+## Instalação local de homologação deste pacote
+
+Stack Compose: markpro88-release. Nesta máquina, .env local usa APP_PORT=8089 e PUBLIC_ORIGIN=http://127.0.0.1:8089; o sistema original permanece na porta 8088. Execute docker compose up -d --build na raiz do pacote e confira docker compose ps. Banco e arquivos persistem nos volumes próprios da stack. Não use down -v para uma parada comum: isso remove os dados persistidos.
+
+O administrador local foi criado pelo proprietário. Credenciais não pertencem a este guia; use o acesso de teste combinado na sessão. Não reutilizar automaticamente credenciais locais em produção.
+
+## Saúde
+
+GET /api/health consulta PostgreSQL e retorna estado de conexão. Na Vercel, revisar logs das Functions e HTTP 5xx, tempo de conexão Neon, uso de pool, falhas OAuth e cron. Não registrar cookies, tokens, senhas ou payload do cofre.
+
+## Agendamento
+
+Docker mantém o loop de minuto do servidor. Vercel usa a rota protegida /api/cron, acionada por scheduler configurado separadamente; não há cron ativo só por a rota existir. A execução usa lock transacional para impedir sobreposição e retorna nomes das tarefas concluídas/falhas. A frequência muda o tempo das automações/cadências, então não reduzir para diário sem decisão explícita.
+
+## Backup e restore
+
+Docker: scripts/backup.ps1 e scripts/restore.ps1 trabalham com o ambiente local. Não são uma política de backup gerenciado da Vercel/Neon. Neon: definir retenção/restore do plano contratado e ensaiar recuperação numa branch separada. Exportações devem usar conexão direta. Storage externo, quando integrado, precisa de política e inventário próprios.
+
+Chaves VAULT_MASTER_KEY/LINK_MASTER_KEY são guardadas fora do Git, separadas dos dumps. Ao migrar da instalação antiga, conferir também a chave gerada no volume. Sem as chaves corretas, restaurar SQL não recupera segredos cifrados.
+
+## Rollback
+
+Reverter o deploy não desfaz uma migration. Validar compatibilidade de schema antes do rollback e manter backup anterior. Nunca aplicar restore sobre produção por tentativa. Confirmar ambiente/branch, executar em cópia, verificar integridade e promover de forma controlada.
+
+## Incidentes frequentes
+
+- API 503 no início: conferir variáveis obrigatórias, chaves, migrations e conexão Neon.
+- 409 ao salvar: versão do registro mudou; recarregar sem sobrescrever silenciosamente.
+- Upload 503 na Vercel candidata: storage permanente ainda não integrado, conforme PRONTIDAO_PRODUCAO.md.
+- Convite indisponível: confirmar Resend/remetente e domínio final.
+- Agenda sem Tasks: verificar consentimento tasks.readonly e indicador de falha separado.
+- OAuth falha após troca de domínio: conferir callback/origem no Google e PUBLIC_ORIGIN.

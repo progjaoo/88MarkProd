@@ -1,0 +1,506 @@
+import {installContractSigning,installPublicContractSigning} from './contractSigning.js';
+import {reconcileRewardTime,closeRewardDay} from './rewards.js';
+import {installLabels} from './labels.js';
+import {installRewards} from './rewards.js';
+import {publicAgency} from './publicAgency.js';
+import {attachmentResponse} from './attachmentResponse.js';
+import {installPublicServiceCatalog,installInternalServiceCatalog} from './serviceCatalog.js';
+import {installNotifications,sendNotification} from './notifications.js';
+import express from 'express';
+import helmet from 'helmet';
+import { rateLimit } from 'express-rate-limit';
+import multer from 'multer';
+import { randomUUID } from 'node:crypto';
+import { mkdir, unlink } from 'node:fs/promises';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { z } from 'zod';
+import { modules } from '../shared/catalog.js';
+import { capabilityKeys, userCapabilities, clientScope, hasCapability } from '../shared/permissions.js';
+import { pool, migrate, transaction, unpack } from './db.js';
+import { currentUser,publicUser, hashPassword, verifyPassword, token, digest, cookie, fail } from './security.js';
+import { uuid,editable as editableRecord } from './validation.js';
+import { authorize, getRecord, listRecords, saveRecord, removeRecord, audit, visible } from './records.js';
+import {normaliseTags} from '../shared/tags.js';
+import { approvalList, requestApproval, decideApproval, rotateApproval, taskTimer, convertRecord, createShare, resolveShare,reviewShared, submitForm, runAutomations,decideProposal,activateContract } from './workflows.js';
+import {installPublicPortal,installInternalPortal} from './portal.js';
+import {installFinance,generateOpenEndedSeries} from './finance.js';
+import {installImports} from './imports.js';
+import {installVault} from './vault.js';
+import {installDrive,installDrivePublic} from './drive.js';
+import {installCadences,runCadences} from './cadences.js';
+import {installCRM} from './crm.js';
+import {installAccountSettings,accountProfileSchema} from './accountSettings.js';
+import {installAgenda,installAgendaPublic} from './agenda.js';
+import {installGoogleIntegration} from './googleIntegration.js';
+import {addComment} from './comments.js';
+import {installTaskChecklists} from './taskChecklists.js';
+import {installDemandApprovalBatches} from './demandApprovalBatches.js';
+import {installWorkspaceFolders} from './workspaceFolders.js';
+import {clientOnboardingFacts} from './onboardingFacts.js';
+import {installWorkspaceSettings} from './workspaceSettings.js';
+import {installTwoFactor,consumeFactor} from './twoFactor.js';
+import {installPasswordRecovery} from './passwordRecovery.js';
+
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const uploadDir=resolve(process.env.UPLOAD_DIR||resolve(root,'uploads'));
+const strongPassword=z.string().min(12,'Use pelo menos 12 caracteres.').max(200);
+const credentials=z.object({email:z.email().transform(v=>v.toLowerCase().trim()),password:z.string().min(1).max(200),otp:z.string().max(50).optional()}).strict();
+const contractTemplateNames=['Gestão de Redes Sociais','Gestão de Tráfego Pago','Gestão de Instagram','Gestão de Redes Sociais + Tráfego Pago','Gestão de Marketing 360','Criação de Conteúdo','Produção Audiovisual','Identidade Visual e Branding','Criação de Site e Landing Page'];
+const proposalTemplateNames=['Serviços mensais','Projeto pontual','Plano de mídia'];
+const starterContractText=name=>`<h1>Contrato — {{Serviço}}</h1><h2>Partes</h2><p>Cliente: {{Cliente}}</p><p>Agência: {{Agência}}</p><h2>Objeto e escopo</h2><p>{{Escopo}}</p><h2>Entregas e cronograma</h2><p>{{Entregas e prazos}}</p><h2>Investimento</h2><p>{{Valor}} · {{Período}}</p><h2>Vigência</h2><p>{{Data de início}} — {{Data de renovação}}</p><h2>Condições acordadas</h2><p>{{Condições}}</p><h2>Assinaturas</h2><p>{{Representantes e forma de assinatura}}</p>`.replace('{{Serviço}}',name);
+const starterProposalText=name=>`<h1>${name} — {{Cliente}}</h1><p>{{Agência}}</p><h2>Apresentação</h2><p>{{Resumo}}</p><h2>Serviços e entregas</h2><p>{{Itens}}</p><h2>Investimento</h2><p>{{Valor total}}</p><h2>Condições</h2><p>{{Condições}}</p><h2>Validade</h2><p>{{Validade}}</p>`;
+function issueCookie(res,raw) {res.cookie('m88_session',raw,{httpOnly:true,sameSite:'lax',secure:process.env.COOKIE_SECURE==='true',maxAge:7*86400000,path:'/'});}
+async function session(res,user) {
+  const raw=token(); await pool.query('INSERT INTO sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval \'7 days\')',[digest(raw),user.id]); issueCookie(res,raw);
+}
+export async function buildApp({runMigrations=true}={}) {
+  if(runMigrations) await migrate(); await mkdir(uploadDir,{recursive:true});
+  const app=express();
+  app.disable('x-powered-by');
+  if(process.env.VERCEL) app.set('trust proxy',1);
+  // Local disk is ephemeral on Vercel. Durable storage must be implemented before enabling uploads.
+  if(process.env.VERCEL) app.use('/api',(req,res,next)=>{
+    if(/^multipart\/form-data/i.test(req.headers['content-type']||''))
+      return res.status(503).json({error:'Uploads aguardam armazenamento permanente.'});
+    next();
+  });
+  const pickerEnabled=Boolean(process.env.GOOGLE_PICKER_API_KEY);
+  app.use(helmet({referrerPolicy:{policy:pickerEnabled?'strict-origin-when-cross-origin':'no-referrer'},contentSecurityPolicy:{directives:{defaultSrc:["'self'"],scriptSrc:["'self'",...(pickerEnabled?['https://apis.google.com']:[])],styleSrc:["'self'","'unsafe-inline'"],imgSrc:["'self'",'data:','https:'],connectSrc:["'self'"],frameSrc:["'self'",...(pickerEnabled?['https://docs.google.com','https://drive.google.com','https://apis.google.com']:[])],upgradeInsecureRequests:null}},crossOriginEmbedderPolicy:false}));
+  app.use(express.json({limit:'2mb'}));
+  app.use('/api',(req,res,next)=>{
+    res.set('Cache-Control','no-store');
+    const allowed=new Set([process.env.PUBLIC_ORIGIN,...(process.env.CORS_ALLOWED_ORIGINS||'').split(',').filter(Boolean)]);
+    const origin=req.headers.origin;
+    let sameOrigin=false;
+    try{sameOrigin=!!origin&&new URL(origin).origin===`${req.protocol}://${req.headers.host}`;}catch{return next(Object.assign(new Error('Origem não autorizada.'),{status:403}));}
+    if(origin&&!sameOrigin&&!allowed.has(origin))return next(Object.assign(new Error('Origem não autorizada.'),{status:403}));
+    if(origin&&allowed.has(origin)){
+      res.set('Access-Control-Allow-Origin',origin);res.set('Access-Control-Allow-Credentials','true');res.vary('Origin');
+      res.set('Access-Control-Allow-Headers','Content-Type');res.set('Access-Control-Allow-Methods','GET,POST,PUT,PATCH,DELETE,OPTIONS');
+    }
+    if(req.method==='OPTIONS')return res.sendStatus(204);
+    next();
+  });
+  const authLimit=rateLimit({windowMs:15*60000,limit:30,standardHeaders:'draft-8',legacyHeaders:false,message:{error:'Muitas tentativas. Tente novamente em alguns minutos.'}});
+  const publicRate={windowMs:60000,limit:80,standardHeaders:'draft-8',legacyHeaders:false,message:{error:'Muitas solicitações. Tente novamente em um minuto.'}};
+  const publicLimit=rateLimit(publicRate);
+  const agendaLimit=rateLimit(publicRate);
+  installPasswordRecovery(app,{authLimit});
+  installDrivePublic(app,{uploadDir,publicLimit});
+  app.get('/api/health',async(_req,res)=>{await pool.query('SELECT 1');res.json({status:'ok',database:'connected',version:'1.0.0'});});
+  app.get('/api/auth/status',async(_req,res)=>res.json({needsSetup:!(await pool.query('SELECT id FROM users LIMIT 1')).rowCount}));
+  app.post('/api/auth/setup',authLimit,async(req,res)=>{
+    if(process.env.VERCEL&&(!process.env.SETUP_TOKEN||req.headers['x-setup-token']!==process.env.SETUP_TOKEN))fail(403,'Use o comando administrativo para configurar a instalacao.');
+    const data=z.object({name:z.string().trim().min(2).max(200),agency:z.string().trim().min(2).max(200),email:z.email().transform(v=>v.toLowerCase().trim()),password:strongPassword}).strict().parse(req.body);
+    const user=await transaction(async db=>{
+      await db.query('SELECT pg_advisory_xact_lock(884400)');
+      if((await db.query('SELECT id FROM users LIMIT 1')).rowCount)fail(409,'A instalação já foi configurada. Entre com sua conta.');
+      const user=(await db.query("INSERT INTO users(id,name,email,password_hash,role) VALUES($1,$2,$3,$4,'admin') RETURNING *",[randomUUID(),data.name,data.email,hashPassword(data.password)])).rows[0];
+      await db.query("INSERT INTO settings(key,value) VALUES('agency',$1),('approvalDestinations',$2)",[JSON.stringify({name:data.agency,timezone:'America/Sao_Paulo'}),JSON.stringify({Aprovado:'Feito',Alterações:'A fazer',Reprovado:'A fazer'})]);
+      await saveRecord(db,user,'boards',{title:'Quadro principal',columns:['A fazer','Fazendo','Aprovação','Feito']});
+      await saveRecord(db,user,'accounts',{title:'Caixa',status:'Ativa',openingBalance:0});
+      return user;
+    });
+    await session(res,user);res.status(201).json(publicUser(user));
+  });
+  app.get('/api/auth/invite/:token',authLimit,async(req,res)=>{
+    const row=(await pool.query("SELECT u.name,u.email FROM user_invites i JOIN users u ON u.id=i.user_id WHERE i.token_hash=$1 AND i.used_at IS NULL AND i.expires_at>now() AND NOT u.active",[digest(req.params.token)])).rows[0];
+    if(!row)fail(404,'Convite expirado, usado ou revogado.');res.json(row);
+  });
+  app.post('/api/auth/invite/:token',authLimit,async(req,res)=>{
+    const password=strongPassword.parse(req.body.password);
+    const user=await transaction(async db=>{
+      const invite=(await db.query("SELECT * FROM user_invites WHERE token_hash=$1 AND used_at IS NULL AND expires_at>now() FOR UPDATE",[digest(req.params.token)])).rows[0];
+      if(!invite)fail(404,'Convite expirado, usado ou revogado.');
+      const row=(await db.query('SELECT * FROM users WHERE id=$1 FOR UPDATE',[invite.user_id])).rows[0];
+      if(!row||row.active)fail(409,'Esta conta já foi ativada.');
+      const next=(await db.query('UPDATE users SET password_hash=$2,active=true WHERE id=$1 RETURNING *',[row.id,hashPassword(password)])).rows[0];
+      await db.query('UPDATE user_invites SET used_at=now() WHERE token_hash=$1',[digest(req.params.token)]);
+      await audit(db,next,'accept_invite','users',next.id);return next;
+    });
+    await session(res,user);res.status(201).json(publicUser(user));
+  });
+  app.post('/api/auth/login',authLimit,async(req,res)=>{
+    const data=credentials.parse(req.body);
+    const user=(await pool.query('SELECT * FROM users WHERE email=$1 AND active',[data.email])).rows[0];
+    const valid=verifyPassword(data.password,user?.password_hash||'00000000000000000000000000000000:'+ '00'.repeat(64));
+    if(!user||!valid)fail(401,'E-mail ou senha inválidos.');
+    await transaction(db=>consumeFactor(db,user.id,data.otp));
+    await session(res,user);await audit(pool,user,'login','users',user.id);res.json(currentUser(user));
+  });
+  app.get('/api/public/approval/:token',publicLimit,async(req,res)=>{
+    const row=(await pool.query(`SELECT a.id,a.round,a.snapshot,a.status,a.created_at AS "createdAt",u.name AS "sentBy",c.title AS "clientName",d.id AS "decisionId",d.name AS "decidedBy",d.reason,d.components,d.created_at AS "decidedAt",(a.id=(SELECT latest.id FROM approvals latest WHERE latest.task_id=a.task_id ORDER BY latest.round DESC LIMIT 1)) AS "canRevise" FROM approvals a LEFT JOIN users u ON u.id=a.created_by LEFT JOIN m_clients c ON c.id=nullif(a.snapshot->>'clientId','')::uuid LEFT JOIN approval_decisions d ON d.approval_id=a.id WHERE a.token_hash=$1 AND a.expires_at>now()`,[digest(req.params.token)])).rows[0];
+    if(!row)fail(404,'Link expirado ou revogado.');
+    const publicSnapshot={...(row.snapshot||{})};delete publicSnapshot.responseDestinations;
+    const agency=await publicAgency(pool);
+    const history=(await pool.query(`SELECT data->>'id' AS id,data->>'name' AS name,data->>'decision' AS decision,data->>'reason' AS reason,data->>'created_at' AS "createdAt" FROM approval_decision_history WHERE approval_id=$1 ORDER BY created_at`,[row.id])).rows;
+    res.json({...row,snapshot:publicSnapshot,agency,pastDecisions:history});
+  });
+  app.post('/api/public/approval/:token',publicLimit,async(req,res)=>res.json(await decideApproval({rawToken:req.params.token,input:req.body})));
+  app.get('/api/public/share/:token',publicLimit,async(req,res)=>res.json((await resolveShare(req.params.token)).public));
+  app.post('/api/public/share/:token/review',publicLimit,async(req,res)=>res.json(await reviewShared(req.params.token,req.body)));
+  app.get('/api/public/share/:token/cover',publicLimit,async(req,res)=>{const {link,record}=await resolveShare(req.params.token);if(link.resource!=='proposals'||!record.coverId)fail(404,'Capa indisponível.');const file=(await pool.query("SELECT * FROM attachments WHERE id=$1 AND resource='proposals' AND record_id=$2 AND mime IN ('image/png','image/jpeg','image/webp')",[record.coverId,link.record_id])).rows[0];if(!file)fail(404,'Capa indisponível.');res.type(file.mime).sendFile(resolve(uploadDir,file.filename));});
+  app.get('/api/public/share/:token/document',publicLimit,async(req,res)=>{const {link,record}=await resolveShare(req.params.token);if(link.resource!=='contracts'||record.sourceMode!=='PDF'||!record.sourcePdfId)fail(404,'Documento indisponível.');const file=(await pool.query("SELECT * FROM attachments WHERE id=$1 AND resource='contracts' AND record_id=$2 AND mime='application/pdf'",[record.sourcePdfId,link.record_id])).rows[0];if(!file)fail(404,'Documento indisponível.');attachmentResponse(req,res,file,uploadDir);});
+  app.post('/api/public/share/:token/responses',publicLimit,async(req,res)=>res.status(201).json(await submitForm(req.params.token,req.body)));
+  app.post('/api/public/share/:token/decision',publicLimit,async(req,res)=>res.json(await decideProposal(req.params.token,req.body)));
+  app.get('/api/public/approval/:token/files/:id',publicLimit,async(req,res)=>{
+    const a=(await pool.query('SELECT snapshot FROM approvals WHERE token_hash=$1 AND expires_at>now()',[digest(req.params.token)])).rows[0];
+    if(!a||!a.snapshot.files?.some(f=>f.id===req.params.id))fail(404,'Arquivo não encontrado.');
+    const file=(await pool.query('SELECT * FROM attachments WHERE id=$1',[uuid.parse(req.params.id)])).rows[0];
+    if(!file)fail(404,'Arquivo não encontrado.');attachmentResponse(req,res,file,uploadDir);
+  });
+  installPublicPortal(app);
+  installPublicContractSigning(app,{publicLimit,uploadDir});
+  installPublicServiceCatalog(app,publicLimit);
+  installAgendaPublic(app,agendaLimit);
+  app.use('/api',async(req,res,next)=>{
+    const raw=cookie(req); if(!raw)fail(401,'Entre na sua conta para continuar.');
+    const user=(await pool.query('SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>now() AND u.active',[digest(raw)])).rows[0];
+    if(!user)fail(401,'Sua sessão expirou. Entre novamente.'); req.user=user;next();
+  });
+  app.get('/api/auth/me',async(req,res)=>res.json(currentUser(req.user)));
+  installInternalServiceCatalog(app);
+  installWorkspaceSettings(app);
+  installRewards(app);
+  installContractSigning(app,{publicLimit,uploadDir});
+  installLabels(app);
+  installTwoFactor(app);
+  app.get('/api/onboarding/:id/facts',async(req,res)=>{const item=await getRecord(pool,req.user,'onboardings',req.params.id);res.json(await clientOnboardingFacts(pool,item.client_id));});
+  app.patch('/api/auth/profile',async(req,res)=>{
+    const input=accountProfileSchema.parse(req.body);
+    const user=await transaction(async db=>{
+      const current=(await db.query('SELECT * FROM users WHERE id=$1 FOR UPDATE',[req.user.id])).rows[0];
+      if(input.email!==current.email&&!verifyPassword(input.currentPassword||'',current.password_hash))fail(403,'Confirme sua senha atual para alterar o e-mail.');
+      if(input.newPassword&&!verifyPassword(input.currentPassword||'',current.password_hash))fail(403,'Confirme sua senha atual para alterar a senha.');
+      if((await db.query('SELECT id FROM users WHERE email=$1 AND id<>$2',[input.email,current.id])).rowCount)fail(409,'Este e-mail já está em uso.');
+      const profile={...current.profile,phone:input.phone,jobTitle:input.jobTitle};
+      for(const key of ['document','department','avatarDataUrl','signatureStyle','signatureDataUrl','financeEmails'])if(input[key]!==undefined)profile[key]=input[key];
+      if(profile.signatureStyle==='Personalizada'&&!profile.signatureDataUrl)fail(422,'Envie ou desenhe sua assinatura antes de salvar.');
+      const row=(await db.query('UPDATE users SET name=$2,email=$3,profile=$4 WHERE id=$1 RETURNING *',[current.id,input.name,input.email,profile])).rows[0];
+      if(input.newPassword){await db.query('UPDATE users SET password_hash=$2 WHERE id=$1',[current.id,hashPassword(input.newPassword)]);await db.query('DELETE FROM sessions WHERE user_id=$1 AND token_hash<>$2',[current.id,digest(cookie(req))]);await audit(db,req.user,'password_changed','users',current.id);}
+      await audit(db,req.user,'update_profile','users',row.id,{emailChanged:input.email!==current.email});return row;
+    });res.json(currentUser(user));
+  });
+  app.get('/api/preferences/navigation',async(req,res)=>res.json((await pool.query('SELECT preferences FROM user_navigation WHERE user_id=$1',[req.user.id])).rows[0]?.preferences||null));
+  app.get('/api/preferences/clients',async(req,res)=>{
+    authorize(req.user,'clients');const stored=(await pool.query('SELECT preferences FROM client_board_preferences WHERE user_id=$1',[req.user.id])).rows[0]?.preferences||{pins:[],order:[]};
+    const visible=new Set((await listRecords(req.user,'clients',{all:true})).map(c=>c.id));
+    res.json({pins:stored.pins.filter(id=>visible.has(id)),order:stored.order.filter(id=>visible.has(id))});
+  });
+  app.put('/api/preferences/clients',async(req,res)=>{
+    authorize(req.user,'clients');const input=z.object({pins:z.array(uuid).max(2000),order:z.array(uuid).max(2000)}).strict().parse(req.body);
+    const preferences={pins:[...new Set(input.pins)],order:[...new Set(input.order)]};
+    await transaction(async db=>{for(const id of new Set([...preferences.pins,...preferences.order]))await getRecord(db,req.user,'clients',id);await db.query('INSERT INTO client_board_preferences(user_id,preferences) VALUES($1,$2) ON CONFLICT(user_id) DO UPDATE SET preferences=$2,updated_at=now()',[req.user.id,preferences]);});
+    res.json(preferences);
+  });
+  app.put('/api/preferences/navigation',async(req,res)=>{
+    const path=z.string().max(100).regex(/^[a-z0-9-]*$/);
+    const preferences=z.object({collapsed:z.boolean(),order:z.array(path).max(200),hidden:z.array(path).max(200),quickMenu:z.boolean().optional()}).strict().parse(req.body);
+    await pool.query('INSERT INTO user_navigation(user_id,preferences) VALUES($1,$2) ON CONFLICT(user_id) DO UPDATE SET preferences=$2,updated_at=now()',[req.user.id,preferences]);
+    res.json(preferences);
+  });
+  installInternalPortal(app);
+  installTaskChecklists(app);
+  installWorkspaceFolders(app);
+  installFinance(app);
+  installImports(app);
+  installVault(app);
+  installDrive(app,{uploadDir});
+  installCadences(app);
+  installCRM(app);
+  installAccountSettings(app);
+  installAgenda(app);
+  installGoogleIntegration(app);
+  app.post('/api/contracts/:id/activate',async(req,res)=>res.json(await activateContract(req.user,req.params.id,req.body)));
+  app.post('/api/auth/logout',async(req,res)=>{await pool.query('DELETE FROM sessions WHERE token_hash=$1',[digest(cookie(req))]);res.clearCookie('m88_session',{path:'/'});res.json({ok:true});});
+  app.post('/api/auth/password',async(req,res)=>{
+    const data=z.object({current:z.string(),password:strongPassword}).strict().parse(req.body);
+    if(!verifyPassword(data.current,req.user.password_hash))fail(422,'Senha atual incorreta.');
+    await transaction(async db=>{await db.query('UPDATE users SET password_hash=$2 WHERE id=$1',[req.user.id,hashPassword(data.password)]);await db.query('DELETE FROM sessions WHERE user_id=$1',[req.user.id]);await audit(db,req.user,'password_changed','users',req.user.id);});
+    await session(res,req.user);res.json({ok:true});
+  });
+  app.get('/api/bootstrap',async(req,res)=>{
+    const entries=await Promise.all(modules.map(async m=>{try{return [m.key,await listRecords(req.user,m.key,{all:true})];}catch(e){if(e.status===403)return [m.key,[]];throw e;}}));
+    const settings=Object.fromEntries((await pool.query('SELECT key,value FROM settings')).rows.map(x=>[x.key,x.value]));
+    const rawUsers=(await pool.query('SELECT u.id,u.name,u.email,u.role,u.active,u.permissions,u.client_scope,EXISTS(SELECT 1 FROM user_invites i WHERE i.user_id=u.id AND i.used_at IS NULL AND i.expires_at>now()) AS invite_pending FROM users u WHERE u.active OR $1 ORDER BY u.name',[req.user.role==='admin'])).rows;
+    const users=rawUsers.map(x=>req.user.role==='admin'?{id:x.id,name:x.name,email:x.email,role:x.role,active:x.active,permissions:userCapabilities(x),clientScope:clientScope(x),invitePending:x.invite_pending}:{id:x.id,name:x.name,active:x.active});
+    const approvals=await approvalList(req.user);
+    const timeEntries=(await pool.query(`SELECT t.*,u.name AS "userName",k.title AS "taskTitle",k.client_id AS "clientId" FROM time_entries t JOIN users u ON u.id=t.user_id JOIN m_tasks k ON k.id=t.task_id WHERE ($1 OR t.user_id=$2) ORDER BY t.started_at DESC LIMIT 1000`,[hasCapability(req.user,'timesheet'),req.user.id])).rows;
+    const timeEntryHistory=(await pool.query(`SELECT h.*,u.name AS author FROM time_entry_history h JOIN time_entries t ON t.id=h.time_entry_id JOIN users u ON u.id=h.user_id WHERE ($1 OR t.user_id=$2) ORDER BY h.created_at DESC LIMIT 2000`,[hasCapability(req.user,'timesheet'),req.user.id])).rows;
+    const timer=(await pool.query('SELECT task_id AS "taskId",started_at AS "startedAt" FROM timers WHERE user_id=$1',[req.user.id])).rows[0]||null;
+    const notifications=(await pool.query('SELECT * FROM notifications WHERE user_id=$1 ORDER BY created_at DESC LIMIT 100',[req.user.id])).rows;
+    const storage=(await pool.query('SELECT (SELECT COALESCE(sum(size),0) FROM attachments)+(SELECT COALESCE(sum(size),0) FROM drive_files) AS bytes')).rows[0];
+    const records=Object.fromEntries(entries.map(([key,value])=>[key,key==='clients'&&req.user.role!=='admin'&&!hasCapability(req.user,'clientData')?value.map(c=>({id:c.id,title:c.title,status:c.status,color:c.color,segment:c.segment,avatarId:c.avatarId,darkAvatarId:c.darkAvatarId,coverId:c.coverId,version:c.version,createdAt:c.createdAt,updatedAt:c.updatedAt})):value]));
+    const safeSettings=req.user.role==='admin'?settings:{...(['monthlyPlanning','storyCalendar','internalPlanning'].some(c=>hasCapability(req.user,c))?{planningLibrary:settings.planningLibrary,planningDefaults:settings.planningDefaults}:{}),brand:settings.brand,teamStructure:settings.teamStructure,agency:{name:settings.agency?.name,logoDataUrl:settings.agency?.logoDataUrl,timezone:settings.agency?.timezone},approvalDestinations:settings.approvalDestinations,tagPalette:settings.tagPalette};
+    const clientIds=records.clients.map(c=>c.id);
+    const onboardingFacts=req.user.role==='admin'?(await pool.query(`SELECT
+      EXISTS(SELECT 1 FROM portal_accounts WHERE enabled AND client_id=ANY($1::uuid[])) AS portal,
+      EXISTS(SELECT 1 FROM social_accounts WHERE status='Conectada' AND (expires_at IS NULL OR expires_at>now()) AND client_id=ANY($1::uuid[])) AS social,
+      EXISTS(SELECT 1 FROM social_targets t JOIN m_social_posts p ON p.id=t.post_id WHERE t.status IN ('Agendado','Publicado') AND p.client_id=ANY($1::uuid[])) AS post`,[clientIds])).rows[0]:null;
+    res.json({records,settings:safeSettings,users,approvals,timeEntries,timeEntryHistory,timer,notifications,storageBytes:Number(storage.bytes),onboardingFacts});
+  });
+  app.post('/api/contracts/templates/seed',async(req,res)=>{
+    authorize(req.user,'contractTemplates',true);
+    const created=await transaction(async db=>{
+      const existing=new Set((await db.query('SELECT lower(title) AS title FROM m_contract_templates')).rows.map(row=>row.title));let count=0;
+      for(const title of contractTemplateNames){if(existing.has(title.toLocaleLowerCase()))continue;const id=randomUUID();
+        await db.query("INSERT INTO m_contract_templates(id,title,status,client_id,owner_id,created_by,data) VALUES($1,$2,'',NULL,NULL,$3,$4)",[id,title,req.user.id,{content:starterContractText(title),isDefault:false}]);
+        await audit(db,req.user,'template_seed','contractTemplates',id,{title});existing.add(title.toLocaleLowerCase());count++;
+      }
+      return count;
+    });res.json({created,total:contractTemplateNames.length});
+  });
+  app.post('/api/proposals/templates/seed',async(req,res)=>{
+    authorize(req.user,'proposalTemplates',true);
+    const created=await transaction(async db=>{
+      const existing=new Set((await db.query('SELECT lower(title) AS title FROM m_proposal_templates')).rows.map(row=>row.title));let count=0;
+      for(const title of proposalTemplateNames){if(existing.has(title.toLocaleLowerCase()))continue;const id=randomUUID();
+        await db.query("INSERT INTO m_proposal_templates(id,title,status,client_id,owner_id,created_by,data) VALUES($1,$2,'',NULL,NULL,$3,$4)",[id,title,req.user.id,{content:starterProposalText(title),isDefault:false}]);
+        await audit(db,req.user,'template_seed','proposalTemplates',id,{title});existing.add(title.toLocaleLowerCase());count++;
+      }
+      return count;
+    });res.json({created,total:proposalTemplateNames.length});
+  });
+  app.get('/api/records/:resource',async(req,res)=>res.json(await listRecords(req.user,req.params.resource,req.query)));
+  const savedViewConfig=z.object({query:z.string().max(200).optional(),status:z.string().max(100).optional(),clientId:z.string().max(80).optional(),boardId:z.string().max(80).optional(),view:z.string().max(30).optional(),planType:z.string().max(60).optional(),format:z.string().max(60).optional(),ownerId:z.string().max(80).optional(),priority:z.string().max(30).optional(),compact:z.boolean().optional(),kind:z.enum(['Post','Demanda','']).optional(),sort:z.enum(['board','client','title','due','scheduled']).optional(),workTypeId:z.union([uuid,z.literal('')]).optional()}).strict();
+  const savedViewResource=z.enum([...modules.map(item=>item.key),'approvals']);
+  app.get('/api/views',async(req,res)=>{
+    const resource=savedViewResource.parse(req.query.resource);authorize(req.user,resource);
+    res.json((await pool.query('SELECT id,name,config,created_at,updated_at FROM saved_views WHERE user_id=$1 AND resource=$2 ORDER BY updated_at DESC',[req.user.id,resource])).rows);
+  });
+  app.post('/api/views',async(req,res)=>{
+    const input=z.object({resource:savedViewResource,name:z.string().trim().min(1).max(100),config:savedViewConfig}).strict().parse(req.body);
+    authorize(req.user,input.resource,true);
+    const row=(await pool.query('INSERT INTO saved_views(id,user_id,resource,name,config) VALUES($1,$2,$3,$4,$5) RETURNING id,name,config,created_at,updated_at',[randomUUID(),req.user.id,input.resource,input.name,input.config])).rows[0];
+    await audit(pool,req.user,'save_view',input.resource,row.id,{name:row.name});res.status(201).json(row);
+  });
+  app.delete('/api/views/:id',async(req,res)=>{
+    const id=uuid.parse(req.params.id),row=(await pool.query('SELECT * FROM saved_views WHERE id=$1 AND user_id=$2',[id,req.user.id])).rows[0];
+    if(!row)fail(404,'Visualização não encontrada.');authorize(req.user,row.resource,true);
+    await pool.query('DELETE FROM saved_views WHERE id=$1',[id]);await audit(pool,req.user,'delete_view',row.resource,id,{name:row.name});res.json({ok:true});
+  });
+  app.get('/api/records/:resource/:id',async(req,res)=>{
+    const record=unpack(await getRecord(pool,req.user,req.params.resource,req.params.id));
+    if(req.params.resource==='clients'&&req.user.role!=='admin'&&!hasCapability(req.user,'clientData'))return res.json({id:record.id,title:record.title,status:record.status,color:record.color,segment:record.segment,avatarId:record.avatarId,darkAvatarId:record.darkAvatarId,coverId:record.coverId,version:record.version,createdAt:record.createdAt,updatedAt:record.updatedAt});
+    res.json(record);
+  });
+  app.post('/api/records/:resource',async(req,res)=>res.status(201).json(await transaction(db=>saveRecord(db,req.user,req.params.resource,req.body))));
+  app.put('/api/records/:resource/:id',async(req,res)=>{
+    const {version,...data}=req.body;z.number().int().positive().parse(version);
+    res.json(await transaction(db=>saveRecord(db,req.user,req.params.resource,data,req.params.id,version)));
+  });
+  app.delete('/api/records/:resource/:id',async(req,res)=>{
+    const version=z.number().int().positive().parse(req.body.version);
+    await transaction(db=>removeRecord(db,req.user,req.params.resource,req.params.id,version));res.json({ok:true});
+  });
+  app.post('/api/records/:resource/:id/convert',async(req,res)=>res.json(await convertRecord(req.user,req.params.resource,req.params.id,req.body)));
+  app.post('/api/records/:resource/:id/share',async(req,res)=>res.json(await createShare(req.user,req.params.resource,req.params.id,req.body||{})));
+  app.delete('/api/records/:resource/:id/share',async(req,res)=>{
+    authorize(req.user,req.params.resource,true);await getRecord(pool,req.user,req.params.resource,req.params.id);
+    await pool.query('UPDATE share_links SET revoked_at=now() WHERE resource=$1 AND record_id=$2',[req.params.resource,req.params.id]);res.json({ok:true});
+  });
+  app.get('/api/records/:resource/:id/reviews',async(req,res)=>{await getRecord(pool,req.user,req.params.resource,req.params.id);res.json((await pool.query('SELECT id,name,decision,reason,record_version AS version,section_key AS "sectionKey",created_at AS "createdAt" FROM shared_review_decisions WHERE resource=$1 AND record_id=$2 ORDER BY created_at DESC',[req.params.resource,req.params.id])).rows);});
+  app.get('/api/records/:resource/:id/detail',async(req,res)=>{
+    await getRecord(pool,req.user,req.params.resource,req.params.id);
+    const comments=(await pool.query('SELECT c.*,u.name AS author FROM comments c JOIN users u ON u.id=c.user_id WHERE resource=$1 AND record_id=$2 ORDER BY created_at',[req.params.resource,req.params.id])).rows;
+    const attachments=(await pool.query('SELECT id,name,size,created_at FROM attachments WHERE resource=$1 AND record_id=$2',[req.params.resource,req.params.id])).rows;
+    const responses=req.params.resource==='forms'?(await pool.query('SELECT * FROM form_responses WHERE form_id=$1 ORDER BY created_at DESC',[req.params.id])).rows:[];
+    const history=(await pool.query('SELECT a.action,a.detail,a.created_at,u.name AS author FROM audit_log a LEFT JOIN users u ON u.id=a.user_id WHERE resource=$1 AND record_id=$2 ORDER BY a.created_at DESC LIMIT 100',[req.params.resource,req.params.id])).rows;
+    res.json({comments,attachments,responses,history});
+  });
+  app.post('/api/records/:resource/:id/comments',async(req,res)=>{
+    res.status(201).json(await transaction(db=>addComment(db,req.user,req.params.resource,req.params.id,req.body)));
+  });
+  const upload=multer({storage:multer.diskStorage({destination:uploadDir,filename:(_req,_file,cb)=>cb(null,randomUUID())}),limits:{fileSize:20*1024*1024,files:1}});
+  app.post('/api/records/:resource/:id/attachments',async(req,_res,next)=>{authorize(req.user,req.params.resource,true);await getRecord(pool,req.user,req.params.resource,req.params.id);next();},upload.single('file'),async(req,res)=>{
+    if(!req.file)fail(422,'Selecione um arquivo de até 20 MB.');
+    const id=randomUUID();
+    try {await pool.query('INSERT INTO attachments(id,resource,record_id,user_id,name,filename,mime,size) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[id,req.params.resource,req.params.id,req.user.id,req.file.originalname.slice(0,250),req.file.filename,req.file.mimetype,req.file.size]);}
+    catch(e){await unlink(req.file.path);throw e;} res.status(201).json({ok:true,id});
+  });
+  app.get('/api/attachments/:id/image',async(req,res)=>{
+    const file=(await pool.query('SELECT * FROM attachments WHERE id=$1',[uuid.parse(req.params.id)])).rows[0];
+    if(!file)fail(404,'Imagem não encontrada.');await getRecord(pool,req.user,file.resource,file.record_id);
+    if(!['image/png','image/jpeg','image/webp'].includes(file.mime))fail(422,'Este arquivo não é uma imagem compatível.');
+    res.type(file.mime).sendFile(resolve(uploadDir,file.filename));
+  });
+  app.get('/api/attachments/:id',async(req,res)=>{
+    const file=(await pool.query('SELECT * FROM attachments WHERE id=$1',[uuid.parse(req.params.id)])).rows[0];
+    if(!file)fail(404,'Arquivo não encontrado.');await getRecord(pool,req.user,file.resource,file.record_id);
+    attachmentResponse(req,res,file,uploadDir);
+  });
+  app.post('/api/tasks/:id/approval',async(req,res)=>res.status(201).json(await requestApproval(req.user,req.params.id)));
+  installDemandApprovalBatches(app,uploadDir);
+  app.post('/api/approval-batches',async(req,res)=>{
+    authorize(req.user,'tasks',true);
+    authorize(req.user,'approvals',true);
+    const {taskIds,kind,boardId}=z.object({
+      taskIds:z.array(uuid).min(1).max(100).refine(ids=>new Set(ids).size===ids.length),
+      kind:z.enum(['Post','Demanda']),boardId:uuid.optional()
+    }).strict().parse(req.body);
+    if(boardId)await getRecord(pool,req.user,'boards',boardId);
+    const id=randomUUID(),results=[];
+    for(const taskId of taskIds){
+      try{results.push({taskId,...await requestApproval(req.user,taskId,{id,kind,boardId})});}
+      catch(error){results.push({taskId,error:error.status&&error.status<500?error.message:'Não foi possível criar a rodada.'});}
+    }
+    res.status(201).json({id,results});
+  });
+  app.post('/api/ideas/:id/vote',async(req,res)=>{
+    authorize(req.user,'ideas',true);
+    res.json(await transaction(async db=>{const row=await getRecord(db,req.user,'ideas',req.params.id,true);const votes=row.data.votes||[];const next=votes.includes(req.user.id)?votes.filter(id=>id!==req.user.id):[...votes,req.user.id];
+      await db.query('UPDATE m_ideas SET data=data||$2::jsonb,version=version+1,updated_at=now() WHERE id=$1',[row.id,JSON.stringify({votes:next})]);return {votes:next.length};}));
+  });
+  app.post('/api/ideas/tags/update',async(req,res)=>{
+    authorize(req.user,'ideas',true);
+    const input=z.object({name:z.string().trim().min(1).max(80),nextName:z.string().trim().min(1).max(80).optional(),color:z.string().regex(/^#[\da-fA-F]{6}$/).optional(),remove:z.boolean().optional()}).strict().parse(req.body);
+    const result=await transaction(async db=>{
+      const rows=(await db.query('SELECT * FROM m_ideas ORDER BY id FOR UPDATE')).rows;let updated=0;
+      for(const raw of rows){if(!visible(req.user,raw,'ideas'))continue;const tags=normaliseTags(raw.data.tags);if(!tags.some(t=>t.name.toLocaleLowerCase()===input.name.toLocaleLowerCase()))continue;
+        const changed=tags.flatMap(tag=>tag.name.toLocaleLowerCase()!==input.name.toLocaleLowerCase()?[tag]:input.remove?[]:[{name:input.nextName||tag.name,color:input.color||tag.color}]);
+        const unique=changed.filter((tag,index)=>changed.findIndex(other=>other.name.toLocaleLowerCase()===tag.name.toLocaleLowerCase())===index);
+        await saveRecord(db,req.user,'ideas',{...editableRecord('ideas',unpack(raw)),status:raw.status,tags:unique},raw.id,raw.version);updated++;
+      }return {updated};
+    });res.json(result);
+  });
+  app.post('/api/approvals/:id/decision',async(req,res)=>res.json(await decideApproval({user:req.user,approvalId:req.params.id,input:req.body})));
+  app.post('/api/approvals/:id/link/copy',async(req,res)=>res.json(await rotateApproval(req.user,req.params.id,false,true)));
+  app.post('/api/approvals/:id/link',async(req,res)=>res.json(await rotateApproval(req.user,req.params.id,req.body?.revoke===true)));
+  app.post('/api/timer/start',async(req,res)=>res.json(await taskTimer(req.user,req.body.taskId,'start')));
+  app.post('/api/timer/stop',async(req,res)=>res.json(await taskTimer(req.user,null,'stop')));
+  app.patch('/api/time-entries/:id',async(req,res)=>{
+    if(!hasCapability(req.user,'timesheet')||req.user.role==='viewer')fail(403,'Seu perfil não pode corrigir apontamentos de horas.');
+    const id=uuid.parse(req.params.id),input=z.object({startedAt:z.iso.datetime({offset:true}),endedAt:z.iso.datetime({offset:true}),reason:z.string().trim().min(5).max(1000),note:z.string().trim().max(2000).optional()}).strict().parse(req.body);
+    const result=await transaction(async db=>{
+      const row=(await db.query('SELECT * FROM time_entries WHERE id=$1 FOR UPDATE',[id])).rows[0];
+      if(!row)fail(404,'Apontamento não encontrado.');if(row.user_id!==req.user.id&&req.user.role!=='admin')fail(403,'Você só pode corrigir seus próprios apontamentos.');
+      const start=new Date(input.startedAt),end=new Date(input.endedAt),seconds=Math.round((end-start)/1000);
+      if(seconds<0||seconds>604800)fail(422,'O período corrigido deve durar de zero a sete dias.');
+      const before={startedAt:row.started_at.toISOString(),endedAt:row.ended_at.toISOString(),seconds:row.seconds,note:row.note};
+      const updated=(await db.query('UPDATE time_entries SET started_at=$2,ended_at=$3,seconds=$4,note=COALESCE($5,note) WHERE id=$1 RETURNING *',[id,start.toISOString(),end.toISOString(),seconds,input.note??null])).rows[0];
+      const after={startedAt:updated.started_at.toISOString(),endedAt:updated.ended_at.toISOString(),seconds:updated.seconds,note:updated.note};
+      await db.query('INSERT INTO time_entry_history(id,time_entry_id,user_id,reason,before_data,after_data) VALUES($1,$2,$3,$4,$5,$6)',[randomUUID(),id,req.user.id,input.reason,before,after]);
+      await reconcileRewardTime(db);
+      await audit(db,req.user,'time_entry_corrected','timesheet',id,{reason:input.reason,before,after});return updated;
+    });res.json(result);
+  });
+  app.post('/api/automations/run',async(req,res)=>{
+    const rules=await runAutomations(req.user);
+    const cadences=await runCadences(req.user);
+    res.json({...rules,cadencesExecuted:cadences.executed});
+  });
+  installNotifications(app);
+  app.get('/api/conversations/summary',async(req,res)=>{
+    const conversations=await listRecords(req.user,'conversations');const ids=conversations.map(c=>c.id);
+    const rows=(await pool.query(`SELECT c.id,l.body AS "lastBody",l.created_at AS "lastAt",l.user_id AS "lastUserId",(SELECT count(*)::int FROM messages m WHERE m.conversation_id=c.id AND m.user_id<>$2 AND m.created_at>coalesce(r.read_at,'epoch'::timestamptz)) AS "unreadCount" FROM unnest($1::uuid[]) AS c(id) LEFT JOIN conversation_reads r ON r.conversation_id=c.id AND r.user_id=$2 LEFT JOIN LATERAL(SELECT body,created_at,user_id FROM messages WHERE conversation_id=c.id ORDER BY created_at DESC LIMIT 1) l ON true`,[ids,req.user.id])).rows;res.json(rows);
+  });
+  app.post('/api/conversations/:id/read',async(req,res)=>{
+    await getRecord(pool,req.user,'conversations',req.params.id);const input=z.object({lastMessageId:z.uuid().nullable().optional()}).strict().parse(req.body||{});
+    if(input.lastMessageId===null)return res.json({ok:true});
+    const updated=await pool.query(`WITH last AS (SELECT created_at FROM messages WHERE conversation_id=$2 AND ($3::uuid IS NULL OR id=$3) ORDER BY created_at DESC LIMIT 1) INSERT INTO conversation_reads(user_id,conversation_id,read_at) SELECT $1,$2,created_at FROM last ON CONFLICT(user_id,conversation_id) DO UPDATE SET read_at=greatest(conversation_reads.read_at,excluded.read_at) RETURNING user_id`,[req.user.id,req.params.id,input.lastMessageId||null]);
+    if(input.lastMessageId&&!updated.rowCount)fail(404,'Mensagem não encontrada.');res.json({ok:true});
+  });
+  app.get('/api/conversations/:id/messages',async(req,res)=>{
+    await getRecord(pool,req.user,'conversations',req.params.id);
+    res.json((await pool.query('SELECT recent.*,u.name AS author FROM (SELECT * FROM messages WHERE conversation_id=$1 ORDER BY created_at DESC,id DESC LIMIT 1000) recent JOIN users u ON u.id=recent.user_id ORDER BY recent.created_at,recent.id',[req.params.id])).rows);
+  });
+  app.post('/api/conversations/:id/messages',async(req,res)=>{
+    authorize(req.user,'conversations',true);await getRecord(pool,req.user,'conversations',req.params.id);
+    const body=z.string().trim().min(1).max(20000).parse(req.body.body);
+    await transaction(async db=>{const conversation=await getRecord(db,req.user,'conversations',req.params.id,true);await db.query('INSERT INTO messages(id,conversation_id,user_id,body) VALUES($1,$2,$3,$4)',[randomUUID(),req.params.id,req.user.id,body]);
+      const recipients=[...new Set([conversation.created_by,...(conversation.data.members||[])])].filter(id=>id!==req.user.id);
+      for(const id of recipients){const recipient=(await db.query('SELECT * FROM users WHERE id=$1 AND active',[id])).rows[0];if(!recipient)continue;try{authorize(recipient,'conversations');}catch{continue;}if(visible(recipient,conversation,'conversations'))await sendNotification(db,id,`${req.user.name} enviou uma mensagem`, '/app/comunicacao?item='+req.params.id,{eventKey:'chat.message',body});}
+    });res.status(201).json({ok:true});
+  });
+  app.patch('/api/conversations/:id/messages/:messageId',async(req,res)=>{
+    authorize(req.user,'conversations',true);await getRecord(pool,req.user,'conversations',req.params.id);
+    const id=uuid.parse(req.params.messageId),body=z.string().trim().min(1).max(20000).parse(req.body.body);
+    const message=await transaction(async db=>{
+      const old=(await db.query('SELECT id,user_id FROM messages WHERE id=$1 AND conversation_id=$2 FOR UPDATE',[id,req.params.id])).rows[0];
+      if(!old)fail(404,'Mensagem não encontrada.');if(old.user_id!==req.user.id)fail(403,'Você só pode editar as próprias mensagens.');
+      const updated=(await db.query('UPDATE messages SET body=$2,edited_at=now() WHERE id=$1 RETURNING id,body,edited_at',[id,body])).rows[0];
+      await audit(db,req.user,'message_edit','conversations',req.params.id,{messageId:id});return updated;
+    });res.json(message);
+  });
+  app.delete('/api/conversations/:id/messages/:messageId',async(req,res)=>{
+    authorize(req.user,'conversations',true);await getRecord(pool,req.user,'conversations',req.params.id);
+    const id=uuid.parse(req.params.messageId);
+    await transaction(async db=>{
+      const old=(await db.query('SELECT id,user_id FROM messages WHERE id=$1 AND conversation_id=$2 FOR UPDATE',[id,req.params.id])).rows[0];
+      if(!old)fail(404,'Mensagem não encontrada.');if(old.user_id!==req.user.id)fail(403,'Você só pode excluir as próprias mensagens.');
+      await db.query('DELETE FROM messages WHERE id=$1',[id]);await audit(db,req.user,'message_delete','conversations',req.params.id,{messageId:id});
+    });res.json({ok:true});
+  });
+  app.get('/api/audit',async(req,res)=>{if(req.user.role!=='admin')fail(403,'Acesso administrativo necessário.');res.json((await pool.query('SELECT a.*,u.name AS author FROM audit_log a LEFT JOIN users u ON u.id=a.user_id ORDER BY a.created_at DESC LIMIT 500')).rows);});
+  app.put('/api/settings/:key',async(req,res)=>{
+    if(req.user.role!=='admin')fail(403,'Acesso administrativo necessário.');
+    let value;
+    if(req.params.key==='agency')value=z.object({name:z.string().min(2).max(200),email:z.union([z.email(),z.literal('')]).optional(),phone:z.string().max(100).optional(),document:z.string().max(100).optional(),address:z.string().max(2000).optional(),pixKey:z.string().trim().max(200).optional(),logoDataUrl:z.union([z.literal(''),z.string().max(400000).regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/)]).optional(),timezone:z.literal('America/Sao_Paulo')}).strict().parse(req.body);
+    else if(req.params.key==='approvalDestinations'){
+      const destination=z.union([z.string().max(200),z.object({boardId:z.union([uuid,z.literal('')]).optional(),column:z.string().max(200)}).strict()]);
+      value=z.object({Aprovado:destination,Alterações:destination,Reprovado:destination}).strict().parse(req.body);
+    }
+    else if(req.params.key==='tagPalette'){
+      value=z.array(z.string().regex(/^#[\da-fA-F]{6}$/)).min(1).max(24).parse(req.body);
+      if(new Set(value.map(color=>color.toLowerCase())).size!==value.length)fail(422,'Remova cores repetidas da paleta.');
+    }
+    else fail(404,'Configuração não encontrada.');
+    await transaction(async db=>{await db.query('INSERT INTO settings(key,value) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET value=$2,version=settings.version+1',[req.params.key,value]);await audit(db,req.user,'settings','settings',null,{key:req.params.key});});res.json({ok:true});
+  });
+  app.post('/api/users',async(req,res)=>{
+    if(req.user.role!=='admin')fail(403,'Acesso administrativo necessário.');
+    const data=z.object({name:z.string().min(2).max(200),email:z.email().transform(v=>v.toLowerCase()),password:strongPassword,role:z.enum(['admin','manager','member','viewer'])}).strict().parse(req.body);
+    const user=await transaction(async db=>{const row=(await db.query('INSERT INTO users(id,name,email,password_hash,role) VALUES($1,$2,$3,$4,$5) RETURNING *',[randomUUID(),data.name,data.email,hashPassword(data.password),data.role])).rows[0];await audit(db,req.user,'create_user','users',row.id);return row;});res.status(201).json(publicUser(user));
+  });
+  app.post('/api/users/invites',async(req,res)=>{
+    if(req.user.role!=='admin')fail(403,'Acesso administrativo necessário.');
+    const data=z.object({name:z.string().trim().min(2).max(200),email:z.email().transform(v=>v.toLowerCase()),role:z.enum(['admin','manager','member','viewer']),department:z.string().max(100).optional(),jobTitle:z.string().max(100).optional(),birthday:z.union([z.iso.date(),z.literal('')]).optional(),hiredAt:z.union([z.iso.date(),z.literal('')]).optional(),permissions:z.array(z.enum(capabilityKeys)).max(capabilityKeys.length).optional(),clientScope:z.object({all:z.boolean(),clientIds:z.array(uuid).max(1000)}).strict().optional()}).strict().parse(req.body);
+    if(data.permissions&&new Set(data.permissions).size!==data.permissions.length)fail(422,'Remova permissões repetidas.');
+    const raw=token();
+    const user=await transaction(async db=>{
+      const scope=data.clientScope||{all:true,clientIds:[]};
+      if(!scope.all&&scope.clientIds.length){const count=(await db.query('SELECT count(*) FROM m_clients WHERE id=ANY($1::uuid[])',[scope.clientIds])).rows[0].count;if(Number(count)!==new Set(scope.clientIds).size)fail(422,'A seleção de clientes contém um cadastro indisponível.');}
+      const row=(await db.query('INSERT INTO users(id,name,email,password_hash,role,active,permissions,client_scope) VALUES($1,$2,$3,$4,$5,false,$6,$7) RETURNING *',[randomUUID(),data.name,data.email,hashPassword(token()),data.role,data.permissions?JSON.stringify(data.permissions):null,JSON.stringify(scope)])).rows[0];
+      row.profile={department:data.department||'',jobTitle:data.jobTitle||'',birthday:data.birthday||'',hiredAt:data.hiredAt||''};await db.query('UPDATE users SET profile=$2 WHERE id=$1',[row.id,row.profile]);
+      await db.query("INSERT INTO user_invites(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '7 days')",[digest(raw),row.id]);
+      await audit(db,req.user,'invite_user','users',row.id,{role:row.role});return row;
+    });
+    res.status(201).json({user:publicUser(user),url:`/convite/${raw}`,expiresInDays:7});
+  });
+  app.patch('/api/users/:id',async(req,res)=>{
+    if(req.user.role!=='admin')fail(403,'Acesso administrativo necessário.');
+    const id=uuid.parse(req.params.id),data=z.object({active:z.boolean().optional(),role:z.enum(['admin','manager','member','viewer']).optional(),password:strongPassword.optional(),permissions:z.array(z.enum(capabilityKeys)).max(capabilityKeys.length).optional(),clientScope:z.object({all:z.boolean(),clientIds:z.array(uuid).max(1000)}).strict().optional()}).strict().parse(req.body);
+    if(data.permissions&&new Set(data.permissions).size!==data.permissions.length)fail(422,'Remova permissões repetidas.');
+    if(id===req.user.id && (data.active===false||data.role && data.role!=='admin'))fail(422,'Você não pode remover seu próprio acesso administrativo.');
+    await transaction(async db=>{
+      await db.query('SELECT pg_advisory_xact_lock(884401)');
+      const user=(await db.query('SELECT * FROM users WHERE id=$1 FOR UPDATE',[id])).rows[0];if(!user)fail(404,'Usuário não encontrado.');
+      if(data.clientScope&&!data.clientScope.all&&data.clientScope.clientIds.length){const count=(await db.query('SELECT count(*) FROM m_clients WHERE id=ANY($1::uuid[])',[data.clientScope.clientIds])).rows[0].count;if(Number(count)!==new Set(data.clientScope.clientIds).size)fail(422,'A seleção de clientes contém um cadastro indisponível.');}
+      await db.query('UPDATE users SET active=$2,role=$3,password_hash=$4,permissions=COALESCE($5,permissions),client_scope=COALESCE($6,client_scope) WHERE id=$1',[id,data.active??user.active,data.role??user.role,data.password?hashPassword(data.password):user.password_hash,data.permissions?JSON.stringify(data.permissions):null,data.clientScope?JSON.stringify(data.clientScope):null]);
+      await db.query('DELETE FROM sessions WHERE user_id=$1',[id]);if(data.active===false)await db.query('UPDATE user_invites SET used_at=now() WHERE user_id=$1 AND used_at IS NULL',[id]);await audit(db,req.user,'update_user','users',id);
+    });res.json({ok:true});
+  });
+  app.use('/api',(_req,res)=>res.status(404).json({error:'Rota não encontrada.'}));
+  app.use('/agendar/reserva',(_req,res,next)=>{res.set({'Cache-Control':'no-store','Referrer-Policy':'no-referrer'});next();});
+  app.use(express.static(resolve(root,'app/dist'),{index:false}));
+  app.use((req,res,next)=>{if(req.method==='GET')res.sendFile(resolve(root,'app/dist/index.html'));else next();});
+  app.use((err,_req,res,_next)=>{
+    if(err instanceof z.ZodError)return res.status(422).json({error:err.issues.map(x=>`${x.path.join('.')}: ${x.message}`).join('; ')});
+    if(err.code==='23505')return res.status(409).json({error:'Já existe um registro com estes dados ou uma jornada ativa para este cliente.'});
+    if(err.code==='23503')return res.status(409).json({error:'Registro vinculado a outros dados. Preserve o histórico arquivando ou removendo os vínculos.'});
+    if(err.code==='LIMIT_FILE_SIZE')return res.status(413).json({error:'O arquivo excede 20 MB.'});
+    const status=err.status||500;
+    if(status>=500)console.error(err);
+    res.status(status).json({error:status>=500?'Erro interno ao processar a solicitação.':err.message});
+  });
+  return app;
+}
+if(process.argv[1] && pathToFileURL(resolve(process.argv[1])).href===import.meta.url) {
+  const app=await buildApp();const port=Number(process.env.PORT||4000);
+  const server=app.listen(port,'0.0.0.0',()=>console.log(`88MarkPro disponível na porta ${port}`));
+  let runningRules=false;
+  const rulesInterval=setInterval(async()=>{if(runningRules)return;runningRules=true;try{const admin=(await pool.query("SELECT * FROM users WHERE active AND role='admin' ORDER BY created_at LIMIT 1")).rows[0];if(admin){for(const [name,job] of [['recompensas',()=>closeRewardDay()],['automações',()=>runAutomations(admin)],['cadências',()=>runCadences(admin)],['agenda',()=>generateOpenEndedSeries(admin)]])try{await job();}catch(error){console.error('Falha na execução de '+name+':',error.message);}}}catch(error){console.error('Falha na execução de regras:',error.message);}finally{runningRules=false;}},60000);
+  rulesInterval.unref();
+  for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{clearInterval(rulesInterval);server.close(()=>pool.end().then(()=>process.exit(0)));});
+}

@@ -1,0 +1,13 @@
+import {useRef} from 'react';
+import {Smile,List,Hash,CaseUpper,CaseLower,Bold,Italic,RemoveFormatting} from 'lucide-react';
+import {richValue} from '../lib/richText';
+function plain(value:string){if(!/<\/?[a-z][\s\S]*>/i.test(value))return value;const doc=new DOMParser().parseFromString(richValue(value),'text/html');doc.querySelectorAll('br').forEach(e=>e.replaceWith('\n'));doc.querySelectorAll('p,div,li').forEach(e=>e.append('\n'));return (doc.body.textContent||'').trimEnd();}
+export default function CaptionEditor({value,onChange,disabled,toolbar=true,rows=5,label='Legenda da demanda'}:{value:string;onChange:(value:string)=>void;disabled:boolean;toolbar?:boolean;rows?:number;label?:string}){
+ const ref=useRef<HTMLTextAreaElement>(null),text=plain(value);
+ const transform=(fn:(text:string)=>string,fallback='')=>{const node=ref.current!;const start=node.selectionStart,end=node.selectionEnd;const next=fn(text.slice(start,end)||fallback);onChange(text.slice(0,start)+next+text.slice(end));requestAnimationFrame(()=>{node.focus();node.setSelectionRange(start,start+next.length);});};
+ const unicode=(value:string,italic=false)=>Array.from(value).map(c=>{const n=c.codePointAt(0)!;return n>=65&&n<=90?String.fromCodePoint((italic?0x1d434:0x1d400)+n-65):n>=97&&n<=122?(italic&&c==='h'?'ℎ':String.fromCodePoint((italic?0x1d44e:0x1d41a)+n-97)):c;}).join('');
+ const actions=[['Inserir emoji',Smile],['Adicionar marcador',List],['Inserir hashtag',Hash],['Maiúsculas',CaseUpper],['Minúsculas',CaseLower],['Negrito Unicode',Bold],['Itálico Unicode',Italic],['Ajustar espaços',RemoveFormatting]] as const;
+ const apply=(index:number)=>{switch(index){case 0:transform(s=>s+' 🙂');break;case 1:transform(s=>'• '+s);break;case 2:transform(s=>'#'+s);break;case 3:transform(s=>s.toLocaleUpperCase('pt-BR'));break;case 4:transform(s=>s.toLocaleLowerCase('pt-BR'));break;case 5:transform(s=>unicode(s));break;case 6:transform(s=>unicode(s,true));break;case 7:onChange(text.split('\n').map(s=>s.trim().replace(/ {2,}/g,' ')).join('\n').replace(/\n{3,}/g,'\n\n'));break;}}
+
+ return <div className="rich-editor caption-editor">{toolbar&&<div className="rich-tools" role="toolbar" aria-label="Formatação da legenda">{actions.map(([action,Icon],index)=><button key={action} className="btn" type="button" title={action} aria-label={action} disabled={disabled} onMouseDown={e=>e.preventDefault()} onClick={()=>apply(index)}><Icon size={15}/></button>)}</div>}<textarea ref={ref} aria-label={label} value={text} disabled={disabled} onChange={e=>onChange(e.target.value)} rows={rows} placeholder="Texto da publicação e hashtags"/></div>;
+}

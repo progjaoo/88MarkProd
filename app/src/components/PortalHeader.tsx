@@ -1,0 +1,11 @@
+import {useEffect,useState} from 'react';
+import {Link} from 'react-router-dom';
+import {Moon,Sun,ChevronDown,UserRound,LogOut,ShieldCheck} from 'lucide-react';
+import {Popover} from './ReferenceUI';
+import {PortalAgency} from './PortalNavigation';
+export default function PortalHeader({record,onLogout}:{record:any;onLogout:()=>void}){
+ const [open,setOpen]=useState(false),[dark,setDark]=useState(()=>localStorage.getItem('m88_portal_theme')==='dark');
+ useEffect(()=>{const previous=document.documentElement.dataset.theme;document.documentElement.dataset.theme=dark?'dark':'light';return()=>{if(previous)document.documentElement.dataset.theme=previous;else delete document.documentElement.dataset.theme;};},[dark]);
+ const name=record.personName||record.title,role=record.authMethod==='direct'?'Acesso por link':record.personRole||'Cliente';
+ return <header className="portal-header"><div className="portal-mobile-agency"><PortalAgency record={record}/></div><span className="portal-greeting">Olá, <strong>{name.split(' ')[0]}</strong></span><div className="row"><button className="icon-btn" aria-label={dark?'Mudar para tema claro':'Mudar para tema escuro'} onClick={()=>{localStorage.setItem('m88_portal_theme',dark?'light':'dark');setDark(!dark);}}>{dark?<Sun size={18}/>:<Moon size={18}/>}</button><Popover label={'Menu de '+name} role="menu" open={open} onOpenChange={setOpen} align="end" width={288} panelClassName="portal-profile-popover" className="portal-profile-trigger" trigger={<><span className="portal-avatar">{name.slice(0,1)}</span><strong>{name}</strong><ChevronDown size={13}/></>}><div className="portal-profile-menu"><span className="portal-avatar">{name.slice(0,1)}</span><div><strong>{name}</strong><small className="portal-role">{role}</small></div></div><Link role="menuitem" className="ref-menu-item" to="/portal/conta" onClick={()=>setOpen(false)}><UserRound size={15}/>Minha conta</Link>{record.authMethod==='direct'&&<Link role="menuitem" className="ref-menu-item" to="/portal/conta?senha=1" onClick={()=>setOpen(false)}><ShieldCheck size={15}/>Confirmar senha</Link>}<button role="menuitem" type="button" className="ref-menu-item" onClick={()=>{setOpen(false);onLogout();}}><LogOut size={15}/>Sair</button></Popover></div></header>;
+}

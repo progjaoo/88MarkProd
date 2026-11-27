@@ -1,0 +1,26 @@
+{
+  "name": "88markpro",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "dev:api": "node --env-file-if-exists=.env --watch server/index.js",
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "build": "npm --prefix app run build",
+    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
+    "check:package": "node scripts/check-package.mjs",
+    "admin:setup": "node --env-file-if-exists=.env scripts/setup-admin.mjs"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.2.1",
+    "helmet": "^8.1.0",
+    "multer": "^2.0.2",
+    "pg": "^8.16.3",
+    "zod": "^4.1.12"
+  }
+}

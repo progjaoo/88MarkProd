@@ -1,0 +1,26 @@
+import {createHmac,randomBytes,timingSafeEqual} from 'node:crypto';
+import {z} from 'zod';
+import {pool,transaction} from './db.js';
+import {audit} from './records.js';
+import {digest,verifyPassword,fail} from './security.js';
+import {sealSecret,openSecret} from './secretStore.js';
+import {rateLimit} from 'express-rate-limit';
+const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+export function base32(bytes){let bits=0,value=0,out='';for(const byte of bytes){value=(value<<8)|byte;bits+=8;while(bits>=5){out+=alphabet[(value>>>(bits-5))&31];bits-=5;}}if(bits)out+=alphabet[(value<<(5-bits))&31];return out;}
+function decode(secret){let bits=0,value=0,out=[];for(const char of secret){value=(value<<5)|alphabet.indexOf(char);bits+=5;if(bits>=8){out.push((value>>>(bits-8))&255);bits-=8;}}return Buffer.from(out);}
+export function totp(secret,counter){const buffer=Buffer.alloc(8);buffer.writeBigUInt64BE(BigInt(counter));const hash=createHmac('sha1',decode(secret)).update(buffer).digest(),offset=hash[19]&15;return String((hash.readUInt32BE(offset)&0x7fffffff)%1000000).padStart(6,'0');}
+function counterFor(secret,code,last=-1){if(!/^\d{6}$/.test(code))return null;const now=Math.floor(Date.now()/30000);for(const counter of [now,now-1,now+1])if(counter>Number(last)&&timingSafeEqual(Buffer.from(totp(secret,counter)),Buffer.from(code)))return counter;return null;}
+export async function consumeFactor(db,userId,code){
+ const row=(await db.query('SELECT * FROM user_two_factor WHERE user_id=$1 FOR UPDATE',[userId])).rows[0];if(!row?.enabled)return;
+ if(!code)fail(401,'Informe o código do autenticador ou um código de recuperação.');
+ const backupHash=digest(code.toUpperCase()),backups=row.backup_hashes||[];
+ if(backups.includes(backupHash)){await db.query('UPDATE user_two_factor SET backup_hashes=$2 WHERE user_id=$1',[userId,JSON.stringify(backups.filter(h=>h!==backupHash))]);return;}
+ const counter=counterFor(await openSecret(row.secret_cipher,'totp:'+userId),code,row.last_counter);if(counter===null)fail(401,'Código inválido ou já utilizado.');await db.query('UPDATE user_two_factor SET last_counter=$2 WHERE user_id=$1',[userId,counter]);
+}
+export function installTwoFactor(app){
+ app.use('/api/auth/two-factor',rateLimit({windowMs:60000,limit:12,keyGenerator:req=>req.user.id,standardHeaders:'draft-8',legacyHeaders:false,message:{error:'Muitas tentativas. Aguarde um minuto antes de tentar novamente.'}}));
+ app.get('/api/auth/two-factor',async(req,res)=>{const row=(await pool.query('SELECT enabled,jsonb_array_length(backup_hashes) AS remaining FROM user_two_factor WHERE user_id=$1',[req.user.id])).rows[0];res.json({enabled:!!row?.enabled,remaining:row?.remaining||0});});
+ app.post('/api/auth/two-factor/setup',async(req,res)=>{const {password}=z.object({password:z.string().min(1).max(1000)}).strict().parse(req.body);if(!verifyPassword(password,req.user.password_hash))fail(403,'Senha atual incorreta.');const secret=base32(randomBytes(20)),cipher=await sealSecret(secret,'totp:'+req.user.id);await transaction(async db=>{const current=(await db.query('SELECT id FROM users WHERE id=$1 FOR UPDATE',[req.user.id])).rows[0];if(!current)fail(404,'Conta indisponível.');if((await db.query('SELECT enabled FROM user_two_factor WHERE user_id=$1',[req.user.id])).rows[0]?.enabled)fail(409,'A verificação já está ativa.');await db.query('INSERT INTO user_two_factor(user_id,pending_cipher,pending_until) VALUES($1,$2,now()+interval \'10 minutes\') ON CONFLICT(user_id) DO UPDATE SET pending_cipher=$2,pending_until=now()+interval \'10 minutes\'',[req.user.id,cipher]);});res.json({secret,uri:'otpauth://totp/'+encodeURIComponent('88MarkPro:'+req.user.email)+'?secret='+secret+'&issuer=88MarkPro&algorithm=SHA1&digits=6&period=30'});});
+ app.post('/api/auth/two-factor/confirm',async(req,res)=>{const {code}=z.object({code:z.string().regex(/^\d{6}$/)}).strict().parse(req.body);const backupCodes=Array.from({length:10},()=>randomBytes(6).toString('hex').toUpperCase());await transaction(async db=>{const row=(await db.query('SELECT * FROM user_two_factor WHERE user_id=$1 FOR UPDATE',[req.user.id])).rows[0];if(!row?.pending_cipher||new Date(row.pending_until)<=new Date()||row.enabled)fail(409,'Inicie novamente a configuração.');const counter=counterFor(await openSecret(row.pending_cipher,'totp:'+req.user.id),code);if(counter===null)fail(422,'Confira o código no aplicativo autenticador.');await db.query('UPDATE user_two_factor SET enabled=true,secret_cipher=pending_cipher,pending_cipher=NULL,pending_until=NULL,last_counter=$2,backup_hashes=$3 WHERE user_id=$1',[req.user.id,counter,JSON.stringify(backupCodes.map(digest))]);await audit(db,req.user,'two_factor_enabled','users',req.user.id);});res.json({backupCodes});});
+ app.delete('/api/auth/two-factor',async(req,res)=>{const {password,code}=z.object({password:z.string().min(1).max(1000),code:z.string().min(1).max(50)}).strict().parse(req.body);if(!verifyPassword(password,req.user.password_hash))fail(403,'Senha atual incorreta.');await transaction(async db=>{await consumeFactor(db,req.user.id,code);await db.query('DELETE FROM user_two_factor WHERE user_id=$1',[req.user.id]);await audit(db,req.user,'two_factor_disabled','users',req.user.id);});res.json({ok:true});});
+}

@@ -1,0 +1,2010 @@
+{
+  "date": "2026-11-27",
+  "source": "workspace-local",
+  "target_repository": "progjaoo/88MarkProd",
+  "excluded": [
+    "secrets",
+    "uploads",
+    "backups",
+    "reference-captures",
+    "build-output",
+    "node_modules"
+  ],
+  "files": [
+    {
+      "path": ".dockerignore",
+      "bytes": 107,
+      "sha256": "96ebb2c9b32e1afd383b8397f146587518753190570515d27ce798cd0c59d42f"
+    },
+    {
+      "path": ".env.example",
+      "bytes": 676,
+      "sha256": "496eff88097c3d6c8672562096db277ef00fac3a6da22a3261abd3a56939e61c"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "bytes": 1013,
+      "sha256": "286e193f57c49b15664a6144132a48c24a785c83612a0f7a7df99ca65fd1c750"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 221,
+      "sha256": "e1b5ab7f308ad8b29eaea38f0a252cf6ff19b3439d7af8c4d941883d55fa1f7c"
+    },
+    {
+      "path": ".vercelignore",
+      "bytes": 110,
+      "sha256": "8449f50c75cc6dec88e2d3c108b9675108b63d8ff41c3794a93ed566b40c9459"
+    },
+    {
+      "path": "api/cron.js",
+      "bytes": 867,
+      "sha256": "c90df3bcd781f9e7cb388d9f7379fa4a3ef613d4ce499f2df261ebb211bb77ca"
+    },
+    {
+      "path": "api/index.js",
+      "bytes": 1038,
+      "sha256": "e1b766aaef07f09cab75a484d78de84a32e7c9b1c13ba1803aad4cae390df306"
+    },
+    {
+      "path": "app/.gitignore",
+      "bytes": 253,
+      "sha256": "fe718e7babb14f3cbad2d97f08889b9ce5215ed3fe0e43b2b8cfbfb3b9b844e8"
+    },
+    {
+      "path": "app/.oxlintrc.json",
+      "bytes": 245,
+      "sha256": "b4d344818a1e1bf43997e4744a9153c8eef770c98b58229cd86363dabb85ded4"
+    },
+    {
+      "path": "app/index.html",
+      "bytes": 434,
+      "sha256": "4b5ecb9c5aaffa8bff9d4d8950bde68ead8325a59b59dec545e9af738770f7b5"
+    },
+    {
+      "path": "app/package-lock.json",
+      "bytes": 68218,
+      "sha256": "14e38584ba8ea46d4a8674daed0e4df17ddd4af23fc21c4d720e47908d1bb046"
+    },
+    {
+      "path": "app/package.json",
+      "bytes": 643,
+      "sha256": "d7e5f0ab0e5961928ed5f1fad745cd128aad3ff8e593130beb987aebca46e6b9"
+    },
+    {
+      "path": "app/public/favicon.ico",
+      "bytes": 9522,
+      "sha256": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66"
+    },
+    {
+      "path": "app/public/favicon.svg",
+      "bytes": 9522,
+      "sha256": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66"
+    },
+    {
+      "path": "app/README.md",
+      "bytes": 1278,
+      "sha256": "fa8aac78b8be1993010b57f41000a243ecba006f6731513fe4ec91e788bf2517"
+    },
+    {
+      "path": "app/src/agenda.css",
+      "bytes": 15957,
+      "sha256": "f5699dbec97ce35ed15da2bc72ffe27b06a7f96078f35becca2b85d14d9621a6"
+    },
+    {
+      "path": "app/src/agendaBooking.css",
+      "bytes": 11717,
+      "sha256": "ffe9fe2788b9f8759181c089969ea94cc80663c9bd2cdb4ce6dcfbdeb1138c24"
+    },
+    {
+      "path": "app/src/App.tsx",
+      "bytes": 10243,
+      "sha256": "75ef39cadf0c2e2e06f75ebd3293c0969795e22a3ffd41c7f501fc4997394034"
+    },
+    {
+      "path": "app/src/components/AccountSecurity.tsx",
+      "bytes": 5182,
+      "sha256": "f4cf0707f4cc2407760647c2c91df79901b0580cb976d5ecc6ea25e56c8fa00c"
+    },
+    {
+      "path": "app/src/components/AgendaAvailability.tsx",
+      "bytes": 7434,
+      "sha256": "53301eba515edd921252917b7097c2bde04e86bf6f6da2238113fca3ceaf6952"
+    },
+    {
+      "path": "app/src/components/AgendaSpecialDates.tsx",
+      "bytes": 3503,
+      "sha256": "79ceef75ee30b6659c52bd8c7babe296ea0a891e50d76acd72271ddcd692fe68"
+    },
+    {
+      "path": "app/src/components/ApprovalComponents.tsx",
+      "bytes": 993,
+      "sha256": "64e547988c0b974c570f9e383ece0fe940ece6364eb6a3bd867e81aa6961dcbd"
+    },
+    {
+      "path": "app/src/components/ApprovalDecision.tsx",
+      "bytes": 580,
+      "sha256": "4a0742b1d3212126330c9502b7d10b26f54a3bcc8c93c324e8b3b667d1aff60d"
+    },
+    {
+      "path": "app/src/components/ApprovalMedia.tsx",
+      "bytes": 1154,
+      "sha256": "4910862f953b07824c7e5dd8313350e3ecef5fe515e67c6f151cdef333befe3b"
+    },
+    {
+      "path": "app/src/components/ApprovalPostEditor.css",
+      "bytes": 20152,
+      "sha256": "4014dd6ef22efdd0bbe20d69184575b99334326309a2c2368976f04343d3bd46"
+    },
+    {
+      "path": "app/src/components/ApprovalPostEditor.tsx",
+      "bytes": 18402,
+      "sha256": "2f78d0216a87acc3af41d8b67849887f7d8957d2975e5fd7ee94b07d14fae7c4"
+    },
+    {
+      "path": "app/src/components/BoardItemsReport.tsx",
+      "bytes": 2848,
+      "sha256": "5dad213fd9706cdd93a1a2f7de89b2b854eec2849bcd2cd274c38d15866500d0"
+    },
+    {
+      "path": "app/src/components/BoardTemplates.css",
+      "bytes": 1576,
+      "sha256": "042a249f1d79f7afbcec9fa65c23cc1f8b72e462defccc2689984dd653b0b21f"
+    },
+    {
+      "path": "app/src/components/BoardTemplates.tsx",
+      "bytes": 8246,
+      "sha256": "a33801cff7dd10e318c4da3fa340b7e9e1b3dabff9c668ed7fd9790fc96be68b"
+    },
+    {
+      "path": "app/src/components/Canvas.tsx",
+      "bytes": 3733,
+      "sha256": "08208a6cc1d941d6df968706a7b01a890c8aa02adc47a43da2b23e9d6522158c"
+    },
+    {
+      "path": "app/src/components/CaptionEditor.tsx",
+      "bytes": 2654,
+      "sha256": "b0a87baa1231c6502b7bdbd7ec4af13220607f4b4383b4e5278a35d6e20c4a8b"
+    },
+    {
+      "path": "app/src/components/ChecklistDemandTransfer.tsx",
+      "bytes": 4199,
+      "sha256": "a702c55f09e2eb4d6b84e2f5496ea198db7c5d1949751b3d5b6b7a8d39d37e70"
+    },
+    {
+      "path": "app/src/components/ClientContent.tsx",
+      "bytes": 5126,
+      "sha256": "ab23de636941886c345a1313881c5c5aba2312b48775b4c07646fdc34388ba4f"
+    },
+    {
+      "path": "app/src/components/ClientEditor.tsx",
+      "bytes": 13804,
+      "sha256": "23f430cb554eac54545b274ee778cce5265b13161f70f083e2ccb657d1b21205"
+    },
+    {
+      "path": "app/src/components/ClientNotesBoard.tsx",
+      "bytes": 7337,
+      "sha256": "53a6c17187b2d1febe03baca86a858545bba06269adca8dc4918e16b949f5f1b"
+    },
+    {
+      "path": "app/src/components/ClientParity.css",
+      "bytes": 11031,
+      "sha256": "6f02708a5c1c8241a9def2ce49dd5fefa186184c63e79b3696b0b0028c92d072"
+    },
+    {
+      "path": "app/src/components/ClientPortalAreas.tsx",
+      "bytes": 1210,
+      "sha256": "bcbfc8cab68e057412b836af83928e448732d08c9c2759f5aaea7aa4d30e225f"
+    },
+    {
+      "path": "app/src/components/clientPortalConfig.ts",
+      "bytes": 985,
+      "sha256": "956f45c3706e23e96a9ef8b463ae49ef6187f18da75fc031eecc0a60ec6dc6b8"
+    },
+    {
+      "path": "app/src/components/ClientPortalIndex.tsx",
+      "bytes": 4431,
+      "sha256": "1158fb1deb02899ceeedf398f4cacfb052c6cd38e7cd5f453a5f1172ba75fae3"
+    },
+    {
+      "path": "app/src/components/clientSegments.ts",
+      "bytes": 748,
+      "sha256": "2df6bed5547ea6697e24259500a5c0a0e162aa3b3a89c2d482f987db68af74e1"
+    },
+    {
+      "path": "app/src/components/ColorPalette.css",
+      "bytes": 1285,
+      "sha256": "9d627f61d480b1e75351e388a8f1ef4c8a7a154218d16ade65127ffb642cf7eb"
+    },
+    {
+      "path": "app/src/components/ColorPalette.tsx",
+      "bytes": 1683,
+      "sha256": "a3452cd53417e4c17a2957eac6a6e242382fc043252fb76cd63830425858e331"
+    },
+    {
+      "path": "app/src/components/CommercialParity.css",
+      "bytes": 7840,
+      "sha256": "8db5d19e5d6348e856a6f00cdb7ea06f031a20a7198ab292e411ac5bb53e790c"
+    },
+    {
+      "path": "app/src/components/ConfirmAction.tsx",
+      "bytes": 1379,
+      "sha256": "f7feeeb865de320cbb6061f46c6f0b9aeb247c5e0a957555cb9271d6d522a8e4"
+    },
+    {
+      "path": "app/src/components/ContractDetail.tsx",
+      "bytes": 14323,
+      "sha256": "0ee7c366a6e513ef8856c00274d01a8e406c14d4581eb93660c1342db2ee6c71"
+    },
+    {
+      "path": "app/src/components/ContractSigning.css",
+      "bytes": 1136,
+      "sha256": "7551679fecb2c6f17956b47690d0ff77ae94e475fc28b8cb7d7e32d06ae0215b"
+    },
+    {
+      "path": "app/src/components/ContractSigning.tsx",
+      "bytes": 3105,
+      "sha256": "66853fa8371e1db947517bddcbfe62b0d53cf676ef52b95774ac95a5184f242b"
+    },
+    {
+      "path": "app/src/components/ContractSigningPanel.tsx",
+      "bytes": 4367,
+      "sha256": "3d2a6a8d6588631ccf6f4bdc175c22094b1a8a9343c40fa3d20ccaaabab17334"
+    },
+    {
+      "path": "app/src/components/CRMImport.tsx",
+      "bytes": 7208,
+      "sha256": "2dc1fe9060202c73535cd81578a471f985d01ec25a5c0b19e5a33c35ff77fb35"
+    },
+    {
+      "path": "app/src/components/DatePicker.tsx",
+      "bytes": 3001,
+      "sha256": "e5fc794ee53776006e0d8bbea3a2f83f87265188660791d93a25405e4e29c234"
+    },
+    {
+      "path": "app/src/components/DemandApprovalCreate.tsx",
+      "bytes": 4081,
+      "sha256": "53970973cc1e7a70c12294d6de07fc4b5e15fcf54bf16e764be816809b540897"
+    },
+    {
+      "path": "app/src/components/DemandApprovalFields.tsx",
+      "bytes": 5270,
+      "sha256": "d87a68fe7a44e431e63e10dda69dc18a89216ca6893cd705059e6081497cb309"
+    },
+    {
+      "path": "app/src/components/DemandApprovalNavigation.tsx",
+      "bytes": 4959,
+      "sha256": "9d2fc0d7f788dff1a54e39b02280be06d529b26f819507c0723d9590e18a0be1"
+    },
+    {
+      "path": "app/src/components/DemandApprovalReview.css",
+      "bytes": 5027,
+      "sha256": "d319d162e406d0df6ad2b6368df09d5f60f5154c4b2a05131c8039e40b12826d"
+    },
+    {
+      "path": "app/src/components/DemandApprovalReview.tsx",
+      "bytes": 8208,
+      "sha256": "75c6b29fbc9302510ef37d69eb9af3dd651609a4d9f13c1f890e130a8b6fdcac"
+    },
+    {
+      "path": "app/src/components/DemandApprovalSelection.tsx",
+      "bytes": 2086,
+      "sha256": "aed1a6723084f4802036276934778f040fc5a265fed7674ef390a0ad5a7f32db"
+    },
+    {
+      "path": "app/src/components/DemandApprovalViews.tsx",
+      "bytes": 8275,
+      "sha256": "aa7eb8eed38a65b2a9039d599cd6c9ec6954b89079711d1c12d70e123ac91ab3"
+    },
+    {
+      "path": "app/src/components/DemandBoardControls.css",
+      "bytes": 7419,
+      "sha256": "97d753fa3d95a249907d9b8a50b30593c2a7ad926f856111dc590815939ac5c6"
+    },
+    {
+      "path": "app/src/components/DemandBoardControls.tsx",
+      "bytes": 15227,
+      "sha256": "6bc534f311a6119452eebef69dc57b814edef7822577de5ae0babfe65f5151fa"
+    },
+    {
+      "path": "app/src/components/DemandBoardForms.tsx",
+      "bytes": 13214,
+      "sha256": "46ffff4ed6354ad37cf48805e3d96bbe8376c6e04951a1f2c153bc5e9ade5aa0"
+    },
+    {
+      "path": "app/src/components/DocumentOrganization.tsx",
+      "bytes": 3968,
+      "sha256": "cd534e4a38d8c6a34993c29a3ef98f9db51de4670b4d04ae74b8bb79c92d88fb"
+    },
+    {
+      "path": "app/src/components/Fields.tsx",
+      "bytes": 12517,
+      "sha256": "c0898a7baf3022f2114988afe6237864e7baaec16472646b394e3dfb48ab2927"
+    },
+    {
+      "path": "app/src/components/FinanceNavigation.tsx",
+      "bytes": 2015,
+      "sha256": "cc9690c4e267bb97f3cb4f4b5968bc7c4a55788145cee9d28309531d0df0c932"
+    },
+    {
+      "path": "app/src/components/FinancialActions.tsx",
+      "bytes": 2550,
+      "sha256": "787c1e25846a8e2ba5f0fda797b7897c3a1f1a8468d549edbdc3be8543d78387"
+    },
+    {
+      "path": "app/src/components/GoogleAgendaSource.tsx",
+      "bytes": 1499,
+      "sha256": "af506cd8bf08bdbe8a1df47fd53ca5481141994ac961af3db51f2e817704825a"
+    },
+    {
+      "path": "app/src/components/GoogleConnections.css",
+      "bytes": 613,
+      "sha256": "6eff0a0310e60f86b723094ef3c5c8468c9adca5458942339aa264f10455b314"
+    },
+    {
+      "path": "app/src/components/GoogleConnections.tsx",
+      "bytes": 6590,
+      "sha256": "9ec96650450d9334e76a85884205c326aafacaa00f0394ab9978efed5756f627"
+    },
+    {
+      "path": "app/src/components/GoogleDrivePicker.css",
+      "bytes": 281,
+      "sha256": "5786c85987d668e00b872cbf36e6d75c206e7fc815d0a250580f0e5765e51ec9"
+    },
+    {
+      "path": "app/src/components/GoogleDrivePicker.tsx",
+      "bytes": 2995,
+      "sha256": "61f30d60bb2de2c92521dcf284650231bf4ab5311aa87ffee24287c38a115ebc"
+    },
+    {
+      "path": "app/src/components/IdeaEditor.tsx",
+      "bytes": 11829,
+      "sha256": "eb13685cf66088e64cf7cde43f3ad6b1f576895b6ae6b2d40bdf41bdb8e92a8d"
+    },
+    {
+      "path": "app/src/components/IdeaTags.tsx",
+      "bytes": 2589,
+      "sha256": "eb9820215d43efb63585e8a0373d41a661ad3e314264ec51d0d827d9fbc79947"
+    },
+    {
+      "path": "app/src/components/ImportPanel.tsx",
+      "bytes": 2397,
+      "sha256": "b70cb0ac7857b8b911d51736a476be9f9d5e9a4f9beaf1135ebeadd40d537766"
+    },
+    {
+      "path": "app/src/components/LeadDetail.tsx",
+      "bytes": 18815,
+      "sha256": "073adde65fd51ba3376787a9dcd4d32eaa57d29d17d44414f00f8c2b986d77b6"
+    },
+    {
+      "path": "app/src/components/LegacyMigration.tsx",
+      "bytes": 1442,
+      "sha256": "b7470109160a46fff839037639ca6c23fefc9b101640c4cbad620a695e747b9c"
+    },
+    {
+      "path": "app/src/components/Modal.tsx",
+      "bytes": 1220,
+      "sha256": "1082f4598700706b4a595cf9856f602d9865ad10b32a7d3891fe584f1aa912c5"
+    },
+    {
+      "path": "app/src/components/ModalLayout.css",
+      "bytes": 1645,
+      "sha256": "72b607f1fee5191aec55cfd58be9deb765d0ef7dd61222a7071cd2c362103ad3"
+    },
+    {
+      "path": "app/src/components/NavigationParity.css",
+      "bytes": 4026,
+      "sha256": "a0c6030de6ab93364ef1f1f48ba1599bcc732fd09d23ea2b67509a382ffc39bc"
+    },
+    {
+      "path": "app/src/components/NavigationSettings.tsx",
+      "bytes": 3877,
+      "sha256": "481d68720b3a300cb326f2d0b66b17547ea998956ae981e01f303b7ca2a0c5aa"
+    },
+    {
+      "path": "app/src/components/NoteBlockEditor.tsx",
+      "bytes": 4709,
+      "sha256": "e8d7c46bd0f5f25986b7feb2163c948381383ab05e73ca051a0e4ea694cdffb8"
+    },
+    {
+      "path": "app/src/components/Placeholder.tsx",
+      "bytes": 206,
+      "sha256": "d9c6f89172360b0fcb852c9cf36dd8cda8fdb7cb59f4ecc82af5ec128b6b90d4"
+    },
+    {
+      "path": "app/src/components/PlanningPresentation.tsx",
+      "bytes": 2206,
+      "sha256": "5693f526f1d64813e9089df1571500bda116b30936a4b217f6d5f7b8b9b88c01"
+    },
+    {
+      "path": "app/src/components/PlanningSectionEditor.tsx",
+      "bytes": 6860,
+      "sha256": "c0d934ca428502fc63bb6592d1f0e499d6f9b0220a55773fc2cd5c6b53e3ebcb"
+    },
+    {
+      "path": "app/src/components/PortalAccessPeople.css",
+      "bytes": 4141,
+      "sha256": "077c47fe118cf7a944a6a1cea2013a464d05093f7d2436a89ef3fa9ff416c720"
+    },
+    {
+      "path": "app/src/components/PortalAccessPeople.tsx",
+      "bytes": 8050,
+      "sha256": "c5a0822f4945cd833169c172d9f06895bd73a4f351f1ce4009f15ef88de8b4ab"
+    },
+    {
+      "path": "app/src/components/PortalAccessSummary.css",
+      "bytes": 1414,
+      "sha256": "ba421d2c7929d3321b5fe1cf2b58e17c18eb8b04a0c06902b5051d7273898384"
+    },
+    {
+      "path": "app/src/components/PortalAccessSummary.tsx",
+      "bytes": 2329,
+      "sha256": "d5f80a7ab35a5bac07e67ca1b07978ecc2abd051be3edd5295df70bcb069b2ca"
+    },
+    {
+      "path": "app/src/components/PortalAccount.tsx",
+      "bytes": 5703,
+      "sha256": "22d7c17df2f9c2e234b06b3f210850a6ff050d64ad6a2b832d1dad1a8b75d237"
+    },
+    {
+      "path": "app/src/components/PortalAccountNavigation.tsx",
+      "bytes": 761,
+      "sha256": "16ff8f43adafb4423376cf1e66c7cdfd2442f1ffa9cb16a24582a0e0ecc2d371"
+    },
+    {
+      "path": "app/src/components/PortalApprovals.tsx",
+      "bytes": 12764,
+      "sha256": "8dd957687fad3bbe7060961efe2d51bb10cd3d9bd46c51b987a164166b013874"
+    },
+    {
+      "path": "app/src/components/PortalCalendar.tsx",
+      "bytes": 5510,
+      "sha256": "9d73b9f161cdcc23a416033c0d1db71cdff80c245d39ac6fe374916e36fec08a"
+    },
+    {
+      "path": "app/src/components/PortalCalendarRefined.css",
+      "bytes": 3696,
+      "sha256": "7652f8783659e040a4b54684ce897df26066808b652404d954cb698047316dfb"
+    },
+    {
+      "path": "app/src/components/PortalCommerce.css",
+      "bytes": 4961,
+      "sha256": "1cf713e348959d5091a22000e70e6ab681e19a9fa49c4888c1ef7fedcead99b5"
+    },
+    {
+      "path": "app/src/components/PortalCommerce.tsx",
+      "bytes": 5525,
+      "sha256": "bb411615f9cc104ae0bbf383288048bc6c61db1529b0628040c0603701e9f456"
+    },
+    {
+      "path": "app/src/components/PortalHeader.tsx",
+      "bytes": 2279,
+      "sha256": "9cadea64a3dd8907571248a34de986aad8ad2b44e93723854d14d7a8662e3e35"
+    },
+    {
+      "path": "app/src/components/PortalHome.tsx",
+      "bytes": 5896,
+      "sha256": "afe8137ef918a143cf4d208a77aeb37fd8d266ec324b3008d1e19d05fc7e27b1"
+    },
+    {
+      "path": "app/src/components/PortalMedia.tsx",
+      "bytes": 2544,
+      "sha256": "9a26642d9d941be8039800a066ff65b6a6a7ce761bf65f2451e4cbe9a276bd9d"
+    },
+    {
+      "path": "app/src/components/PortalMessages.tsx",
+      "bytes": 5743,
+      "sha256": "273ecf01cdba4bdf518c468ed7a92189e00271870dc3d0450eca89d3b9af7e2a"
+    },
+    {
+      "path": "app/src/components/PortalNavigation.tsx",
+      "bytes": 4410,
+      "sha256": "590dbdd972a146631bf10c882452b4dffe09a20eb147a956987c7f6a2e390de2"
+    },
+    {
+      "path": "app/src/components/PortalNotes.tsx",
+      "bytes": 8838,
+      "sha256": "8f36946da09ecfc27cded4ad6397c2d5b0bdc61ee35d042eca6a94d3038a2342"
+    },
+    {
+      "path": "app/src/components/PortalNotesRefined.css",
+      "bytes": 3858,
+      "sha256": "2547067beee49e5da744313ce216352b96af87ec58b6ec5a9f1c47f8ea539be6"
+    },
+    {
+      "path": "app/src/components/PortalPanel.tsx",
+      "bytes": 9654,
+      "sha256": "4953da49efe6b72d379cddebd630b9e5d3b1fce6c1e4a0fcb68e833b411b84af"
+    },
+    {
+      "path": "app/src/components/PortalPassword.css",
+      "bytes": 1804,
+      "sha256": "68a08f20db1aa8f880e2a0b016954f0f3bbf4d4a70ae1cac2af4111ccb93526d"
+    },
+    {
+      "path": "app/src/components/PortalPeople.css",
+      "bytes": 2227,
+      "sha256": "9a6d6603f473293141374c449939ca775306dd4b083c8108a21bc8dfe0071143"
+    },
+    {
+      "path": "app/src/components/PortalPeople.tsx",
+      "bytes": 8476,
+      "sha256": "6cdcef83e92b528dcb16437c21028bae115c56763490e59e55fd517527eed760"
+    },
+    {
+      "path": "app/src/components/PortalProgress.tsx",
+      "bytes": 3205,
+      "sha256": "aadef0967f0930fd2e08318b9543417af672d2c57439e21f31b6b1c81cd1fc8a"
+    },
+    {
+      "path": "app/src/components/PortalRequest.css",
+      "bytes": 1589,
+      "sha256": "a6ba66f25d34d7aab7090ad9e56161bec418e7648a3f8a06579d55ff23e944fe"
+    },
+    {
+      "path": "app/src/components/PortalRequest.tsx",
+      "bytes": 2144,
+      "sha256": "6a3e3da45e62c58670db3ae9f2f50da31f68502ac5202fbf6a1d7bcf29d9d6b8"
+    },
+    {
+      "path": "app/src/components/PortalResults.css",
+      "bytes": 1938,
+      "sha256": "b6ea0931cd87e08fb3512e2c2fe8c7cd4b2eb36aab0a07198e3c60d3aeee67ee"
+    },
+    {
+      "path": "app/src/components/PortalResults.tsx",
+      "bytes": 5081,
+      "sha256": "18ec76defc198f1faa8c2317c842ca384a32543da7015c9a331848920f11149e"
+    },
+    {
+      "path": "app/src/components/PortalReview.css",
+      "bytes": 10480,
+      "sha256": "0f0575fc532cb80b53f2abe57f6812c84a8c47d4dfa090f46f9789d85c2bac42"
+    },
+    {
+      "path": "app/src/components/PortalSharedNotes.tsx",
+      "bytes": 1533,
+      "sha256": "7d6db4296cace46a52df1546e2d355ea832b7574f48b1bea3d254df832f1489a"
+    },
+    {
+      "path": "app/src/components/PortalUI.css",
+      "bytes": 1984,
+      "sha256": "ad4267c7a89c20f7292e8ef4ec01ebdbebc1a0f8dcb703b22b6826d5a9727574"
+    },
+    {
+      "path": "app/src/components/PortalUI.tsx",
+      "bytes": 917,
+      "sha256": "f43fb3c7b51a2d170572bfe4988f0b76f08fb0549167eb7bb7cffff33f90dbf1"
+    },
+    {
+      "path": "app/src/components/PostApprovalFields.tsx",
+      "bytes": 15926,
+      "sha256": "b13db5fbf570920ead0011fd24adab948f81b25caa87f6cceb22a212fe6dd74f"
+    },
+    {
+      "path": "app/src/components/PostingDate.tsx",
+      "bytes": 829,
+      "sha256": "7802ea0806fdaa3cde162a09f112b50f3bc9a301c840f311e2432685a91cee63"
+    },
+    {
+      "path": "app/src/components/ProductionSidebar.tsx",
+      "bytes": 8278,
+      "sha256": "e6942bdd24b35ea7fd1f847c8aed361caa3517a1672596b5bb50753340ab9ae7"
+    },
+    {
+      "path": "app/src/components/ProductionTokens.css",
+      "bytes": 226,
+      "sha256": "82163c93b5ebea83162ce7f560b9cee34eb680d650e5fca9cea86c95e1c88677"
+    },
+    {
+      "path": "app/src/components/ProjectEditor.tsx",
+      "bytes": 6608,
+      "sha256": "1cd6711d19c58a1fbbadf3c91dde5ec150afc30311236e98d1a031c431a3eb4d"
+    },
+    {
+      "path": "app/src/components/ProjectEditorRefined.css",
+      "bytes": 1967,
+      "sha256": "a46d3be76d607926aa258a44165f109991211f2f2bee90d549bd3fec6645910d"
+    },
+    {
+      "path": "app/src/components/ProjectSquad.css",
+      "bytes": 13294,
+      "sha256": "9731b1b682ed4f95a7a39b05aad3514b597225714d007db181b34ffab00b71d9"
+    },
+    {
+      "path": "app/src/components/projectSquadDesign.ts",
+      "bytes": 2508,
+      "sha256": "289e6b7ff4dbfe53f9acb53438ff59381dd5cb7fe4ee91e8ef46376c46a58407"
+    },
+    {
+      "path": "app/src/components/ProposalAcceptance.tsx",
+      "bytes": 45,
+      "sha256": "ec602f5f071b766131e50d376cad0df91a6e95f86962961f2d4e2574c4848634"
+    },
+    {
+      "path": "app/src/components/ProposalPaymentFields.tsx",
+      "bytes": 4642,
+      "sha256": "9004f14f8ff19a54dc44df3792f87f1d611d26eb6155c12ad36cea985705e971"
+    },
+    {
+      "path": "app/src/components/ProposalResponse.tsx",
+      "bytes": 3432,
+      "sha256": "9dcd7c0608d2adff438660624629f51fca0941cd05ebc0bc4e4a42dd6fc15094"
+    },
+    {
+      "path": "app/src/components/PublicApproval.tsx",
+      "bytes": 5887,
+      "sha256": "dcf025983b5d736d6f51104b5974b07a9f9405a4dd9c8cece66d995cd0be0b91"
+    },
+    {
+      "path": "app/src/components/PublicCatalog.css",
+      "bytes": 984,
+      "sha256": "14da339090b4a57711e7e4fba5162de82dc124d45b969977b5a1556a60a95d5e"
+    },
+    {
+      "path": "app/src/components/PublicExperience.css",
+      "bytes": 8519,
+      "sha256": "58f8dec7d150f0479202f0124b296bb6e92f0514eea916e5b764e78a8c2a76fc"
+    },
+    {
+      "path": "app/src/components/PublicExperience.tsx",
+      "bytes": 1844,
+      "sha256": "866c0814f1e0fcbf455abd5d7a1a5c33734862a020b696f1839949dc136de490"
+    },
+    {
+      "path": "app/src/components/PublicProposal.tsx",
+      "bytes": 3177,
+      "sha256": "21b6d15dcc4b7ed9ee73b0fb83e3c03fc9289dfd6a73cffea29ab0430a056069"
+    },
+    {
+      "path": "app/src/components/PublicServiceCatalog.tsx",
+      "bytes": 2270,
+      "sha256": "1617f64ec70397bf50f7d393055c60119dc11e8393122e86eb999a62047f77b6"
+    },
+    {
+      "path": "app/src/components/QuestionAnswer.tsx",
+      "bytes": 1897,
+      "sha256": "b8e33f18c7cf3e5ca6eb379a7c52735aef52436cbb216865964c0c304c045034"
+    },
+    {
+      "path": "app/src/components/ReferenceUI.css",
+      "bytes": 14160,
+      "sha256": "87260ad42001a610900b2d78f396d46393e3b2cb8cf7004aa381ef2e9b4f2e85"
+    },
+    {
+      "path": "app/src/components/ReferenceUI.tsx",
+      "bytes": 7834,
+      "sha256": "89f348ac62ca27bf3d8ef9cd7425708c5af7a9c66e8bb4c675ae8611a3869627"
+    },
+    {
+      "path": "app/src/components/Rewards.css",
+      "bytes": 2650,
+      "sha256": "8fb8bfeac53f262be7aacb701b7c58a24584432fc9a80f91499d63dd7b0e88c0"
+    },
+    {
+      "path": "app/src/components/Rewards.tsx",
+      "bytes": 13775,
+      "sha256": "9e0656690b65bc907492a5570c295e6d2a7f50f3075501ae3189e171342292f8"
+    },
+    {
+      "path": "app/src/components/RichText.tsx",
+      "bytes": 4575,
+      "sha256": "bb5b97716885950beb0bdd0a8f2a0735ec4e8ec6c194de22a0d02c15467ec425"
+    },
+    {
+      "path": "app/src/components/ScriptPresentation.tsx",
+      "bytes": 1903,
+      "sha256": "1eedc9ba6d9430ba766d68bd265c2755f9fafcd57e94e9fae8249bedb6742f44"
+    },
+    {
+      "path": "app/src/components/SearchField.css",
+      "bytes": 788,
+      "sha256": "29f0516f67ade3a58a9f1152db3a7c3be7111f79ecd618668b1795f87eb6e70b"
+    },
+    {
+      "path": "app/src/components/SearchField.tsx",
+      "bytes": 589,
+      "sha256": "2b2bb9a3dba28e56fc8f2f3b1868effdeaefd4df490dcd225cef2fa43f43ae11"
+    },
+    {
+      "path": "app/src/components/ServiceCatalogShare.tsx",
+      "bytes": 3830,
+      "sha256": "11c620120025516f718af7a07ed2e113c5a285b6d75eab0e37054da145c6e4f8"
+    },
+    {
+      "path": "app/src/components/SettingsPermissionFields.tsx",
+      "bytes": 2999,
+      "sha256": "855341fe5db1c889d5ae6895eae84387456603919a098fab3117fbbfc9ae5e35"
+    },
+    {
+      "path": "app/src/components/SharedDocumentReview.tsx",
+      "bytes": 2688,
+      "sha256": "5454e9f9c15e221fdb7be6c4afeda5a93b6a4dca8a2826b19c5da38dbbd773ea"
+    },
+    {
+      "path": "app/src/components/SidebarDay.tsx",
+      "bytes": 2067,
+      "sha256": "1187928ca8dc9e82c849af0441be17834d893383ed3953296750b9601e4c3a2a"
+    },
+    {
+      "path": "app/src/components/SignaturePicker.css",
+      "bytes": 3053,
+      "sha256": "ff2f95eb5d1a8db764a4a9befc702101b85b4dcbd08060f25597ccdc2cea2868"
+    },
+    {
+      "path": "app/src/components/SignaturePicker.tsx",
+      "bytes": 4630,
+      "sha256": "7d173513ecb8ecf1b3781cf8be999b15be1549aac61bd12f03908228bf7f09d2"
+    },
+    {
+      "path": "app/src/components/SquadEditor.tsx",
+      "bytes": 6700,
+      "sha256": "76fb5f5ae119cf74ac618abadfa255caebce13b281d91a1ebd2c4450651105e6"
+    },
+    {
+      "path": "app/src/components/StandaloneChecklist.tsx",
+      "bytes": 5029,
+      "sha256": "83e40fdf60e43539f37d57086f5db2147325e787656ee800e3b871cc5c2218e5"
+    },
+    {
+      "path": "app/src/components/TagPicker.css",
+      "bytes": 2582,
+      "sha256": "44c0834d2a383aec2b737aa13e1dfef2d79c769a277ed57d6ca9cab2b4e96d03"
+    },
+    {
+      "path": "app/src/components/TagPicker.tsx",
+      "bytes": 5164,
+      "sha256": "84297d6d6381af45968c3dc2ccb4bac086d7692628daaae3006ec3a261e725b2"
+    },
+    {
+      "path": "app/src/components/TaskChecklistEditor.css",
+      "bytes": 8380,
+      "sha256": "8db163c2ec18d7d03270cfba35315e135a823bdb20979eb9281c585803f5793e"
+    },
+    {
+      "path": "app/src/components/TaskChecklistEditor.tsx",
+      "bytes": 14588,
+      "sha256": "9a4a6e722b88d45ccd305c13fbb43e7a2b24226015ecb43f070e472d619dbea3"
+    },
+    {
+      "path": "app/src/components/TaskComposer.css",
+      "bytes": 11662,
+      "sha256": "867d9e989b75e45f9b6b85110616c0f47076873580ba373ae9e28d5c1914b04f"
+    },
+    {
+      "path": "app/src/components/TaskEditor.tsx",
+      "bytes": 13133,
+      "sha256": "1cd3e55447c56821e473bfe65131c49e9b2c6df46c8ce8edcf091e195a747108"
+    },
+    {
+      "path": "app/src/components/TaskFields.tsx",
+      "bytes": 7989,
+      "sha256": "f159491d17664484d1860a308d3ce4e5fb87d281507e146c40738683de56046f"
+    },
+    {
+      "path": "app/src/components/TaskSchedule.tsx",
+      "bytes": 3168,
+      "sha256": "f0428a4cffbc23f0cc6821aa0feb3b7620482ff8ba65e4929ebbc24a4803872d"
+    },
+    {
+      "path": "app/src/components/TaskTypes.css",
+      "bytes": 2726,
+      "sha256": "2ba46b3275e69c7a69f1b5fb4dbfa89be64c1dd34abcdf3d3c90c10bfbb97241"
+    },
+    {
+      "path": "app/src/components/TaskTypes.tsx",
+      "bytes": 5619,
+      "sha256": "d4b720495acd640e8d56d038f076c47cb48243af3ad6e1aafea8faa32e33e4c0"
+    },
+    {
+      "path": "app/src/components/TwoFactorSettings.tsx",
+      "bytes": 4839,
+      "sha256": "c6af7970cd5185161e45c5ade1eba2e7c0f6aebab3f58a48a0bea9cd064d4253"
+    },
+    {
+      "path": "app/src/components/VaultPanel.tsx",
+      "bytes": 5978,
+      "sha256": "05a949e8aa67aee5d5e4381c62ef4cb6631366ada5bfcc6f5c0a93c4372165f1"
+    },
+    {
+      "path": "app/src/components/WorkspaceLayout.css",
+      "bytes": 6272,
+      "sha256": "8afca283d61ffa00a7894cea343138dcd4ba1a29e99def0467c4f17956261c7c"
+    },
+    {
+      "path": "app/src/components/WorkspaceSettingsPanels.css",
+      "bytes": 4920,
+      "sha256": "49ba6993ad7d4ba9d21318144f6b3ee790383e30e059da85bee9b7fba69a2264"
+    },
+    {
+      "path": "app/src/components/WorkspaceSettingsPanels.tsx",
+      "bytes": 15883,
+      "sha256": "3de2a3cf62552e6da53a0ffb1b5e227ed84f2b2983186a343cd4932255606d7b"
+    },
+    {
+      "path": "app/src/components/WorkspaceShell.tsx",
+      "bytes": 9661,
+      "sha256": "2b079f21d105940e67471c61c88dd1a7eec972d4ff8b80fff87d1919536a857b"
+    },
+    {
+      "path": "app/src/index.css",
+      "bytes": 2726,
+      "sha256": "29c7141207dd3a90a0988d64ed9b03036047e39a06d3c570da401afe425a71d1"
+    },
+    {
+      "path": "app/src/lib/api.ts",
+      "bytes": 3172,
+      "sha256": "65b5e375f58c718750df6316af90042136d939cca45ea51ef4e4421adb1baf20"
+    },
+    {
+      "path": "app/src/lib/approvalBatch.ts",
+      "bytes": 678,
+      "sha256": "2c015cdebd2712174b14d3ab589d75f21449f6f42a0889c14b1baaba70920dbf"
+    },
+    {
+      "path": "app/src/lib/data.tsx",
+      "bytes": 4421,
+      "sha256": "abf09fa8971fda17f429a15321406d06a79ac4fb47314647de0dc45cd16700d0"
+    },
+    {
+      "path": "app/src/lib/demandApproval.ts",
+      "bytes": 1977,
+      "sha256": "69118f6be2b109b3177b4f21f3eb9c090d7ad628914a8232bd7eaad2afb4ecf8"
+    },
+    {
+      "path": "app/src/lib/modalScrollLock.ts",
+      "bytes": 893,
+      "sha256": "5e1092327028e0dbc0d4a8e68b3918296cccd0ea1f8bcf7bbacfce7b30b93aa2"
+    },
+    {
+      "path": "app/src/lib/portalPasswordReturn.ts",
+      "bytes": 360,
+      "sha256": "ca886575a5cce50d10feae1d35961ee539f8f423114cae93483bc7f3aa5f1ce2"
+    },
+    {
+      "path": "app/src/lib/richText.ts",
+      "bytes": 1914,
+      "sha256": "9c0a09101495ae265342360d4d43fd9a96d2594a377b42fecbc612cc69abdefd"
+    },
+    {
+      "path": "app/src/lib/session.tsx",
+      "bytes": 2174,
+      "sha256": "c06f04bca3f17770feb660d9249420bcc4c0792fef022d09181701da6a113155"
+    },
+    {
+      "path": "app/src/lib/useGoogleAgenda.ts",
+      "bytes": 1762,
+      "sha256": "fb3c83f0f9bf5c04ddb8d15277b1737b51aada124106ecf99c21bdb0ba213d1a"
+    },
+    {
+      "path": "app/src/lib/useMediaQuery.ts",
+      "bytes": 406,
+      "sha256": "c71556ec5da1d45ebf41dcdb1aa781f1b627fcced983605faab881ee0b9d0866"
+    },
+    {
+      "path": "app/src/main.tsx",
+      "bytes": 255,
+      "sha256": "ebfcb20f75da852ebaf710a38f12a1dab33e116ba5213dc22ab62ef92b05000e"
+    },
+    {
+      "path": "app/src/pages/Access.tsx",
+      "bytes": 3794,
+      "sha256": "b53c45dbb43707c013fa2f216ab1496f2902e9bcf700fa09f932614b2fecd4d9"
+    },
+    {
+      "path": "app/src/pages/Agenda.tsx",
+      "bytes": 30218,
+      "sha256": "d79094cc20d66e0fef503ebb52507d7a50c3eb9c0583e310c3a2119478195369"
+    },
+    {
+      "path": "app/src/pages/AgendaBooking.tsx",
+      "bytes": 11712,
+      "sha256": "97dec034f9d4ee6f082d6b8b2adb8676b6db7f5fe308cb4e57ee84c77cca938e"
+    },
+    {
+      "path": "app/src/pages/Approvals.tsx",
+      "bytes": 32547,
+      "sha256": "a39bdf2e2d6702129a694525c38d7c9d2c8ea8d7b1fd696983fc8de8d4c3e7ea"
+    },
+    {
+      "path": "app/src/pages/ApprovalsParity.css",
+      "bytes": 11306,
+      "sha256": "fdda78789a07ceacde07b3cda0e8115591ff0fb42ea055a3d4543be98560d81a"
+    },
+    {
+      "path": "app/src/pages/ClientDetail.tsx",
+      "bytes": 11623,
+      "sha256": "8d3b8ca1dcaa6780386b6fbc7553c1862bf2783e52998a65fcee5b6b1e59c961"
+    },
+    {
+      "path": "app/src/pages/ClientPortalDetail.tsx",
+      "bytes": 942,
+      "sha256": "3ca708991e737e66cb66cabd2afd7c20b5997cc1e727bafcf9b327f91a311561"
+    },
+    {
+      "path": "app/src/pages/Clients.tsx",
+      "bytes": 8520,
+      "sha256": "08db0482e10d6e809c25147c01e3e169eb5e72b8169141ad37802faf9933a25d"
+    },
+    {
+      "path": "app/src/pages/CommercialCRM.css",
+      "bytes": 13582,
+      "sha256": "3ee6328696eb8ffc511a2f459a68ea46c1d96e0d361a3ba8f7692ceb3f8f24fb"
+    },
+    {
+      "path": "app/src/pages/CommercialCRM.tsx",
+      "bytes": 30607,
+      "sha256": "5bb857a55b1c4c471b494c3f76c98362a03d392ecd5e400f79df55db231ae46d"
+    },
+    {
+      "path": "app/src/pages/Communication.tsx",
+      "bytes": 16823,
+      "sha256": "a32f9297226d6be16bbd2fa9fdc9502bece2ee8826372a76239e183c5f688f61"
+    },
+    {
+      "path": "app/src/pages/CommunicationLayout.css",
+      "bytes": 3928,
+      "sha256": "2da15c7d2ef47582f0c3e42f525d57fb3555181187f6a1840e9970e3ef032d8f"
+    },
+    {
+      "path": "app/src/pages/CommunicationParity.css",
+      "bytes": 7932,
+      "sha256": "12330dd6a14950fbac287322f630dd26d7a624c8c0cad77b5a64ac77a39c82e4"
+    },
+    {
+      "path": "app/src/pages/Contracts.tsx",
+      "bytes": 16649,
+      "sha256": "e54152d6bff88f1de327aa2cb50b748c8c20b422a6fd1de4f2d7c3031862f699"
+    },
+    {
+      "path": "app/src/pages/DemandApprovalBatches.css",
+      "bytes": 4455,
+      "sha256": "c7ef500336d1bb5535b408b4177a55a298af906c0b9b673e68a6d62da696547d"
+    },
+    {
+      "path": "app/src/pages/DemandApprovalBatches.tsx",
+      "bytes": 8757,
+      "sha256": "85a18be4cd782b34e27061f3e01755cad0b8b1e810d6d9a23c5d5622776f7eb6"
+    },
+    {
+      "path": "app/src/pages/DemandApprovalWorkspace.css",
+      "bytes": 11773,
+      "sha256": "c84ee874f95e6d551a9cf32bc2b14978a05ef6e26de201164d9b5d4141c11404"
+    },
+    {
+      "path": "app/src/pages/Demands.tsx",
+      "bytes": 21544,
+      "sha256": "ce111e990b0a5633d24f1b7d3eb32a3915ee3c3438dbf52b9b8e60272df60038"
+    },
+    {
+      "path": "app/src/pages/DemandsParity.css",
+      "bytes": 4947,
+      "sha256": "8547e44d5247699695fd92d857623793a2438dc0260a91538804920ee6620a6d"
+    },
+    {
+      "path": "app/src/pages/Drive.tsx",
+      "bytes": 15099,
+      "sha256": "770e5617ce883098421488d541a0ddc1b6bb20c46478efa0a0e54c61ad40e84e"
+    },
+    {
+      "path": "app/src/pages/EditorialPlanning.css",
+      "bytes": 3104,
+      "sha256": "d3266b82857317ea5cbef67d9a960edf616110543eb8da177e4842f8543f6372"
+    },
+    {
+      "path": "app/src/pages/EditorialPlanning.tsx",
+      "bytes": 18506,
+      "sha256": "f81593d13e807c519659df711f34ae48b4249dd21c9d95d32254df51e825deb3"
+    },
+    {
+      "path": "app/src/pages/FinanceAccounts.tsx",
+      "bytes": 7306,
+      "sha256": "86458ee07940a6a0501821368d868af757c7aeb359d6eb0c6d3a05b93ee27d66"
+    },
+    {
+      "path": "app/src/pages/FinanceCategories.tsx",
+      "bytes": 6346,
+      "sha256": "bf7162c514244c2ac4bdb24f7a2f1b46bdd84f61bb451bb9bd8e3718be3ea5de"
+    },
+    {
+      "path": "app/src/pages/FinanceContacts.tsx",
+      "bytes": 8031,
+      "sha256": "93f457f5b2f9cdcee81b9bd22ba1d8b7f3d54d2f44371adeccae93381e00e6fc"
+    },
+    {
+      "path": "app/src/pages/FinanceCRMReport.tsx",
+      "bytes": 9315,
+      "sha256": "c6a02950d2840395b0475861b4f0416273579f7423269f02fed2c26bd3bb69ec"
+    },
+    {
+      "path": "app/src/pages/FinanceDue.css",
+      "bytes": 2725,
+      "sha256": "9348f979de7de1feb6df9a60c54642a3cd57466d2335a83f8de3fe3312be9dbb"
+    },
+    {
+      "path": "app/src/pages/FinanceDue.tsx",
+      "bytes": 6089,
+      "sha256": "be2a18155cafba8a6e7ac871add5f3276f19680e8c656762b7670a343a4beea2"
+    },
+    {
+      "path": "app/src/pages/FinanceEntryClassification.css",
+      "bytes": 1360,
+      "sha256": "b8d7aaee66b584bf6f13d92adfebb1e92516b4f4b90a0b766ea0de1d235965ea"
+    },
+    {
+      "path": "app/src/pages/FinanceEntryModal.tsx",
+      "bytes": 10418,
+      "sha256": "3abe261c498de11204d3662140d014330fdc263712109349b077de480ef55427"
+    },
+    {
+      "path": "app/src/pages/FinanceForecastPanel.tsx",
+      "bytes": 4201,
+      "sha256": "e509c8140577dbeee85720132551a2f97340a1c0b163e16a013b2dd870d5ad25"
+    },
+    {
+      "path": "app/src/pages/FinanceOperations.tsx",
+      "bytes": 8093,
+      "sha256": "eff3fdfafe24708aa25c3883e15caad14cf040a84cbf9f822a989259e8cec73c"
+    },
+    {
+      "path": "app/src/pages/FinanceRegisters.css",
+      "bytes": 5418,
+      "sha256": "dda7a78033cf4ef200b3ad423a8388cdb1e33748d638ec4e5dcc82a0ac7980ac"
+    },
+    {
+      "path": "app/src/pages/FinanceReports.css",
+      "bytes": 6198,
+      "sha256": "ba29bb97c8e6ecb5aaf783e445453d8ece6b486f8f51a69166c76e994b9a4d65"
+    },
+    {
+      "path": "app/src/pages/FinanceReports.tsx",
+      "bytes": 14458,
+      "sha256": "5e4be2a009319a6e3cbd912d727c33713b5bf22f59d51d2e6f8f1949cf295683"
+    },
+    {
+      "path": "app/src/pages/FinanceWorkspace.css",
+      "bytes": 19096,
+      "sha256": "9a4aa611236e18d01bd0b6e71e84080147087c46554dfd23979b40488afb5fbd"
+    },
+    {
+      "path": "app/src/pages/FinanceWorkspace.tsx",
+      "bytes": 32264,
+      "sha256": "01073c5f3fc3c2b8e6cbc1e85beb983a536832df78047f98d45a0bc7a7acc39d"
+    },
+    {
+      "path": "app/src/pages/Forms.css",
+      "bytes": 1658,
+      "sha256": "6f01f57d8ef137ca38456a3a385802ceebe0f2fc9536cbfc7ad53e22e73f011c"
+    },
+    {
+      "path": "app/src/pages/Forms.tsx",
+      "bytes": 11340,
+      "sha256": "51e6b664ac7243f7ed18f66c37f2f976661b4af1d51af282207938a84204b501"
+    },
+    {
+      "path": "app/src/pages/Help.tsx",
+      "bytes": 3256,
+      "sha256": "5debf053edae78b76a280286cd85efc2176b6a12b7dbe50f1fad5fbcba8f478a"
+    },
+    {
+      "path": "app/src/pages/Home.css",
+      "bytes": 8202,
+      "sha256": "fb3912da1de4313b1a4a19f6f21ece304d123c2ac8f0846711335d22c4272e89"
+    },
+    {
+      "path": "app/src/pages/Home.tsx",
+      "bytes": 16866,
+      "sha256": "bd88d66ce6867ac717cd389057638037755f81d5ca2df41635c63c10b486915e"
+    },
+    {
+      "path": "app/src/pages/Ideas.tsx",
+      "bytes": 9881,
+      "sha256": "148d004c827dce1da33377013285cd66cd7307b32278071dd3246794fc9f8a0b"
+    },
+    {
+      "path": "app/src/pages/InviteAcceptance.tsx",
+      "bytes": 1760,
+      "sha256": "6da792f766d75c32e2ebef293bccf1d1f7be6b0a4d78898c7bf6808ed42e10eb"
+    },
+    {
+      "path": "app/src/pages/MediaPlans.css",
+      "bytes": 4978,
+      "sha256": "b7681a3a5d8b8ea1ccb0fb5c9530b9b5d160462b6d1dfb56e2d0dc8753686cbc"
+    },
+    {
+      "path": "app/src/pages/MediaPlans.tsx",
+      "bytes": 11284,
+      "sha256": "51d92223caff372882212067dd760f90db3bf6dd55571d8847d93d4c4e011e8f"
+    },
+    {
+      "path": "app/src/pages/ModulePage.tsx",
+      "bytes": 43471,
+      "sha256": "ba51aa20bf50f8329cbe455bc8be680ed2333ac1841c21b3e7a69b90bd913467"
+    },
+    {
+      "path": "app/src/pages/MyDay.tsx",
+      "bytes": 7133,
+      "sha256": "6b3630b09384fcbca55dd45abd7d4681ba48b4457ccee67185d402f77f696a12"
+    },
+    {
+      "path": "app/src/pages/MyDayParity.css",
+      "bytes": 3344,
+      "sha256": "43a0143ee1163faaa36f771ad8e92828861b2cb6884f266077e176a7543f42d7"
+    },
+    {
+      "path": "app/src/pages/NotesWorkspace.css",
+      "bytes": 18960,
+      "sha256": "53406ee278c50d917eb058e0e99cdde83c6305f532f3482458d0504d3346f117"
+    },
+    {
+      "path": "app/src/pages/NotesWorkspace.tsx",
+      "bytes": 23630,
+      "sha256": "5010eb4ea9242d320281ea7f7d5bc37b01cf469a982d62712737012a846293fa"
+    },
+    {
+      "path": "app/src/pages/Notifications.css",
+      "bytes": 6294,
+      "sha256": "bd990e691788b00a1ead434912e2e1a1018dc46a6e301b2591d65a47b7175bef"
+    },
+    {
+      "path": "app/src/pages/Notifications.tsx",
+      "bytes": 10046,
+      "sha256": "21e66e8920ee286e8ef8162fd376d36dc149ec0dba287ac9d9d47c548a1751d9"
+    },
+    {
+      "path": "app/src/pages/Onboarding.css",
+      "bytes": 3980,
+      "sha256": "b46794b73a612b76fd8894c635232158b2b85da3972fe5d946df6e5e07bd9419"
+    },
+    {
+      "path": "app/src/pages/Onboarding.tsx",
+      "bytes": 10268,
+      "sha256": "7c4498f603cf55769580188b65b6e7dae643971f71f00055009dc05944ec703e"
+    },
+    {
+      "path": "app/src/pages/OnboardingJourney.css",
+      "bytes": 9493,
+      "sha256": "c6b010c59169bc7b3987e6ba655271fcf09b2f16749b7b6d180cbce33cbc5725"
+    },
+    {
+      "path": "app/src/pages/OnboardingJourney.tsx",
+      "bytes": 13517,
+      "sha256": "3c318b54171859fe969ea216b30c62081b9f55b5269f3d6d9f40fb9468da4e49"
+    },
+    {
+      "path": "app/src/pages/Operations.tsx",
+      "bytes": 11542,
+      "sha256": "27f7c3c5cabcfe157e996f5d3b3359fcd65b41e39e980ca959f13ee2736b96f7"
+    },
+    {
+      "path": "app/src/pages/Overview.tsx",
+      "bytes": 11050,
+      "sha256": "6f5bc43488355561decad919cb830956ce0c81e22c9f80019b774e023243e991"
+    },
+    {
+      "path": "app/src/pages/Performance.css",
+      "bytes": 11686,
+      "sha256": "dec070a2a9e74d770ece292439a9ac24c775ccdbebe1a2a03049b16d99417a55"
+    },
+    {
+      "path": "app/src/pages/Performance.tsx",
+      "bytes": 20181,
+      "sha256": "6f9ea4688e5b5ff15b6393a586f9990f7b921f3d9019221e2af0822c5fe51736"
+    },
+    {
+      "path": "app/src/pages/Portal.tsx",
+      "bytes": 13023,
+      "sha256": "6ffa9f49cd2da856e66a0d848ac096723df17fa926ad447754d90268495866ab"
+    },
+    {
+      "path": "app/src/pages/PortalAccessRefined.css",
+      "bytes": 3433,
+      "sha256": "09fd6ab8ca4fadbb7bf426a3a3c608829f11db1551530ca7eeaf6cd574d8d75c"
+    },
+    {
+      "path": "app/src/pages/PortalParity.css",
+      "bytes": 17304,
+      "sha256": "7528cb344849795911e033d56bd6b39d853094875943c1609af98550770d0500"
+    },
+    {
+      "path": "app/src/pages/PortalShellRefined.css",
+      "bytes": 10544,
+      "sha256": "ffc245494e7ca96a60789ac261da68ef3caa91d93317c01b18d8b0c424339d25"
+    },
+    {
+      "path": "app/src/pages/PortalWorkspace.css",
+      "bytes": 6672,
+      "sha256": "bbf4afdeae6ce96fb5e57967a13b2ea03f96871c6e03a46dd7a8173c403cb834"
+    },
+    {
+      "path": "app/src/pages/ProductionDesign.tsx",
+      "bytes": 3780,
+      "sha256": "e0f04831cb7633d963637fe567d1a19c77e08fbd783c3945e926f99e6cbbdff9"
+    },
+    {
+      "path": "app/src/pages/ProductionWorkspace.tsx",
+      "bytes": 7496,
+      "sha256": "585b76b0f576457722a9a47b10e65b84d208af1d6b6e3fa85ee9f44631eba581"
+    },
+    {
+      "path": "app/src/pages/Projects.tsx",
+      "bytes": 5936,
+      "sha256": "2ac8d2d484da4f797ddc3805b7886f91405d331e257ea601aca06da3ae3c39fc"
+    },
+    {
+      "path": "app/src/pages/ProposalEditor.tsx",
+      "bytes": 19480,
+      "sha256": "9aba3394947c3b7ad7f34a1d7f0b1d281f2cfac87fc66903fe5868844704b788"
+    },
+    {
+      "path": "app/src/pages/Proposals.css",
+      "bytes": 3910,
+      "sha256": "35f6a1604add34b5b0014089e1a019fe86123da1b2789da75a657e11bdcd3b6a"
+    },
+    {
+      "path": "app/src/pages/Proposals.tsx",
+      "bytes": 8091,
+      "sha256": "c05e0ced49c2abd784035549fcbdf9278d7456dc3051e7ed381ecc317bc8034e"
+    },
+    {
+      "path": "app/src/pages/ProposalTemplates.css",
+      "bytes": 2981,
+      "sha256": "0652cfac9dbecb99d19e0c3edd7d943f901fcf3023c6e80ec02c339e6ec137c5"
+    },
+    {
+      "path": "app/src/pages/ProposalTemplates.tsx",
+      "bytes": 8914,
+      "sha256": "ac38b97ff7950ea5dabe2d06ed3fc158a29e21674dd68288c61a2450d934d227"
+    },
+    {
+      "path": "app/src/pages/PublicContractSigning.tsx",
+      "bytes": 1364,
+      "sha256": "80accf283a441c00cf65bc2adc10d233d4e0ccaeadc11016c2c68bf3e536e6aa"
+    },
+    {
+      "path": "app/src/pages/PublicLink.tsx",
+      "bytes": 9432,
+      "sha256": "f72ba3546c91018a93cd64bc8473a30b8aa7a01aa47855048de2b27b85c0b204"
+    },
+    {
+      "path": "app/src/pages/RecoveryAccess.css",
+      "bytes": 972,
+      "sha256": "85e7d1a607848e82798694ad28a21483bb2349fa607071692127307bd7cfb10b"
+    },
+    {
+      "path": "app/src/pages/RecoveryAccess.tsx",
+      "bytes": 4708,
+      "sha256": "a48039d5c7e7c0dce073bcf304c7239bbd6deb1e4c580e756a8d910350745502"
+    },
+    {
+      "path": "app/src/pages/Scripts.css",
+      "bytes": 6029,
+      "sha256": "088109646068a45449511e2562913a4ad807ad47eaffea29f30f8de27f03c504"
+    },
+    {
+      "path": "app/src/pages/Scripts.tsx",
+      "bytes": 15584,
+      "sha256": "ec9b85791735e54b57791b9952d3ed7a3e8527cd5a0d9baabd43edd3dbc7bfd8"
+    },
+    {
+      "path": "app/src/pages/Services.css",
+      "bytes": 5238,
+      "sha256": "d31b687772498d829818e74e292e702857af984536058b9aae1f0ea4df5eb25d"
+    },
+    {
+      "path": "app/src/pages/Services.tsx",
+      "bytes": 13505,
+      "sha256": "e8fbf5a00e352ccfda757bea65275846e2e128bad2fdefe54f71807cc974d8b9"
+    },
+    {
+      "path": "app/src/pages/ServiceTable.css",
+      "bytes": 2007,
+      "sha256": "0ccab38cd5908529fd7f34af3ac7b6b987e31dfdf580e82eea57207651578892"
+    },
+    {
+      "path": "app/src/pages/Settings.tsx",
+      "bytes": 40282,
+      "sha256": "2fefdd4c9d96a645f8f3783bab3d5b72b493fd7abcc5f90606884c24ce2d9916"
+    },
+    {
+      "path": "app/src/pages/SettingsParity.css",
+      "bytes": 18531,
+      "sha256": "1c50fe9f5a66ba4c1e9c7a94f18583fb9787aca73b7ca8cec6deb83a180abe3b"
+    },
+    {
+      "path": "app/src/pages/SpecialDates.css",
+      "bytes": 6267,
+      "sha256": "b0a1e81cb9558991122f2e7a7b28d09c508bf75eb3c870916d4c71fdc55a71b3"
+    },
+    {
+      "path": "app/src/pages/SpecialDates.tsx",
+      "bytes": 11254,
+      "sha256": "37903bd7658f8d89f3390c1f1fe09dfd221ab6cd1e2cd9f82ce293620078bf5d"
+    },
+    {
+      "path": "app/src/pages/Squads.tsx",
+      "bytes": 5011,
+      "sha256": "3ff3b0ec587f055b7e4580888de961e3e6c0cd529377460a657da4e2f77fc3d1"
+    },
+    {
+      "path": "app/src/pages/Timesheet.css",
+      "bytes": 4171,
+      "sha256": "b54b5bc332880b35bc4c1bd7bfce806a6c005e8c952caf02da176c2bbf6ce33c"
+    },
+    {
+      "path": "app/src/pages/Tools.tsx",
+      "bytes": 15959,
+      "sha256": "f6fd6238c7c42f3535b0438878a34afdabd957d5dc6aa8c83172bf66bf80e6f7"
+    },
+    {
+      "path": "app/src/pages/ToolsRefined.css",
+      "bytes": 4161,
+      "sha256": "282528d394247ff2e0b51c935b482439a25f70d0e68c87ed08458eaff8b3546e"
+    },
+    {
+      "path": "app/src/production.css",
+      "bytes": 37867,
+      "sha256": "77e279243a70a43f1020b327888deef61ae7064cd02a4a6bf61c14a4b9632b1b"
+    },
+    {
+      "path": "app/src/workspace.css",
+      "bytes": 34867,
+      "sha256": "44b84b7e990d5c45d40de0c68c4f940284b35c4352347400eeb505f6c3e15446"
+    },
+    {
+      "path": "app/tsconfig.app.json",
+      "bytes": 676,
+      "sha256": "43a45d5b8784144a408561643b3e8237b3fa002cfd6daf836461cd00342e57e2"
+    },
+    {
+      "path": "app/tsconfig.json",
+      "bytes": 119,
+      "sha256": "770b4140bbb581e2dfd9ea9946ffc9c75a1d86ba7d2db5f77c83e37cbdf9d808"
+    },
+    {
+      "path": "app/tsconfig.node.json",
+      "bytes": 558,
+      "sha256": "d366cc0827139db39c61815f22491bbfda56c654354a42ad7795143d314e45e8"
+    },
+    {
+      "path": "app/vite.config.ts",
+      "bytes": 252,
+      "sha256": "4df19b2a1aa264137727f57ca3845a73f8b7afb8bdb1e47625ab7854e3ac1cb3"
+    },
+    {
+      "path": "compose.yaml",
+      "bytes": 2016,
+      "sha256": "30ee95c0360923a0b8ecb22c6aff13f3de644074e0d99d452c0d645e42f4dec1"
+    },
+    {
+      "path": "Dockerfile",
+      "bytes": 532,
+      "sha256": "16150117cb83a113baa47365a22f8d3b2b2cec612dbd4ec7276729be7b66ce4b"
+    },
+    {
+      "path": "docs/AMBIENTE_PRODUCAO.md",
+      "bytes": 2819,
+      "sha256": "bfe83909efe0e432c6dc056bc8a9fbb282a46344b9d73ad2a49a185011df7475"
+    },
+    {
+      "path": "docs/API.md",
+      "bytes": 22530,
+      "sha256": "2e8054973a6a3ed0f3f45814a1c6234eadb4a09c4a9bb24807a4622090c672c1"
+    },
+    {
+      "path": "docs/ARQUITETURA.md",
+      "bytes": 1810,
+      "sha256": "b71ec63a6f15db886ba955a6af5ec8b6526201aeb62142f5027846b1bcb34248"
+    },
+    {
+      "path": "docs/BANCO_DE_DADOS.md",
+      "bytes": 2054,
+      "sha256": "e0e0d1d96058f5b1bfba98225dd3e4ef74d1aac5f8d22a606f02af623e1b86f3"
+    },
+    {
+      "path": "docs/DEPLOY.md",
+      "bytes": 4763,
+      "sha256": "c305294e9cc3e82a71e38cd17b2ed6f8cf9b4197c97afc2de7bd3932ef241f15"
+    },
+    {
+      "path": "docs/GOOGLE_WORKSPACE.md",
+      "bytes": 3987,
+      "sha256": "44199e51a5e32f4caff455b95bc2a7b31e6366a13050cd12576023fb01c378f6"
+    },
+    {
+      "path": "docs/GUIDELINES_INTERFACE.md",
+      "bytes": 1854,
+      "sha256": "c4109392d6cf6b26ce31a5e1ccb33727f2565a8e2c81f12c816b9e93ce3f5412"
+    },
+    {
+      "path": "docs/INTEGRACOES.md",
+      "bytes": 2975,
+      "sha256": "0912ba58885ccb15206b971d7a5b0530f15a68cb1fcd851c3abad2373501d793"
+    },
+    {
+      "path": "docs/OPERACAO.md",
+      "bytes": 2815,
+      "sha256": "5fafe9a333cd8f48a902b444479f6ea67d3e01a1ca0d5871700f515b8ccac47f"
+    },
+    {
+      "path": "docs/PADROES_DADOS_API.md",
+      "bytes": 2273,
+      "sha256": "1fda7e9a6b69268419cbfd88a9a7f47813c06afae5b63ca96f687fd24e814582"
+    },
+    {
+      "path": "docs/PADROES_DESENVOLVIMENTO.md",
+      "bytes": 2104,
+      "sha256": "722c8353d46d0f8f3d9bacd4c25e13c34c3e2630c2113b2f59e553a63e6162db"
+    },
+    {
+      "path": "docs/PLANO_LOGIN_RECUPERACAO_SENHA.md",
+      "bytes": 4587,
+      "sha256": "645027e290a31bd5dd2c5ebabca2588a59ec30bd55f7e41a2638e2b367c4c4aa"
+    },
+    {
+      "path": "docs/PRONTIDAO_PRODUCAO.md",
+      "bytes": 3898,
+      "sha256": "b4d0223079fb127dc9ee694da1195fac9aa86a5f0d40adf440954dbc8fee0968"
+    },
+    {
+      "path": "docs/QUALIDADE.md",
+      "bytes": 1443,
+      "sha256": "a5f46a0e2c4b908f2e45bc60053a54eb8cf92d6563659a6e3ee0bc03e724b425"
+    },
+    {
+      "path": "docs/README.md",
+      "bytes": 2506,
+      "sha256": "69b4888e8c3dbc30859daad363406d51043bf25c503e0b5f7e405544e945edf4"
+    },
+    {
+      "path": "docs/SEGURANCA.md",
+      "bytes": 6079,
+      "sha256": "d467f0016265fdd5fe7e785649769a1017507cf1df693db4f28aee596ef8fade"
+    },
+    {
+      "path": "docs/SOCIAL_MEDIA_CONTEXTO_IMPLEMENTACAO.md",
+      "bytes": 39202,
+      "sha256": "bd52ed950b0b7a98308cb49f4e80d09e9b0858ab0c0cdd0dd03257cc3348909a"
+    },
+    {
+      "path": "docs/VISAO_GERAL.md",
+      "bytes": 2008,
+      "sha256": "a6e3cd91a59c7c835e4c3657a6a5b9cfa4ff85a1fcd3be65a934a879591e61ee"
+    },
+    {
+      "path": "infra/vercel-cron.example.json",
+      "bytes": 64,
+      "sha256": "54b1965abd0b3d075653d123835af0f16fbf26504829d3b8faf332a771a3be9c"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 41547,
+      "sha256": "a4df1789c05c134bfc15dad4ba9ed09b7af2a1f270dc134dc9e9282c77369a58"
+    },
+    {
+      "path": "package.json",
+      "bytes": 794,
+      "sha256": "79a6b218d30bac68e90edd60bde47011bd2e349401cc4176110f02e4da96bd13"
+    },
+    {
+      "path": "PROGRESS.MD",
+      "bytes": 7497,
+      "sha256": "9db28930c0cde93b0b1209416efbb9bd2a7725311603236e353393fd68b8eb15"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2125,
+      "sha256": "e39050a438142b6b25f1962e7e7fada0ae29b45e23b7d4f61c220acfbf1b4bbb"
+    },
+    {
+      "path": "scripts/backup.ps1",
+      "bytes": 1498,
+      "sha256": "392cf4fef1c75e4d2d70261ff3dc832047215e2294014361b56c354c278cc939"
+    },
+    {
+      "path": "scripts/check-package.mjs",
+      "bytes": 2118,
+      "sha256": "7a7ae83e2938106e4d1a32fb4d955e93fa4f685424e6ced5fecabed478df8a94"
+    },
+    {
+      "path": "scripts/configure.ps1",
+      "bytes": 1325,
+      "sha256": "faae1f04468a208262e666f0581aafe9dd40eea6e379251a2e75575f28708ca6"
+    },
+    {
+      "path": "scripts/migrate.mjs",
+      "bytes": 507,
+      "sha256": "386dcc0aae7770a45e814df4281b31b1cb8f1ecd9ce34d002e262dbecf9fe234"
+    },
+    {
+      "path": "scripts/restore.ps1",
+      "bytes": 2223,
+      "sha256": "7d712e0f92b6452b4d399f1a6fb0b2c8b9e6e5696dc8250b63fd7f2d99656f98"
+    },
+    {
+      "path": "scripts/setup-admin.mjs",
+      "bytes": 924,
+      "sha256": "2e9a0a02849a8d112cb836b8a1251555580004cc46542806bb3409c24c538fe1"
+    },
+    {
+      "path": "scripts/test.ps1",
+      "bytes": 1079,
+      "sha256": "f7c077f1bf3b6e55da273e205877c674db8430f4110f646461b42d158d787107"
+    },
+    {
+      "path": "server/accountSettings.js",
+      "bytes": 3636,
+      "sha256": "22b1ebb4be6649c80369adb561397e3b487a199d617b93cc7252dd336aed171b"
+    },
+    {
+      "path": "server/agenda-schema.sql",
+      "bytes": 523,
+      "sha256": "540bc83738d52ce9ffe58e65a9900ee42b3758296c691b40898c217fb798ad4a"
+    },
+    {
+      "path": "server/agenda.js",
+      "bytes": 13557,
+      "sha256": "74a369a565cb32b33389b4faeeea4cc8113e9ce4cd5f15c33601fd1a2e689ae8"
+    },
+    {
+      "path": "server/attachmentResponse.js",
+      "bytes": 499,
+      "sha256": "e163647066c0639c8e7f798eaa628d8e8dabecaf5ba85183d13afaf786e41e54"
+    },
+    {
+      "path": "server/cadences.js",
+      "bytes": 7551,
+      "sha256": "b60b831042b7e53f28a6d69549ebeb23b30a29bc4ed718e706f021c30c8a09af"
+    },
+    {
+      "path": "server/comments.js",
+      "bytes": 1275,
+      "sha256": "3db6fda6b718955110cdffefce4a138f376346258fe191ca1a35d132ffd1bb27"
+    },
+    {
+      "path": "server/contractSigning.js",
+      "bytes": 10381,
+      "sha256": "55e6cc9e8a1dab095824fbdcd0cde7c96f2175e3a1654ab22365273c35efb761"
+    },
+    {
+      "path": "server/crm.js",
+      "bytes": 6823,
+      "sha256": "eb5e2d75aa1c042cda91abd3074b18b93458b99753b2ac5010a5ccbbd4d9be31"
+    },
+    {
+      "path": "server/db.js",
+      "bytes": 21330,
+      "sha256": "2c03a875cba39f70da2b7303db27a9a237d172e7217c0f66d51c342eedba4370"
+    },
+    {
+      "path": "server/demandApprovalBatches.js",
+      "bytes": 6630,
+      "sha256": "9ae3ecc459194c5ec7df7ad51c35e01e1d504c0a7b1fe8c174e32ab96b7ab106"
+    },
+    {
+      "path": "server/drive.js",
+      "bytes": 15979,
+      "sha256": "803c3f0e79e73c836aeb838e98322c215b7eadfb994a2a24d38004e1e63013cb"
+    },
+    {
+      "path": "server/finance.js",
+      "bytes": 16230,
+      "sha256": "61fcbff6066650739769f6661d68d8434ca62b37cf269fd850b712f27da3bc35"
+    },
+    {
+      "path": "server/googleAgendaRead.js",
+      "bytes": 5487,
+      "sha256": "188ea27dbb4a61d6fc4c689addcc6021fe8a20bdccc357bca5819a247f2f564a"
+    },
+    {
+      "path": "server/googleIntegration.js",
+      "bytes": 11083,
+      "sha256": "fa6062b439e6b5682041520a83c78c8a159f4c720c10dfa849bc27f11c43fbd9"
+    },
+    {
+      "path": "server/imports.js",
+      "bytes": 4167,
+      "sha256": "b3dfd94b323e13e558788e39218be7dc2e0507dfe41bc3fd83ff70a3a96c19f3"
+    },
+    {
+      "path": "server/index.js",
+      "bytes": 52477,
+      "sha256": "307ad524ddd953da93f8f4f60a71ae62179ec3bf2ba6debd54f6a8ff3101928f"
+    },
+    {
+      "path": "server/labels.js",
+      "bytes": 2935,
+      "sha256": "cb552806e39719e45494f8dd4116781e5c07cebdba31a896934ee94cee325a4c"
+    },
+    {
+      "path": "server/notifications.js",
+      "bytes": 2330,
+      "sha256": "ac9c0839c56f7e4420976c5eade3c72c545ce7846a48bd5c8206f44fb1e84875"
+    },
+    {
+      "path": "server/onboardingFacts.js",
+      "bytes": 1960,
+      "sha256": "bf4b3a14ffb895cde00a9d81fc437739ac51846083cc748bcc4b0667a3cbad1a"
+    },
+    {
+      "path": "server/passwordRecovery.js",
+      "bytes": 5285,
+      "sha256": "3b1ab6358fe58d5b1a0d4424e29a96148062dd47830a0a8765b8bed4cc0decbd"
+    },
+    {
+      "path": "server/planningSchema.js",
+      "bytes": 2118,
+      "sha256": "befb1d9734cba6ba787d99004a5179bbbcdaef9796c6daa5848e63128a14bb25"
+    },
+    {
+      "path": "server/portal.js",
+      "bytes": 39747,
+      "sha256": "135393f2da1a274afe5258d5f413b40b91c1f0fa8367bf14ef67573b4ea14b6c"
+    },
+    {
+      "path": "server/portalDelegation.js",
+      "bytes": 6454,
+      "sha256": "5e40eccbda1a79d559578b8d1fd44183e6638747fd4752b50670728f589d3340"
+    },
+    {
+      "path": "server/portalMail.js",
+      "bytes": 1141,
+      "sha256": "4de0729765f3dc80bd043b9750fa7948e6af7d2fda79391cfb607504a8d96b47"
+    },
+    {
+      "path": "server/portalPeople.js",
+      "bytes": 5989,
+      "sha256": "f97945025c9504c1308f49e95c48791f9fc50831779425c451176951a212d3a8"
+    },
+    {
+      "path": "server/publicAgency.js",
+      "bytes": 501,
+      "sha256": "91b4e4d95df082371ab4d0d11bb2a2947eb272f881ae2d5443468184fe9a97fd"
+    },
+    {
+      "path": "server/records.js",
+      "bytes": 19154,
+      "sha256": "815779a21d76b8a4e5170e19203fbfc80812a6d027f5c90035e8ef5372780e0d"
+    },
+    {
+      "path": "server/rewards.js",
+      "bytes": 14090,
+      "sha256": "2361d978fafd5d5d92476f2cd52901110cb1ad9cc5fca194515df78e7171b737"
+    },
+    {
+      "path": "server/scheduledJobs.js",
+      "bytes": 1136,
+      "sha256": "be1ab53239254ba235e41766c21089fbe85cb0deab26c595b076f8a36551fbc9"
+    },
+    {
+      "path": "server/schema.sql",
+      "bytes": 15770,
+      "sha256": "6856bb0f34bd2401ede76fc82602464dbbdf01a5a8e0e5835329a253dd1e426b"
+    },
+    {
+      "path": "server/secretStore.js",
+      "bytes": 1633,
+      "sha256": "42868910d13e168ab52b2f1b368d5015ff209c9a37cd2b6acb5b6b14e758fb12"
+    },
+    {
+      "path": "server/security.js",
+      "bytes": 1849,
+      "sha256": "bae076cf791d68a30259e30a2c5873ee9e5772ccc814e6276a2d32a6c73ad91a"
+    },
+    {
+      "path": "server/serviceCatalog.js",
+      "bytes": 4260,
+      "sha256": "145522802fe751b3b47d77ecf344d0f85b0a56ecabb6aa1d399d93302cad06b5"
+    },
+    {
+      "path": "server/social-schema.sql",
+      "bytes": 1369,
+      "sha256": "1ab018481d45b9f0a348dd1eaba33207c887237f5acd80f9f2b180c544c7fd4e"
+    },
+    {
+      "path": "server/taskChecklists.js",
+      "bytes": 5143,
+      "sha256": "28564e1dd7b5ff8e413af1abec0157b31da2e00208a4ba8ca84d26941bd61bb9"
+    },
+    {
+      "path": "server/twoFactor.js",
+      "bytes": 5294,
+      "sha256": "7801f38489479fc47c0f8e6a1a5ce69acdc061d43a8691526ea52f539825f0d5"
+    },
+    {
+      "path": "server/validation.js",
+      "bytes": 13719,
+      "sha256": "37aca0e4283a9c5a1e181611fdeb11f0c6a39be684f44ce5d7c0870468f053aa"
+    },
+    {
+      "path": "server/vault.js",
+      "bytes": 6250,
+      "sha256": "8a658390c486fc9afecdeb8db1f7d2f0514457c1ee7bb10a1bc78bc32f9c22fe"
+    },
+    {
+      "path": "server/workflows.js",
+      "bytes": 36409,
+      "sha256": "41456013028c738f22d91fe80d0f7a59901d4ced1fe7fc7ed1760e7af12391cb"
+    },
+    {
+      "path": "server/workspaceFolders.js",
+      "bytes": 3866,
+      "sha256": "8d9b76780ebf825981534fe3a9c3f0985419cea23b8687eacb8e7227732dbeb4"
+    },
+    {
+      "path": "server/workspaceSettings.js",
+      "bytes": 10892,
+      "sha256": "8ea7fdc47a24ae4f3192a27e2a852da94361113a5a8db55ca0ff024887f65b7d"
+    },
+    {
+      "path": "shared/agenda.js",
+      "bytes": 7156,
+      "sha256": "63ca6c04904e109b8568e60c094973f4265ee41e69232cd06ae22cc88d7f00b4"
+    },
+    {
+      "path": "shared/approvalPresentation.js",
+      "bytes": 621,
+      "sha256": "9058913e7c9a83961af9442412b4c5183731a51b79d30d120f2bacab9deff150"
+    },
+    {
+      "path": "shared/catalog.js",
+      "bytes": 25518,
+      "sha256": "58620df2d9c443e05d27953bbb6d7918ce4bc489174b1299ce1e807b66b5f0fb"
+    },
+    {
+      "path": "shared/colorContrast.js",
+      "bytes": 291,
+      "sha256": "c0e6ce329ce2eedba28b8e9fe4175c06657123cc99d85c455b7568067b3ec8a7"
+    },
+    {
+      "path": "shared/crmMetrics.js",
+      "bytes": 1642,
+      "sha256": "895364c15f1bfe1d48a8daef19a2fc26f6a8eba647cf3e2f29b91d8664167e37"
+    },
+    {
+      "path": "shared/csv.js",
+      "bytes": 1274,
+      "sha256": "7a45e9103d719813f8df414e707cc737264fef52a456b7c5bc5f344ed0936071"
+    },
+    {
+      "path": "shared/demandView.js",
+      "bytes": 1419,
+      "sha256": "9fbc8c26ed6208b58bcbaf6aa918eb72e09fe97fb49a0872a4697f0d94fe5d35"
+    },
+    {
+      "path": "shared/financeReports.js",
+      "bytes": 8135,
+      "sha256": "c825b6186a1266daae3b2189f3d517f958a4b1a7c894264e0df228670406283b"
+    },
+    {
+      "path": "shared/firstSteps.js",
+      "bytes": 563,
+      "sha256": "448ebd8bfe4235b980e72e571a4c33e99ca882e0616e2258821f9c3e8c35e135"
+    },
+    {
+      "path": "shared/noteBlocks.js",
+      "bytes": 1046,
+      "sha256": "be682c89fa605671e1df396e122424df4a6046052d59c989b5326538ff3e46ec"
+    },
+    {
+      "path": "shared/notificationPreferences.js",
+      "bytes": 4191,
+      "sha256": "e18348f12f0e89d967c3fffcdab49e46004eba16d4306ab35321118356188101"
+    },
+    {
+      "path": "shared/onboardingDefaults.js",
+      "bytes": 3288,
+      "sha256": "d3a28a0f1c5a13d277852664a940bc81fb1ef6f113682137d02d8694f4e60a9e"
+    },
+    {
+      "path": "shared/performanceMetrics.js",
+      "bytes": 3806,
+      "sha256": "0dcde5ad1bd344d8c7bf4712193769fcf607c21af48c54a542da62f73090314a"
+    },
+    {
+      "path": "shared/permissions.js",
+      "bytes": 9437,
+      "sha256": "54c7c3e4f3aaafb4a81efa36869df5c14e0797871de52105ff71a550f4e7bdc6"
+    },
+    {
+      "path": "shared/planning.js",
+      "bytes": 1054,
+      "sha256": "d0e6824bb64a9dd78bf48b45cda080556c7b2f2609b0e448ac5a8c58591d5e7f"
+    },
+    {
+      "path": "shared/portalCalendar.js",
+      "bytes": 2701,
+      "sha256": "95f05cb0ebadf24d28d17a7864ee9402140d505d172811bad6bd5170d37406a3"
+    },
+    {
+      "path": "shared/portalPasswordReturn.js",
+      "bytes": 220,
+      "sha256": "770ec1068a1ff280249b6906793e1be6648bba1a799fc5ab6ef95d989a4d1b50"
+    },
+    {
+      "path": "shared/projectAppearance.js",
+      "bytes": 644,
+      "sha256": "32b391d4889a13a55175a570a8627a98108e2a257007a07e1f0eab5123368b47"
+    },
+    {
+      "path": "shared/proposalPayments.js",
+      "bytes": 1120,
+      "sha256": "fc7c92e9d65c68593a90187978ccf8a41c37aabd0810f9a85ff416cb4d724e16"
+    },
+    {
+      "path": "shared/proposalPresentation.js",
+      "bytes": 733,
+      "sha256": "e2ae7c5225ac734dfbbc3f9f6979edaf31e1e0dd0ad96610a5020679f74ea436"
+    },
+    {
+      "path": "shared/proposalTemplate.js",
+      "bytes": 968,
+      "sha256": "f8c6b3101c61d7aca304ab7bc22c2be1336e9e18f1fb743080ad48a5cdb7fddc"
+    },
+    {
+      "path": "shared/scriptFields.js",
+      "bytes": 689,
+      "sha256": "a39fb719927a3c9616976b972aa11b99a1d1e43d2567d2eda456edd81b2ced53"
+    },
+    {
+      "path": "shared/sidebarDay.js",
+      "bytes": 1294,
+      "sha256": "80c54046f7f5f1d81de1547ec339b2f95cd1f28c14a2fa32f81592f5459588ca"
+    },
+    {
+      "path": "shared/signatureStyles.js",
+      "bytes": 332,
+      "sha256": "ce646468297a87c88ca3b17ae35cf78ff1771194a664cdccd192b21a7df6b417"
+    },
+    {
+      "path": "shared/tags.js",
+      "bytes": 414,
+      "sha256": "48022060b59075646a4bd3889bc393dd30867fdf4adf2d72d1d11e4ab6b03a8d"
+    },
+    {
+      "path": "shared/taskChecklists.js",
+      "bytes": 721,
+      "sha256": "1c870a313c35c1fd76cb77499b298c0ac68f96b2f83488d78c355640d7e8c802"
+    },
+    {
+      "path": "shared/xlsx.js",
+      "bytes": 3692,
+      "sha256": "4117c126c5d41fb53cb6aaceec5f637ab059c66b081187c6ce376cb0bae73bc0"
+    },
+    {
+      "path": "shared/zip.js",
+      "bytes": 1831,
+      "sha256": "e2cc961f538ad6d87a9fcb62e99cf300ceae28b872f0353db575e95136f499db"
+    },
+    {
+      "path": "tests/agenda.test.js",
+      "bytes": 5455,
+      "sha256": "c86e5ef106774af948e7504d1f8a57506d7cad901c21bf1a099bc656598bb498"
+    },
+    {
+      "path": "tests/api.test.js",
+      "bytes": 152959,
+      "sha256": "e7fc3cafe7f4ecdaf2f490ed1a80ac4a0819ede86cee7eeb171b08d5d63f9744"
+    },
+    {
+      "path": "tests/approval-presentation.test.js",
+      "bytes": 835,
+      "sha256": "8fbc1014670f770b6687a0e2d6e46e51a4f745c2879defb1f9385891ef778dfd"
+    },
+    {
+      "path": "tests/comments.test.js",
+      "bytes": 2148,
+      "sha256": "8c838fb39fe52c25f67cb4bc4fc0b9d201a6a21af5a69a8c5a509a8982b104ae"
+    },
+    {
+      "path": "tests/crm-metrics.test.js",
+      "bytes": 1961,
+      "sha256": "fd4395360f3d991fc3f3a80766f355f2b365792f564fcf9688ea4edc3854b353"
+    },
+    {
+      "path": "tests/csv.test.js",
+      "bytes": 716,
+      "sha256": "eee083d8bbe1dc9804f7f3d9347bc9c2f5317844b67786c0c9311ce25e4134a6"
+    },
+    {
+      "path": "tests/demand-view.test.js",
+      "bytes": 1939,
+      "sha256": "2b9e7817cd710f8e2577afaa468245ea81e4ee0fe8761df15aeb4a5d7d2cfad6"
+    },
+    {
+      "path": "tests/deployment.test.js",
+      "bytes": 1678,
+      "sha256": "77dc017b92bcf2fae77b61b928c7f56d15e1ddf909d580b495ba5d131fefdb7b"
+    },
+    {
+      "path": "tests/finance-reports.test.js",
+      "bytes": 6747,
+      "sha256": "cb0d9e518161be04c99ef92a49111e927ee48ffa1a988e030c9d607650ea3535"
+    },
+    {
+      "path": "tests/first-steps.test.js",
+      "bytes": 1044,
+      "sha256": "aa2f4777dd70b00998f4ec26c0243e043942e8629f67fadb56814cbc632ab0b2"
+    },
+    {
+      "path": "tests/onboarding-deadlines.test.js",
+      "bytes": 1177,
+      "sha256": "0be82bd6baea274a70073e4f280b8b2146d9753eca4a19cef423383b9744d3a3"
+    },
+    {
+      "path": "tests/password-recovery.test.js",
+      "bytes": 7249,
+      "sha256": "d32f2893f9d924c1af17f14cc85bcf839c53abf38e9388e51f2d2a11988f8daf"
+    },
+    {
+      "path": "tests/performance-metrics.test.js",
+      "bytes": 3513,
+      "sha256": "74b180ef00021f9a63f81a81683683aeba29d22f065ecabe0c3cb9a53942b706"
+    },
+    {
+      "path": "tests/portal-calendar.test.js",
+      "bytes": 1612,
+      "sha256": "b4c12c5af8b48a2911a72e04be5fcc7551079cb65510d049f735d6965e2500f0"
+    },
+    {
+      "path": "tests/portal-mail.test.js",
+      "bytes": 1585,
+      "sha256": "728cb7ba1c8649506df3e8be3de9dcc333fde42f709e750d7f6890ed84186cf7"
+    },
+    {
+      "path": "tests/portal-password-return.test.js",
+      "bytes": 617,
+      "sha256": "1bba3cbbbb181682955b6cc1a27636b0b9e6e9da6272ec668d4c393da3d607fc"
+    },
+    {
+      "path": "tests/project-squad.validation.test.js",
+      "bytes": 2297,
+      "sha256": "060f0c7dd33d9edb6fa8140c5ebc0ddd6bf137dbb837b57e7bba6e2b60d30ae1"
+    },
+    {
+      "path": "tests/proposal-payments.test.js",
+      "bytes": 1023,
+      "sha256": "799869019e371d389c7cda0206d3f1a9909883f23bbdaff30aaf83563ada34ab"
+    },
+    {
+      "path": "tests/proposal-presentation.test.js",
+      "bytes": 930,
+      "sha256": "2fbf1e585f7a5bbe2f319efeb33ab8e9b04ebf1afdc338479a4a188df212e2b7"
+    },
+    {
+      "path": "tests/proposal-schedule-generator.test.js",
+      "bytes": 819,
+      "sha256": "a4d1710da524c251875c08a960db1de651ef32f53b401885196317b33278959d"
+    },
+    {
+      "path": "tests/proposal-template.test.js",
+      "bytes": 1532,
+      "sha256": "15be8dc23847286b8b5bebc3fcd2e45d21159b5f59edab5a284e94d3895a30e0"
+    },
+    {
+      "path": "tests/sidebarDay.test.js",
+      "bytes": 1282,
+      "sha256": "867daaa6d5ec58d4289a667fd0df8f8ef494293e99347fdf2442827c16529de3"
+    },
+    {
+      "path": "tests/tags.test.js",
+      "bytes": 817,
+      "sha256": "975173cd02adadabf8534dc7b44040ec6ccaeb70bd259f11a573ec029801302f"
+    },
+    {
+      "path": "tests/task-checklists.test.js",
+      "bytes": 1161,
+      "sha256": "28f7f1af34cc197ce01646102017bdc5d02595cc5b7adf1a7489dbb11b3b6125"
+    },
+    {
+      "path": "tests/xlsx.test.js",
+      "bytes": 1503,
+      "sha256": "ad8b67015b6d0dd42f05a8d142bfc3f0180c8bc37ed2a5fc3db63e08806cce9b"
+    },
+    {
+      "path": "vercel.json",
+      "bytes": 556,
+      "sha256": "798752805b573b323235758517efd8abfcffcf5bd6a23ee659e6cecf5631c286"
+    }
+  ]
+}

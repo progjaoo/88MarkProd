@@ -1,0 +1,6 @@
+import {useState,useEffect} from 'react';
+import {useParams} from 'react-router-dom';
+import PublicExperience from '../components/PublicExperience';
+import {SigningDocument,SignatureForm} from '../components/ContractSigning';
+import {api,apiUrl} from '../lib/api';
+export default function PublicContractSigning(){const {token}=useParams(),[record,setRecord]=useState<any>(null),[error,setError]=useState('');useEffect(()=>{let live=true;api('/public/contract-sign/'+token).then(v=>{if(live)setRecord(v);}).catch(e=>{if(live)setError(e.message);});return()=>{live=false;};},[token]);return <PublicExperience agency={record?.agency} title="Assinatura do contrato" print>{error?<section className="public-content-panel"><h1>Solicitação indisponível</h1><p role="alert">{error}</p></section>:!record?<p>Carregando documento…</p>:<><SigningDocument record={record} download={apiUrl('/public/contract-sign/'+token+'/document')}/>{record.status==='Ativo'&&!record.signatures.some((s:any)=>s.role==='Cliente')?<section className="public-content-panel"><SignatureForm record={record} role="Cliente" endpoint={'/public/contract-sign/'+token} onSigned={setRecord}/></section>:<p className="info-banner">{record.status==='Concluído'?'Cliente e agência concluíram as assinaturas.':'Sua assinatura foi registrada. Aguardando a agência.'}</p>}</>}</PublicExperience>;}

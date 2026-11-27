@@ -1,0 +1,7 @@
+import {useState} from 'react';
+import {api,json} from '../lib/api';
+import {useData} from '../lib/data';
+export default function LegacyMigration(){
+ const data=useData();const [legacy]=useState(()=>{try{const raw=localStorage.getItem('m88p_store');return raw?JSON.parse(raw):null;}catch{return null;}}),[error,setError]=useState(''),[busy,setBusy]=useState(false),[done,setDone]=useState(false);
+ return <><p className="muted">Importe clientes, demandas e propostas do protótipo do Craft. O armazenamento original deste navegador é preservado.</p>{legacy?<><p>{legacy.clients?.length||0} clientes · {legacy.tasks?.length||0} demandas · {legacy.propostas?.length||0} propostas encontrados neste endereço.</p>{done?<p className="info-banner">Migração concluída. Repetir o mesmo conjunto não cria registros duplicados.</p>:<button className="btn primary" disabled={busy} onClick={async()=>{setBusy(true);setError('');try{await data.run(()=>api('/migration/craft',json('POST',legacy)),'Dados do protótipo migrados.');setDone(true);}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}>Importar este conjunto para o banco</button>}</>:<p className="info-banner">Nenhum cadastro antigo foi encontrado neste endereço. Para importar dados do protótipo, abra as Configurações pelo endereço original http://127.0.0.1:56252/app após criar o administrador.</p>}{error&&<p className="error" role="alert">{error}</p>}</>;
+}
