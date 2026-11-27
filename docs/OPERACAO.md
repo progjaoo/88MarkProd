@@ -12,7 +12,7 @@ GET /api/health consulta PostgreSQL e retorna estado de conexão. Na Vercel, rev
 
 ## Agendamento
 
-Docker mantém o loop de minuto do servidor. Vercel usa a rota protegida /api/cron, acionada por scheduler configurado separadamente; não há cron ativo só por a rota existir. A execução usa lock transacional para impedir sobreposição e retorna nomes das tarefas concluídas/falhas. A frequência muda o tempo das automações/cadências, então não reduzir para diário sem decisão explícita.
+Docker mantém o loop de minuto do servidor. Vercel usa a rota protegida /api/cron. O projeto marketingprod possui cron ativo a cada minuto, definido em vercel.json. A execução usa lock transacional 884498, separado do lock 884499 de automações, para impedir sobreposição e retorna nomes das tarefas concluídas/falhas. A frequência muda o tempo das automações/cadências, então não reduzir para diário sem decisão explícita.
 
 ## Backup e restore
 
@@ -28,7 +28,7 @@ Reverter o deploy não desfaz uma migration. Validar compatibilidade de schema a
 
 - API 503 no início: conferir variáveis obrigatórias, chaves, migrations e conexão Neon.
 - 409 ao salvar: versão do registro mudou; recarregar sem sobrescrever silenciosamente.
-- Upload 503 na Vercel candidata: storage permanente ainda não integrado, conforme PRONTIDAO_PRODUCAO.md.
+- Upload 503: conferir BLOB_READ_WRITE_TOKEN/conexão do store e usar a versão atual do frontend com upload direto. Multipart bruto não deve atravessar a Function.
 - Convite indisponível: confirmar Resend/remetente e domínio final.
 - Agenda sem Tasks: verificar consentimento tasks.readonly e indicador de falha separado.
 - OAuth falha após troca de domínio: conferir callback/origem no Google e PUBLIC_ORIGIN.

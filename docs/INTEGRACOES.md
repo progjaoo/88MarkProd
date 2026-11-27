@@ -5,8 +5,8 @@
 | Google Agenda | OAuth por usuário, calendários/eventos e exportação de atividade local; não é sync bidirecional completo |
 | Google Tasks | Leitura opcional de tarefas com data/conclusão; tasks.readonly precisa de consentimento |
 | Google Drive/Picker | drive.file e seleção de referências; permissão do cliente é controlada no Google |
-| Uploads locais | Disco/volume no Docker; storage permanente pendente na Vercel |
-| Resend | Transporte existente; chave e remetente verificado configurados por último |
+| Anexos/Drive interno | Disco no Docker; upload direto e downloads autorizados no Blob privado na Vercel |
+| Resend | Chave/remetente configurados no servidor; status dinâmico na interface. Entrega em caixa de entrada ainda precisa de teste controlado |
 | WhatsApp | Link para ação manual, não API automática |
 | Meta/Instagram/Facebook | Não há gestão/publicação real certificada sem implementação e conexão do provedor |
 | YouTube/TikTok | Não presumir OAuth ou publicação disponíveis |
@@ -28,3 +28,5 @@ Webhooks futuros precisam validar autenticidade e impedir duplicação. Retries 
 Além dos convites do portal, server/passwordRecovery.js envia links de recuperação da equipe. Requer a mesma configuração servidor RESEND_API_KEY e MAIL_FROM. O nome da credencial confirmado é markt-prod; a chave secreta não pode ser recuperada pela listagem. Sem configuração, o endpoint de recuperação informa indisponibilidade; com falha de entrega, mantém a resposta pública genérica e inutiliza o token da tentativa. Consultar PLANO_LOGIN_RECUPERACAO_SENHA.md para contratos e aceite.
 
 Verificar domínio de envio, configurar remetente completo (nome e e-mail), RESEND_API_KEY, MAIL_FROM e PUBLIC_ORIGIN final. Fazer envio controlado autorizado, conferir recebimento e uso único do convite. Não enviar chave ou URL com token ao Git. Configurar por último, conforme decisão do usuário.
+
+Estado do ambiente hospedado: [publicação de 27/11/2026](PUBLICACAO_2026-11-27.md). Configuração presente não equivale a um e-mail efetivamente recebido.

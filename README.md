@@ -6,7 +6,7 @@ Repositório de destino: https://github.com/progjaoo/88MarkProd.git
 
 ## Estado desta entrega
 
-Pacote de código preparado para GitHub e para homologação Vercel + Neon. **A publicação completa em produção depende da adaptação dos anexos para armazenamento de objetos e da validação no ambiente hospedado.** Não foi executado deploy nem envio ao GitHub nesta entrega.
+Publicado em **https://marketingprod.vercel.app** em 27/11/2026. Código versionado em progjaoo/88MarkProd, PostgreSQL Neon e anexos no Vercel Blob privado. Consulte o [registro de publicação e pendências](docs/PUBLICACAO_2026-11-27.md) e o [progresso](PROGRESS.MD). OAuth Google permanece em modo de teste; a liberação para novos clientes exige concluir publicação/verificação no Google.
 
 ## Estrutura
 

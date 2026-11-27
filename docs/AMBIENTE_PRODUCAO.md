@@ -21,10 +21,16 @@ Nunca use prefixo VITE_ para segredos: valores VITE_ podem ir para o navegador.
 | GOOGLE_OAUTH_REDIRECT_URI | https://DOMINIO/api/integrations/google/callback | Vercel e Google Console |
 | GOOGLE_PICKER_API_KEY | Chave restrita por API e referrer | Vercel; é enviada ao Picker pelo fluxo existente |
 | GOOGLE_PICKER_PROJECT_NUMBER | Número do projeto Google | Vercel |
-| UPLOAD_DIR | /tmp interno da Function, nunca armazenamento permanente | Definido no adaptador; não habilita anexos |
+| BLOB_READ_WRITE_TOKEN | Acesso de servidor ao store privado | Vercel, somente Production |
+| BLOB_STORE_ID / BLOB_WEBHOOK_PUBLIC_KEY | Metadados adicionados pela conexão Vercel | Gerenciados pela conexão do store |
+| UPLOAD_DIR | Cache efêmero interno da Function | Definido no adaptador; os objetos ficam no Blob |
 
 Para gerar chaves novas em instalação nova: node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))". Rodar separadamente para cada chave e guardar fora do Git. Se migrar dados, preservar as chaves de origem em vez de gerar novas.
 
 Necessário do responsável: projeto/região Neon, banco/branch de cada ambiente, domínio desejado, conta/plano Vercel, armazenamento durável dos arquivos, frequência de tarefas, configuração Google e depois remetente/chave Resend. Não enviar chaves ou senhas no chat.
 
 Para AUTH-04, a chave existente identificada na conta é markt-prod. Esse nome não é o segredo e não deve ser colocado como valor de RESEND_API_KEY. A API do Resend lista o nome/ID, mas não recupera o segredo de uma chave antiga. Inserir o valor guardado pelo proprietário no .env local ignorado e, depois, nas Environment Variables do servidor Vercel. MAIL_FROM continua obrigatório; não há remetente definido só por ter um domínio. Nenhuma chave foi criada/substituída por esta tarefa.
+
+## Configuração efetiva em 27/11/2026
+
+Projeto Vercel marketingprod; PUBLIC_ORIGIN=https://marketingprod.vercel.app; COOKIE_SECURE=true. Neon produção e credenciais Google/Resend configurados somente em Production. O store privado marketingprod-blob também está restrito a Production. SETUP_TOKEN foi removido após o primeiro administrador. MAIL_FROM usa o remetente definido em resend.grupogtf.com.br; o guia de publicação registra o estado do aceite. Segredos permanecem fora do Git.

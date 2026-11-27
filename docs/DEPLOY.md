@@ -8,16 +8,16 @@ Vercel não executa compose.yaml nem Dockerfile: esses arquivos permanecem para 
 
 ## Sequência
 
-1. Revisar e enviar esta pasta para progjaoo/88MarkProd. GitHub foi consultado em 27/11/2026: repositório público, vazio e com permissão de escrita disponível. Nenhum push foi feito.
+1. Revisar e enviar esta pasta para progjaoo/88MarkProd. Primeiro push realizado em 27/11/2026; branch main integrada ao projeto Vercel marketingprod.
 2. Criar projeto/banco Neon com ambiente de homologação separado de produção; usar uma região próxima da Function. Nunca apontar testes para o banco de produção.
 3. Configurar DATABASE_URL com a conexão pooled e sslmode=require. Obter também a conexão direta em DATABASE_URL_UNPOOLED para migrações. Não usar rejectUnauthorized:false.
 4. Executar npm ci e npm run db:migrate em ambiente confiável com DATABASE_URL_UNPOOLED definido. O migrador usa server/db.js, schema.sql, agenda-schema.sql e social-schema.sql. As tabelas dinâmicas de módulos são geradas por shared/catalog.js: executar apenas schema.sql é insuficiente.
-5. Importar o repositório na Vercel. Root Directory: raiz desta pasta. Node: 24.x. Framework: Other. Install: npm ci && npm ci --prefix app. Build: npm run build. Output: app/dist. vercel.json já define as Functions e os fallbacks de SPA e /api.
+5. Importar o repositório na Vercel. Root Directory: raiz desta pasta. Node: 24.x. Framework: Other. Install: npm ci && npm ci --include=dev --prefix app. Build: npm run build. Output: app/dist. vercel.json já define as Functions e os fallbacks de SPA e /api.
 6. Configurar as variáveis do [ambiente](AMBIENTE_PRODUCAO.md). Preview usa banco e chaves próprios; nunca copiar credenciais de produção para branches não confiáveis.
 7. Abrir homologação e verificar /api/health. Fazer configuração inicial pelo comando npm run admin:setup com SETUP_TOKEN e BOOTSTRAP_* somente no ambiente local. A rota pública de setup na Vercel exige o token. Remover SETUP_TOKEN após criar o administrador.
 8. Validar login, recarga em /app/agenda, portal e links públicos. Conferir cookies Secure, permissões, conflito 409, aprovações, proposta/contrato e regras financeiras.
-9. Adaptar armazenamento antes de liberar anexos. Ver [prontidão](PRONTIDAO_PRODUCAO.md). Na Function candidata, multipart é recusado com 503 para não gravar dados efêmeros que desaparecerão.
-10. Escolher plano/scheduler que permita a frequência necessária. Copiar a chave crons de infra/vercel-cron.example.json para vercel.json somente após escolher a frequência e confirmar o plano. A rota /api/cron recebe Authorization: Bearer CRON_SECRET. A configuração fornecida não ativa cron automaticamente.
+9. Vincular Blob privado e configurar BLOB_READ_WRITE_TOKEN. O aplicativo envia binários diretamente ao Blob e conclui tickets em JSON. Multipart bruto na Function é recusado; detalhes em [armazenamento](ARMAZENAMENTO_BLOB.md).
+10. O cron de /api/cron está configurado a cada minuto em vercel.json e ativo na conta Pro já existente. Recebe Authorization: Bearer CRON_SECRET. Não alterar para plano pago automaticamente. Conferir disponibilidade da frequência ao transferir para outra conta/plano.
 11. Configurar domínio final e PUBLIC_ORIGIN; registrar callback e origens Google; depois configurar Resend. Repetir QA no domínio final antes da liberação pública.
 
 ## Banco novo ou migração dos dados locais

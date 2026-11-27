@@ -1,6 +1,8 @@
 # Documentação do 88MarkPro
 
-**Tipo:** WEB responsiva com API HTTP. **Stack:** React 19 + TypeScript + Vite 8; CSS próprio e Lucide; Node.js 24 + Express 5 + Zod + pg; PostgreSQL 16 local/Neon hospedado; Docker Compose local e Vercel para hospedagem candidata. As versões exatas estão nos dois lockfiles.
+**Tipo:** WEB responsiva com API HTTP. **Stack:** React 19 + TypeScript + Vite 8; CSS próprio e Lucide; Node.js 24 + Express 5 + Zod + pg; PostgreSQL 16 local/Neon hospedado; Docker Compose local e Vercel para hospedagem. As versões exatas estão nos dois lockfiles.
+
+Produção: **https://marketingprod.vercel.app**. Veja [publicação e pendências](PUBLICACAO_2026-11-27.md).
 
 Comece por este índice e pelo [PROGRESS.MD](../PROGRESS.MD). Nenhuma funcionalidade planejada deve ser considerada entregue só porque sua tela existe.
 

@@ -42,3 +42,9 @@ drive.file limita o acesso aos arquivos autorizados/selecionados. Picker cria re
 ## Aceite e manutenção
 
 Testar conexão de duas contas, cancelamento de consentimento, state inválido/expirado, refresh, reconexão, desconexão e retorno ao domínio final. Validar eventos criados diretamente no Google, recorrências, cancelamento, dia inteiro, exportação sem duplicação e Tasks opcionais. Tokens e client secrets ficam no servidor, cifrados com chave estável; nunca registrar valores no progresso ou logs.
+
+## Configuração de produção — 27/11/2026
+
+Projeto chrome-formula-515113-f2, conta operadora Marketing GTF. Calendar API, Drive API, Picker API e Tasks API habilitadas. Clientes Web Agenda/Drive preservam callback local e incluem https://marketingprod.vercel.app/api/integrations/google/callback; origens incluem https://marketingprod.vercel.app. Picker restrito à API e aos referrers cadastrados.
+
+O primeiro administrador autorizou sua conta e a Agenda mostrou eventos reais na produção. Cada usuário continua fazendo seu próprio OAuth; não há conexão compartilhada automaticamente. Google Console permanece em Testando com duas contas cadastradas. Concluir Branding, URLs públicas de privacidade/termos e a publicação/verificação exigida pelo Google antes de oferecer conexão irrestrita a novos clientes. Não confundir o deploy Vercel com aprovação OAuth. Teste de Drive/Picker com segunda conta e ciclo de refresh em produção continuam pendentes.

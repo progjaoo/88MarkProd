@@ -66,3 +66,20 @@ Nunca incluir senhas, chaves, tokens, URLs privadas ou dados reais de clientes. 
 - Integração PostgreSQL bloqueada: daemon Docker indisponível; não houve fallback para o banco local nem conexão ao Neon de produção.
 - Git iniciado na raiz do pacote com branch main e remote origin; sem commit/push. Não foram criados recursos Neon/Vercel nem cobrança.
 - Dependências e artefatos gerados são removidos da entrega após a validação; reinstalar por npm ci. Manifesto em infra/PACKAGE_MANIFEST.json lista hashes dos arquivos entregues.
+
+## 2026-11-27 · REL-02 · Publicação GitHub + Vercel + Neon + Blob
+
+**Estado: publicado; pendências externas e QA complementar documentados.**
+
+- progjaoo/88MarkProd na branch main integrado à Vercel marketingprod. URL: https://marketingprod.vercel.app.
+- Neon indicado pelo proprietário: late-term-37177367 / br-icy-wind-bcqtb0ra. Banco novo, migrações até 36, administrador criado; instalação local preservada.
+- Segredos somente no servidor/Production, fora do Git; SETUP_TOKEN removido após bootstrap.
+- Blob privado: upload direto, tickets autorizados, downloads, PDFs, exclusão e limpeza de abandonados. Store restrito a Production; nenhum plano contratado/alterado.
+- Cron a cada minuto na conta Pro preexistente; corrigido deadlock entre scheduler e automações por locks distintos.
+- Google: callbacks/Picker do domínio final configurados; quatro APIs habilitadas. Conexões pessoais Agenda/Drive observadas e eventos lidos. OAuth continua Testando; publicação/verificação para novos clientes pendente.
+- Resend/remetente configurados e estado real na interface. Envio/recebimento real não testado nesta rodada.
+- Build aprovado, 215 testes Docker isolados passaram; auditoria npm após override compatível reportou zero vulnerabilidades.
+- Produção: health, login/cookie seguro/logout, cron e upload/download de 20 MB com SHA-256 após outro deploy passaram; download anônimo negado. Arquivo fictício removido.
+- Evidências e limites em [PUBLICACAO_2026-11-27.md](docs/PUBLICACAO_2026-11-27.md). Toda implementação planejada continua obrigatoriamente registrada aqui.
+- Próximos passos: publicação OAuth, segunda conta/Picker, envio autorizado de e-mail, backup/restore e QA integral de negócio no domínio final.
+- Responsável: Codex, com perfis DevOps, Segurança, Integrações e QA do workspace, sem subagentes.
