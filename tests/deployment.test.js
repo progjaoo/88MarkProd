@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import api,{handleVercelRequest} from '../api/index.js';
 import cron from '../api/cron.js';
 
-function response(){return {headers:{},code:0,body:null,setHeader(k,v){this.headers[k]=v;},status(code){this.code=code;return this;},json(body){this.body=body;return this;}};}
-function dispatch(handler,req,res){return new Promise(resolve=>{const json=res.json.bind(res);res.json=body=>{json(body);resolve();return res;};handler(req,res);});}
+function response(){return {headers:{},code:0,body:null,rawBody:null,setHeader(k,v){this.headers[k]=v;},writeHead(code,headers={}){this.code=code;Object.assign(this.headers,headers);return this;},end(body){this.rawBody=body;return this;},status(code){this.code=code;return this;},json(body){this.body=body;return this;}};}
+function dispatch(handler,req,res){return new Promise((resolve,reject)=>{const json=res.json.bind(res),end=res.end.bind(res);res.json=body=>{json(body);resolve();return res;};res.end=body=>{end(body);resolve();return res;};Promise.resolve(handler(req,res)).catch(reject);});}
 test('Function não inicia sem configuração e não expõe detalhes de infraestrutura',async()=>{
   const previous=process.env.DATABASE_URL;delete process.env.DATABASE_URL;
-  try{const res=response();await dispatch(handleVercelRequest,{headers:{}},res);assert.equal(res.code,503);assert.equal(res.headers['Cache-Control'],'no-store');assert.deepEqual(res.body,{error:'API indisponível. Confira ambiente e migrações.'});}
+  try{const res=response();await dispatch(handleVercelRequest,{headers:{}},res);assert.equal(res.code,503);assert.equal(res.headers['Cache-Control'],'no-store');assert.equal(res.headers['Content-Type'],'application/json; charset=utf-8');assert.deepEqual(JSON.parse(res.rawBody),{error:'API indisponível. Confira ambiente e migrações.'});}
   finally{if(previous===undefined)delete process.env.DATABASE_URL;else process.env.DATABASE_URL=previous;}
 });
 test('Socket.IO da Function usa a rota da API e exige sessão',async()=>{
