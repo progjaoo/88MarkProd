@@ -4,7 +4,7 @@ import {api,json} from './api';
 import {useAuth} from './session';
 import {modules as catalog} from '../../../shared/catalog.js';
 import {capabilitiesForResource,roleDefaults} from '../../../shared/permissions.js';
-export type Field={key:string;label:string;type:string;required?:boolean;resource?:string;options?:string[];default?:any;min?:number;max?:number};
+export type Field={key:string;label:string;type:string;system?:boolean;required?:boolean;resource?:string;options?:string[];default?:any;min?:number;max?:number};
 export type Module={key:string;path:string;title:string;singular:string;description:string;fields:Field[];statuses:string[];group:string;hidden?:boolean;source:string;view?:string;canvas?:boolean;checklist?:boolean};
 export type Item={id:string;title:string;status:string;version:number;clientId?:string;ownerId?:string;createdAt:string;updatedAt:string;createdBy:string;[key:string]:any};
 export const modules=catalog as Module[];

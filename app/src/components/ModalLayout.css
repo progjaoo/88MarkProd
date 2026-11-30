@@ -22,3 +22,83 @@ dialog.modal input,dialog.modal textarea,dialog.modal .ref-select{max-width:100%
  dialog.modal .ref-two-fields{grid-template-columns:minmax(0,1fr)}
  dialog.modal .approval-schedule-preview-caption{min-height:0}
 }
+/* Padrão de modal da referência: rodapé em pílula 14px/600; segunda palavra do título em destaque */
+dialog.modal :is(.ag-form-actions,.ref-modal-footer,.form-actions,.fin-entry-footer,.modal-actions)>.btn{min-height:42px;padding:0 20px;font-size:14px;font-weight:600;border-radius:999px}
+dialog.modal :is(.ag-form-actions,.ref-modal-footer,.form-actions,.fin-entry-footer,.modal-actions)>.btn:not(.primary):not(.danger){background:transparent;border-color:#d1d1d6}
+dialog.modal :is(.ag-form-actions,.ref-modal-footer,.form-actions,.fin-entry-footer,.modal-actions)>.btn.primary{min-height:40px}
+.title-accent{color:var(--accent)}
+
+dialog.modal>.modal-head{padding-left:32px;padding-right:32px}
+dialog.modal .field-label,dialog.modal .ref-modal-body .field-label{font-size:13px;font-weight:500;color:#63636b}
+dialog.modal p.small.muted,dialog.modal small.muted{font-size:12px;color:#97979f}
+dialog.modal .ref-modal-body .ref-trigger,dialog.modal .ref-modal-body .ref-select{font-weight:400}
+
+/* Casca única de modal — medida na referência (1440/768/390).
+   Desktop: largura 576, raio 28, cabeçalho 32 32 20, título 20/600, fechar 36 px,
+   corpo 4 32 24 com campos a cada 16 px, rótulo 13/500 recuado 6 px, campo 42 px em pílula,
+   área de texto com raio 12, rodapé com borda #d1d1d6 e 16 32 24.
+   Abaixo de 640 px: folha presa à base com alça, raio só no topo e botões de largura total. */
+dialog.modal{color:var(--text);box-shadow:0 25px 50px -12px #00000033}
+dialog.modal::backdrop{background:#000000a6;backdrop-filter:blur(4px)}
+div.modal-head{padding:32px 32px 20px;align-items:flex-start;gap:12px}
+div.modal-head>h2{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.025em;color:var(--text)}
+div.modal-head .modal-head-actions{gap:6px}
+div.modal-head .modal-head-actions>.icon-btn{width:36px;height:36px;min-height:36px;padding:0;display:grid;place-items:center;background:var(--bg3);color:var(--muted)}
+div.modal-head .modal-head-actions>.icon-btn svg{width:16px;height:16px;color:var(--muted)}
+dialog.modal>:not(.modal-head):not(.ref-modal-body):not(.ref-modal-footer):not(form){margin-left:32px;margin-right:32px}
+:is(div,form).ref-modal-body{padding:4px 32px 24px}
+dialog.modal .ref-form-stack{gap:16px}
+:is(footer,div).ref-modal-footer{padding:16px 32px 24px;gap:12px;border-top:1px solid #d1d1d6}
+dialog.modal label:has(>input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=color]):not([type=range]),>textarea,>.ref-select,>.ref-date){text-indent:6px;gap:6px}
+dialog.modal label>*{text-indent:0}
+dialog.modal label>input:where(:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range])),dialog.modal label>textarea{min-height:42px;padding:10px 20px;font-size:14px;line-height:20px;background:var(--bg3);border:1px solid var(--line);color:var(--text)}
+dialog.modal label>input:where(:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range])){border-radius:999px}
+dialog.modal label>textarea{border-radius:12px;padding:12px 20px}
+dialog.modal label>:is(input,textarea)::placeholder{color:var(--muted-2)}
+dialog.modal label>:is(input,textarea):focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 20%,transparent)}
+dialog.modal label>.ref-select>.ref-select-trigger{min-height:42px;padding:10px 20px;font-size:14px;line-height:20px;background:var(--bg3);border:1px solid var(--line);font-weight:400}
+dialog.modal :is(.ag-form-actions,.ref-modal-footer,.form-actions,.fin-entry-footer,.modal-actions)>.btn.primary{border:0;min-height:40px}
+dialog.modal :is(.ag-form-actions,.ref-modal-footer,.form-actions,.fin-entry-footer,.modal-actions)>.btn{line-height:20px}
+@media(max-width:639px){
+ dialog.modal:not(.ref-drawer):not(.task-composer){width:100vw;max-width:100vw;margin:auto 0 0;max-height:calc(100dvh - 12px);border-radius:28px 28px 0 0!important}
+ dialog.modal:not(.ref-drawer):not(.task-composer)::before{content:"";position:absolute;top:6px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:999px;background:#d1d1d6;z-index:4;pointer-events:none}
+ div.modal-head{padding:20px 20px 12px}
+ div.modal-head>h2{font-size:18px}
+ dialog.modal>:not(.modal-head):not(.ref-modal-body):not(.ref-modal-footer):not(form){margin-left:20px;margin-right:20px}
+ :is(div,form).ref-modal-body{padding:4px 20px 16px}
+ :is(footer,div).ref-modal-footer{padding:16px 20px max(16px,env(safe-area-inset-bottom));flex-direction:column-reverse;align-items:stretch;gap:8px}
+ :is(footer,div).ref-modal-footer>*{width:100%;justify-content:center}
+}
+dialog.modal>form:has(>.ref-modal-body,>.ref-modal-footer){margin-inline:0!important}
+dialog.modal label:has(>input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=color]):not([type=range]),>textarea,>.ref-select,>.ref-date){font-size:13px;font-weight:500;line-height:20px;color:var(--muted)}
+dialog.modal label>:is(input,textarea),dialog.modal label>.ref-select>.ref-select-trigger,dialog.modal label>.ref-date .ref-date-trigger{font-weight:400}
+dialog.modal :is(.ag-form-actions,.ref-modal-footer,.form-actions,.fin-entry-footer,.modal-actions){align-items:center}
+dialog.modal :is(.ag-form-actions,.ref-modal-footer,.form-actions,.fin-entry-footer,.modal-actions)>.btn:not(.primary):not(.danger){border-color:#d1d1d6}
+/* Importar clientes — 896 px, como na referência */
+.client-import-modal.modal{width:min(896px,calc(100vw - 32px))}
+.client-import-body{display:grid;gap:16px}
+.client-import-intro{margin:0;font-size:14px;line-height:23px;color:var(--muted)}
+.client-import-actions{display:flex;flex-wrap:wrap;gap:8px}
+.client-import-actions .btn{position:relative;height:32px;min-height:32px;padding:0 14px;border:0;border-radius:999px;background:var(--bg3);color:var(--text);font-size:12px;font-weight:600;gap:6px}
+.client-import-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.client-import-help summary{padding-left:16px;font-size:13px;font-weight:600;cursor:pointer}
+.client-import-help ul{margin:8px 0 0;padding-left:32px;display:grid;gap:8px;font-size:13px;line-height:20px}
+.client-import-help strong{font-weight:600}
+dialog.modal .client-import-paste{min-height:154px;padding:12px 20px;border:1px solid var(--line);border-radius:12px;background:var(--bg3);font-size:12px;line-height:18px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical}
+.client-import-preview table{width:100%;font-size:13px}
+.client-import-problems{margin:0;padding-left:20px;display:grid;gap:4px;font-size:13px;color:#c9322d}
+/* Com modal aberto a referência não reserva a faixa da barra de rolagem: o modal fica centralizado na largura toda. */
+html:has(dialog.modal[open]){scrollbar-gutter:auto}
+/* Novo/editar cliente: tela cheia abaixo de 640 px, como na referência */
+@media(max-width:639px){dialog.modal.client-editor:not(.ref-drawer){max-height:100dvh;height:100dvh;border-radius:0!important}}
+@media(max-width:639px){
+ dialog.modal>div.modal-head{padding:20px 20px 12px}
+ dialog.modal>div.modal-head>h2{font-size:18px}
+ dialog.modal :is(div,form).ref-modal-body{padding:4px 20px 16px}
+ dialog.modal :is(footer,div).ref-modal-footer{padding:16px 20px max(16px,env(safe-area-inset-bottom));flex-direction:column-reverse;align-items:stretch;gap:8px}
+ dialog.modal :is(footer,div).ref-modal-footer>*{width:100%;justify-content:center}
+}
+/* Larguras da escala da referência (576 / 672) para modais que tinham valores próprios */
+dialog.modal.communication-create-modal{width:min(576px,calc(100vw - 32px))!important}
+dialog.modal.task-checklist-import-modal,dialog.modal.settings-user-modal{width:min(672px,calc(100vw - 32px))!important}
+@media(max-width:639px){dialog.modal:is(.task-checklist-import-modal,.communication-create-modal,.settings-user-modal,.finance-register-modal){width:100vw!important;max-width:100vw!important}}

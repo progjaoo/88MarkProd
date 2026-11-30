@@ -32,3 +32,63 @@
 .communication-empty-thread strong{font-size:14px}
 @media(max-width:1000px){.communication-workspace{grid-template-columns:290px minmax(0,1fr);gap:18px}.communication-header h1{font-size:32px}.communication-header{gap:12px}}
 @media(max-width:650px){.communication-workspace{grid-template-columns:1fr;height:calc(100dvh - 220px);min-height:480px}.communication-header{margin-bottom:18px}.communication-header h1{font-size:29px}.communication-header nav{width:auto;order:3}.communication-header nav button{padding:8px 12px}.communication-contacts,.communication-thread{border-radius:22px}}
+/* Comunicação (referência: painéis separados por 16 px; título do vazio claro; filtros escuros juntos) */
+.communication-parity .communication-workspace{gap:16px}
+.communication-parity .communication-workspace>*{border-radius:28px}
+.communication-empty-list strong{display:block;margin-top:10px;color:#f4f4f6;font-size:13px;font-weight:700}
+.communication-filters{justify-content:flex-start;gap:6px}
+.communication-filters>button:not([aria-pressed=true]),.communication-filters .ref-select-trigger{background:#26272e!important;color:#c8c8cf!important;border:0!important}
+.communication-filters>.ref-select{margin-left:0!important;width:auto}
+.communication-parity .communication-workspace{background:transparent!important}.communication-parity .communication-empty-list strong{color:#f4f4f6!important}
+
+/* Comunicação — medidas da referência a 1440: título 40/300 com ícone de 24 px; abas em trilho branco de 44 px
+   (itens de 36 px, 13/600); Nova 32 px 12/600; busca de 40 px com fundo #26272e e texto 14 px; filtros de 28 px 12/600;
+   vazios com título 14/600 e descrição 12 px; painéis separados por 24 px. */
+main .communication-header h1{font-size:40px;font-weight:300;letter-spacing:-1px;line-height:42px}
+main .communication-header h1>svg{width:24px;height:24px}
+main .communication-header nav{padding:4px;gap:4px;min-height:44px;border-radius:999px;background:var(--bg2)}
+main .communication-header nav>button{height:36px;min-height:36px;padding:0 16px;gap:6px;font-size:13px;font-weight:600}
+main .communication-header .communication-new{height:32px;min-height:32px;padding:0 14px;font-size:12px;font-weight:600}
+main .communication-search{padding:0 16px;height:40px;background:#26272e;font-size:14px}
+main .communication-search input{font-size:14px}
+main .communication-search>svg{width:14px;height:14px}
+main .communication-filters{gap:6px}
+main .communication-filters button,.communication-filters .ref-trigger{height:28px;min-height:28px;padding:0 12px;font-size:12px;font-weight:600}
+main .communication-filters button:not([aria-pressed=true]),.communication-filters .ref-trigger{color:#a5a9b3}
+main .communication-empty-list strong{font-size:14px;font-weight:600;color:#fafafa}
+main .communication-empty-list p,.communication-empty-list small{font-size:12px;line-height:16px;color:#a5a9b3;max-width:240px}
+main .communication-empty-thread strong{font-size:14px;font-weight:600}
+
+/* Nova conversa e Novo grupo — medidas da referência: 576 px com Direta/Setor em pílulas de 44 px;
+   grupo com 672 px, tipo em cards de 60 px, cor (12) e ícone (21) e pessoas com caixa de seleção e avatar de 28 px. */
+dialog.modal.communication-create-modal.is-group{width:min(672px,calc(100vw - 32px))!important}
+.communication-direct{display:grid;gap:12px}
+.communication-direct-modes{display:flex;gap:6px}
+.communication-direct-modes>button{height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--bg3);color:var(--text);font-size:12px;font-weight:600;cursor:pointer}
+.communication-direct-modes>button[aria-pressed=true]{background:var(--accent);color:#111}
+.communication-direct>.field-label{padding-left:6px;font-size:13px;font-weight:500;color:var(--muted)}
+.communication-direct-empty{margin:0;padding:14px 0 18px;font-size:12px;color:var(--muted)}
+.communication-group-form{display:grid;gap:16px}
+.communication-group-kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.communication-group-kinds>button{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;border:1px solid transparent;border-radius:20px;background:var(--bg3);text-align:left;color:var(--text);cursor:pointer}
+.communication-group-kinds>button.is-on{border-color:var(--accent);background:var(--accent-dim)}
+.communication-group-kinds>button:disabled{opacity:.6;cursor:not-allowed}
+.communication-group-kinds span{display:grid}
+.communication-group-kinds strong{font-size:14px;font-weight:600}
+.communication-group-kinds small{font-size:12px;color:var(--muted)}
+.communication-group-look{display:grid;gap:8px;padding:16px;border-radius:20px;background:var(--bg3)}
+.communication-group-look>.field-label{font-size:13px;font-weight:500;color:var(--muted)}
+.communication-group-preview{display:grid;place-items:center;width:56px;height:56px;border-radius:50%}
+.communication-group-sub{margin:4px 0 0;font-size:11px;font-weight:600;color:var(--muted)}
+.communication-group-colors,.communication-group-icons{display:flex;flex-wrap:wrap;gap:8px}
+.communication-group-colors>button{width:32px;height:32px;padding:0;border:0;border-radius:50%;cursor:pointer}
+.communication-group-colors>button[aria-pressed=true]{outline:2px solid var(--text);outline-offset:2px}
+.communication-group-icons>button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:var(--bg2);color:var(--text);cursor:pointer}
+.communication-group-icons>button[aria-pressed=true]{background:var(--accent);color:#111}
+.communication-group-people{display:grid;gap:8px;margin:0;padding:0;border:0}
+.communication-group-people>legend{margin-bottom:6px;padding-left:6px;font-size:13px;font-weight:500;color:var(--muted)}
+.communication-group-people>label{display:flex!important;align-items:center;gap:12px;padding:8px 16px;border-radius:16px;background:var(--bg3);font-size:14px;font-weight:500;color:var(--text);text-indent:0}
+.communication-group-people>label>input{width:18px;height:18px;accent-color:var(--accent)}
+.communication-group-people .communication-avatar{width:28px;height:28px;font-size:11px}
+.communication-group-people>small{font-size:12px;color:var(--muted-2)}
+@media(max-width:639px){.communication-group-kinds{grid-template-columns:1fr}}

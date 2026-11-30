@@ -118,7 +118,7 @@ export function validate(resource, input) {
   }
   if (resource === 'tasks' && data.approvalComponents && new Set(data.approvalComponents).size !== data.approvalComponents.length) throw Object.assign(new Error('Os itens de aprovação precisam ter nomes únicos.'), { status: 422 });
   if (resource === 'tasks') {
-    const allowedNetworks = new Set(['Instagram','Facebook','TikTok','YouTube','LinkedIn']);
+    const allowedNetworks = new Set(['Instagram','Facebook','TikTok','YouTube','LinkedIn','Threads']);
     if (data.networks?.some(network => !allowedNetworks.has(network))) throw Object.assign(new Error('Escolha somente redes sociais disponíveis no seletor.'), { status: 422 });
     if (data.mediaIds && new Set(data.mediaIds).size !== data.mediaIds.length) throw Object.assign(new Error('Remova mídias duplicadas.'), { status: 422 });
     for (const key of ['approvalDestinationApproved','approvalDestinationChanges','approvalDestinationRejected']) {

@@ -1,0 +1,2 @@
+// Ícones de atividade da Agenda, na mesma lista e ordem da referência.
+export const activityIconNames=['Reunião','Ligação','Chamada de vídeo','Café','Almoço','Apresentação','Gravação','Briefing','Contrato','Pagamento','Viagem','Deslocamento','Visita','Academia','Consulta médica','Pessoal','Ideias','Lançamento','Campanha','Entrega','Texto','Design','Fotos','Redes sociais','Estudo','Mensagem','E-mail','Prazo','Meta','Parceria'];

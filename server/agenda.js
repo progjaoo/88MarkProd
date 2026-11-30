@@ -70,7 +70,9 @@ export function installAgendaPublic(app,publicLimit){
  app.get('/api/public/agenda/:token',publicLimit,async(req,res)=>{
   const row=await availability(pool,req.params.token);
   const day=daySchema.parse(req.query.day||currentDay());
-  res.json({...await bookingMeta(pool,row.name,day),slots:await slots(pool,row,day)});
+  // Dias da semana (0=domingo) com algum intervalo: o calendário público desabilita os demais.
+  const openWeekdays=[...new Set((row.windows||[]).map(w=>w.day))].sort();
+  res.json({...await bookingMeta(pool,row.name,day),slots:await slots(pool,row,day),openWeekdays});
  });
  app.post('/api/public/agenda/:token',publicLimit,async(req,res)=>{
   const input=bookingInput.parse(req.body);
@@ -107,6 +109,7 @@ export function installAgendaPublic(app,publicLimit){
   const host=await bookingAvailability(pool,event.created_by);
   const reservation=bookingView(event,host);
   res.json({...await bookingMeta(pool,event.name,day),reservation,slots:reservation.canReschedule?await slots(pool,host,day):[],
+   openWeekdays:reservation.canReschedule?[...new Set((host?.windows||[]).map(w=>w.day))].sort():undefined,
    bookingUrl:hostAvailable(host)?'/agendar/'+host.public_token:null});
  });
  app.post('/api/public/agenda-reservations/:key',publicLimit,async(req,res)=>{

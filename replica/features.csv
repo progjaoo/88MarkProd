@@ -1,0 +1,152 @@
+feature,area,priority,original,clone,notes
+APR-NAV-01 Seção Lotes enviados na aprovação de posts,Aprovação,should,yes,yes,ref Neo 27/11 · local antes no · depois yes retestado no Neo
+APR-NAV-02 Contador de pendentes nas seções de aprovação,Aprovação,could,yes,yes,ref Neo · local retestado com 1 pendente
+APR-LIST-01 Quadro/lista de demandas para aprovação com status,Aprovação,must,yes,yes,ref Neo · local Neo · equivalência funcional; visualização padrão difere (tabela x quadro)
+APR-DET-01 Detalhe da demanda enviada: cliente conteúdo links histórico,Aprovação,must,yes,yes,ref Neo · local Neo 390/768/1440
+APR-DET-02 Reenviar para o cliente no detalhe com nota do ajuste,Aprovação,must,yes,yes,ref Neo · local antes no · depois yes + teste api
+APR-DET-03 Histórico das rodadas em ordem cronológica,Aprovação,must,yes,yes,ref Neo · local antes fora de ordem · depois yes
+APR-DET-04 Abrir card a partir do detalhe,Aprovação,could,yes,partial,local tem Editar; botão Abrir card não conferido
+APR-DET-05 Cancelar envio de rodada pendente,Aprovação,should,yes,no,exige status novo (migração 37) e revisão do portal
+DEM-SEND-01 Enviar para aprovação pelo painel do card,Demandas,must,yes,yes,ref Neo · local antes só na aba Aprovação · depois yes
+DEM-SEND-02 Diálogo do link com Copiar/Copiar mensagem/WhatsApp,Demandas,should,yes,yes,ref Neo · local Neo
+DEM-SEND-03 Bloquear envio de demanda sem conteúdo,Demandas,should,yes,partial,interface bloqueia; API mantém compatibilidade (decisão pendente)
+DEM-SEND-04 Aprovar pela agência,Demandas,should,yes,yes,local Neo + teste api decidedByTeam
+DEM-SEND-05 Como avisar o cliente (e-mail ou só link) e lembretes,Demandas,should,yes,no,API não envia e-mail de aprovação; depende de Resend e decisão
+DEM-SEND-06 Destinos por resposta e etiquetas também para demandas,Demandas,could,yes,no,hoje só posts têm destinos por resposta
+DEM-RT-01 Editor de texto rico mantém o cursor ao digitar,Demandas,must,yes,yes,defeito local reproduzido (texto invertido) e corrigido; ref correto
+DEM-BOARD-01 Modo Selecionar no quadro,Demandas,should,yes,no,
+DEM-BOARD-02 Ordenar e filtrar por coluna,Demandas,should,yes,no,
+DEM-BOARD-03 Power-ups da coluna,Demandas,could,yes,no,
+DEM-BOARD-04 Remover coluna pelo cabeçalho,Demandas,could,yes,partial,não conferido se existe em Mais opções do quadro
+DEM-ED-01 Anexar por Link e Google Drive no editor,Demandas,should,yes,no,
+DEM-ED-02 Ferramentas da legenda (iniciais maiúsculas; desabilitar sem seleção; salvar padrão),Demandas,could,yes,no,
+DEM-ED-03 Seletor de cliente com avatar e favoritos,Demandas,could,yes,no,primitiva já existe em DemandApprovalClientFilter
+CLI-01 Novo cliente: dados cores segmento painel,Clientes,must,yes,yes,ref Neo · local Neo
+CLI-02 Mensalidade com máscara de moeda,Clientes,could,yes,no,
+PUB-01 Cliente aprova/pede alteração/reprova com nome e motivo,Link público,must,yes,yes,ref Neo · local Neo duas rodadas
+PUB-02 Link antigo leva à versão atual,Link público,must,yes,partial,ref mantém o mesmo link; local avisa e leva à rodada atual (diferença intencional)
+PUB-03 Comentário para a agência sem mudar a decisão,Link público,should,yes,no,exige rota pública nova e revisão de segurança
+PUB-04 Campo de motivo com rótulo acessível,Link público,should,yes,yes,local antes rótulo incluía o botão · depois yes
+PUB-05 Alterar a decisão depois de responder,Link público,should,yes,partial,existe no código; não retestado nesta rodada
+MD-01 Meu Dia: personalizar,Meu Dia,could,yes,no,comparação de tela
+AG-01 Agenda: visões e cabeçalho,Agenda,must,yes,yes,comparação de tela; reservas públicas pendentes
+ACV-01 Acervo de Pauta: filtros e criação rápida,Acervo,should,yes,yes,comparação de tela
+SOC-01 Social: contas agendamentos métricas,Social,should,yes,no,depende de integração com provedores
+PROP-01 Propostas: cabeçalho filtros e contadores,Propostas,must,yes,yes,comparação de tela
+PROP-02 Modelos de proposta prontos,Propostas,should,yes,no,ref 11 modelos; local 0
+CON-01 Contratos: cabeçalho filtros e contadores,Contratos,must,yes,yes,comparação de tela
+CON-02 Modelos de contrato prontos,Contratos,should,yes,no,ref 9 modelos; local 0
+FIN-01 Financeiro: visão geral,Financeiro,must,yes,yes,Previsão do mês e Tendência das maiores despesas presentes; o card Metas do mês segue em FIN-02 (campo novo)
+COM-01 Comercial: funil filtros e seções,Comercial,must,yes,yes,comparação de tela
+MAE-01 Maestro (assistente),Plataforma,could,yes,skip,decisão de produto já registrada: retirado
+MYRA-01 Assistente Myra no Comercial,Comercial,could,yes,skip,mesma decisão do Maestro
+CFG-01 Configurações por aba,Configurações,should,yes,no,pendente de observação no Neo (jornada 5)
+INT-01 Google Agenda Tasks Drive na jornada pessoal,Integrações,should,yes,no,pendente de observação no Neo (jornada 6)
+PNL-01 Lista de painéis com resumo e situação por cliente,Painel do Cliente,should,yes,yes,ref Neo · local antes sem resumo · depois contadores filtráveis e selo de situação
+PNL-02 Criar painel com e-mail e método de acesso (5 métodos),Painel do Cliente,must,yes,yes,ref Neo · local Neo · mesmos cinco métodos
+PNL-03 Áreas liberadas por padrão ao configurar o painel,Painel do Cliente,must,yes,yes,ref todas marcadas · local antes nenhuma · depois todas (igual ao cadastro de cliente)
+PNL-04 Login por usuário além do e-mail,Painel do Cliente,should,yes,no,campo Usuário da referência; exige mudança no login do portal
+PNL-05 Link direto com Copiar link e Copiar mensagem,Painel do Cliente,should,yes,yes,local antes sem mensagem e rótulo com texto do botão · depois yes
+PNL-06 Coluna No painel agora (presença),Painel do Cliente,could,yes,no,exige rastrear sessões ativas
+POR-01 Entrada no portal por link direto sem senha,Portal,must,yes,yes,ref Neo · local Neo · novo link encerra a sessão anterior
+POR-02 Início do portal: atenção ajuda publicações entregas,Portal,must,yes,yes,ref Neo · local Neo
+POR-03 Aprovações do portal: posts demandas aprovados com contadores,Portal,must,yes,yes,ref Neo · local Neo duas demandas aprovadas
+POR-04 Aba Planejamento nas aprovações do portal,Portal,should,yes,no,
+POR-05 Anexos em pedidos e mensagens do cliente,Portal,should,yes,no,área Arquivos do portal ainda é implementação futura
+POR-06 Em andamento Calendário Anotações Métricas Conta,Portal,must,yes,yes,ref Neo · local Neo · conteúdos e estados vazios equivalentes
+POR-07 Pular para o conteúdo e rótulos do calendário com o mês,Portal,should,yes,yes,local antes ausente · depois yes · retestado com teclado
+POR-08 Senha de cliente convite por e-mail e pessoas adicionais,Portal,must,yes,no,pendente de observação no Neo: exige senha ou e-mail real na referência
+AG-02 Agenda: Mês Semana Dia Lista e Minha agenda/Agência,Agenda,must,yes,yes,ref Neo · local Neo · Dia local traz faixa da semana e resumo
+AG-03 Nova atividade: seletor de dia igual ao resto do sistema,Agenda,should,yes,yes,local antes campo nativo · depois DatePicker; gravação 02/12 confirmada no banco
+AG-04 Ícone da atividade,Agenda,could,yes,no,referência oferece 31 ícones
+AG-05 Convidado por e-mail na atividade,Agenda,should,yes,no,exige envio de convite (Integrações)
+AG-06 Datas comemorativas recolhidas e expandidas com adicionar,Agenda,should,yes,yes,ref Neo · local Neo
+AG-07 Disponibilidade: ativar link preset salvar e reabrir,Agenda,must,yes,yes,ref observada sem salvar · local salvo e reaberto
+AGRES-01 Reserva pública: reservar remarcar cancelar com slot e fuso no gestor,Agenda,must,yes,yes,local Neo + banco; referência não exercitada (link desativado na conta)
+AGRES-02 Dias sem horário desabilitados no link público,Agenda,should,no,yes,melhoria local; comportamento da referência não observado
+AGRES-03 Datas do link público sem maiúscula indevida,Agenda,could,no,yes,local antes Sábado 28 De Novembro · depois correto
+VIS-DEM-01 Modal da demanda: cabeçalho compacto título seletores painel e rodapé,Demandas,must,yes,yes,visual medido 1440 (1152 px; etapa 75; título 109; painel 288) + 768/390 sem rolagem horizontal
+VIS-DEM-02 Seletor de prioridade com título pontos de cor e marca,Demandas,must,yes,yes,visual e teclado conferidos; Normal exibido como Média; Urgente preservado só em registros antigos
+VIS-DEM-03 Menu Ações da demanda,Demandas,should,yes,partial,Duplicar Mover para outro quadro Copiar link Arquivar Excluir; faltam Enviar para Conversas Repetir Tempo estimado Organizar seções Mudar de projeto Não esquecer
+VIS-DEM-04 Arte pronta separada dos anexos e anexos por Link e Drive,Demandas,should,yes,no,campo de arte final ainda não existe
+VIS-DEM-05 Salvamento automático do modal,Demandas,should,yes,no,referência salva sozinha; local exige Salvar
+VIS-DEM-06 Power-ups da demanda e Agendar post no painel,Demandas,could,yes,no,
+VIS-CFG-01 Agência Empresa em duas colunas de cards,Configurações,should,yes,yes,2 × 531 px (ref 533); Telefone e Documento pareados; empilha em 768/390
+VIS-CFG-02 Agendamentos no quadro (card da Empresa),Configurações,could,yes,no,configuração inexistente no 88MarkPro
+VIS-CFG-03 Setores e cargos: seções cards coloridos e estados vazios,Configurações,should,yes,yes,card 252 × 128 igual à referência; descrição e emoji; mover editar excluir
+VIS-CFG-04 Equipe Mapa: indicadores e painéis,Configurações,should,yes,yes,totais conferidos com os cadastros fictícios
+FUN-CFG-01 Setor e cargo atribuídos aparecem na lista e no Mapa,Configurações,must,yes,yes,defeito anterior: bootstrap não enviava setor e cargo; corrigido e testado
+FUN-CFG-02 Perfil não fica alterado sozinho pelo preenchimento automático de senha,Configurações,should,no,yes,defeito local anterior; corrigido
+VIS-PROP-01 Propostas: valor em aberto e contadores 3 × 2 com ícones,Propostas,should,yes,yes,card escuro 430 px + grade; lista com título fora do card; modelos ao fim
+VIS-PROP-02 Editor: Modelo e cliente antes de Dados da proposta,Propostas,should,yes,yes,ordem e nome acessível do número conferidos
+VIS-PROP-03 Editor: pagamento embutido (à vista/parcelado e métodos),Propostas,should,yes,no,local usa o diálogo Definir condições
+VIS-PROP-04 Editor: Enviar sem contrato,Propostas,should,yes,no,
+VIS-PROP-05 Editor: observações com atalhos de texto,Propostas,could,yes,no,
+VIS-PROP-06 Editor: item sem campo de nome separado,Propostas,could,yes,partial,local mantém Nome do item além do serviço
+PROPFLOW-01 Proposta: link aceite e efeitos,Propostas,must,yes,yes,local Neo: link gerado (status Enviada) · aceite pelo destinatário · lista Aceita e contadores; referência não exercitada
+CON-VIS-01 Contratos: resumo cabeçalho e estado vazio,Contratos,must,yes,yes,Neo 1440/768/390: card escuro + 3 × 2; botões 46 px com ícone; "Já assinado"; estado vazio 14px/600 e botão em pílula
+VIS-DEM-07 Modal da demanda: títulos com ícone em círculo chips com divisórias abas segmentadas e compositor de comentário,Demandas,must,yes,yes,Neo 1260/1440: medidas iguais (títulos 14px/600; painel com status antes do botão; rodapé 14px/600 42 px)
+VIS-DEM-08 Modal da demanda no celular: folha inferior e ações no topo,Demandas,should,yes,yes,Neo 390: largura total; Salvar e Fechar abaixo do cabeçalho; chips e barra do editor em uma linha
+CON-VIS-02 Modal Novo contrato,Contratos,must,yes,yes,abas segmentadas; asterisco junto ao rótulo; 16 px entre campos; valor com R$; dicas Opcional
+FIN-VIS-01 Financeiro visão geral: ordem dos botões data e resultado zero,Financeiro,should,yes,yes,Recebimento antes de Despesa; data em minúsculas; "No zero a zero"
+FIN-VIS-02 Modal Novo lançamento,Financeiro,must,yes,yes,margem 32; rótulos 13px/500; valor com R$ e foco automático; rodapé em pílula
+FIN-02 Cards Tendência das maiores despesas Metas do mês e Evolução do saldo,Financeiro,should,yes,yes,Tendência; Metas do mês e Evolução do saldo na ordem da referência
+FIN-03 Recebimento abre Lançamentos com o modal,Financeiro,could,yes,no,local abre o modal na visão geral
+CLI-VIS-01 Modal Novo cliente,Clientes,should,yes,yes,título com destaque; pílulas de modo 24 px; avatar 56 px; Adicionar foto 12px/600
+AG-VIS-01 Modal Nova atividade,Agenda,must,yes,yes,rolagem interna e rodapé fixo; Dia Início Fim em linha; Repetir em card; Endereço com dica; foco no Título
+AG-08 Atividade: vários clientes e convidados por e-mail,Agenda,should,yes,no,exige campos novos (e convite por e-mail)
+PROP-VIS-07 Editor de proposta: cabeçalho e seções numeradas,Propostas,should,yes,yes,título 40px/300 com link Propostas; seções 1 a 6; Título largo e Número estreito; barra Nenhuma alteração
+GLB-VIS-01 Cabeçalho das páginas: título 40px/300 e botão principal 44 px,Global,must,yes,yes,aplicado ao cabeçalho compartilhado (16 telas)
+GLB-VIS-02 Modais: rodapé em pílula rótulos 13px/500 margem 32 e foco automático,Global,must,yes,yes,Modal.tsx foca [data-autofocus] após abrir
+FUN-FIN-01 Saudação do Financeiro conforme o horário,Financeiro,should,yes,yes,defeito: estava fixa em Bom dia
+FUN-FIN-02 Resultado do mês zero não aparece como positivo,Financeiro,should,yes,yes,defeito corrigido
+FUN-MOD-01 Foco automático dentro dos modais,Global,should,yes,yes,defeito: showModal tirava o foco do campo marcado
+COM-VIS-01 Comercial: abas Funil Lista Hoje e Mais; filtros em uma linha; meta e resumo,Comercial,must,yes,yes,Neo 1440/390: filtros estavam empilhados (seletor com 100% de largura); colunas 284 px; Arraste um card aqui
+COM-VIS-02 Modal Nova oportunidade,Comercial,must,yes,yes,margem 32; campos em pílula cinza; R$ dentro do campo; dicas de contrato; foco no nome
+HOME-VIS-01 Início: indicadores com concordância,Início,should,yes,yes,defeito: 1 novos e 1 administradores; textos da referência
+MD-VIS-01 Meu Dia: saudação à esquerda data em minúsculas e filtros em linha,Meu Dia,should,yes,yes,Recompensas mantido no lugar de Personalizar
+DEM-VIS-01 Quadro de demandas: card com cliente e colunas até o pé,Demandas,should,yes,yes,sem círculo vazio nem 0/0 quando não há responsável ou checklist
+APR-VIS-01 Aprovação: abas com ícone e estado vazio em card,Aprovação,should,yes,yes,Nenhum post enviado + Novo post
+MOD-VIS-01 Páginas de módulo (Funil Mapa Mental Social): título 40px/300 com ícone e vazio da referência,Global,should,yes,yes,barra de busca e visualizações salvas só com registros
+MP-VIS-01 Plano de Mídia: três cards de valor e comissão escura,Plano de Mídia,should,yes,yes,
+COMM-VIS-01 Comunicação: painéis separados e vazio legível,Comunicação,should,yes,yes,defeito: título do vazio invisível (escuro sobre escuro)
+CFG-VIS-05 Perfil e Empresa: placeholders e dicas,Configurações,could,yes,yes,
+GLB-VIS-03 Barras de filtro: seletores com largura do conteúdo,Global,must,yes,yes,regra global corrigida para barras *-filters e *-toolbar
+GAP-FOLDERS Funil e Mapa Mental: pastas e lixeira,Funil,could,yes,yes,pastas com cor em Funil e Mapa Mental; lixeira no Funil como na referência
+SOC-VIS-01 Social: abas Agendamentos Agendados Métricas e contas,Social,should,yes,yes,abas e filtros iguais; conexão de contas depende da integração (SOC-01)
+POR-VIS-01 Login do portal: painel escuro card branco campos em pílula,Portal,must,yes,yes,referência aberta no navegador embutido (perfil separado do Neo); 1440 e 390 medidos; Esqueci minha senha explica o novo convite
+CLI-VIS-02 Detalhe do cliente: cards com ícone blocos cinza e grade de três colunas,Clientes,must,yes,yes,Valores e contrato com mensalidade serviços renovação e lançamentos; ficha com ícones; selo no avatar
+CFG-VIS-06 Equipe → Usuários: subabas com ícone contadores coloridos Setor e Cargo,Configurações,should,yes,partial,Tempo de casa Aniversário e Último acesso exigem campos novos; 390 px corrigido (rótulo oculto estourava a página)
+GAP-CLI-FEE Detalhe do cliente: Adicionar outra mensalidade,Clientes,could,yes,no,recurso novo
+PUB-VIS-01 Página pública da proposta: cartão 768 seções em cards investimento claro e próximos passos,Link público,must,yes,yes,proposta fictícia criada na referência (rascunho sem envio) e aberta no navegador embutido; 1440 e 390 medidos; card vazio removido
+DEM-VIS-09 Modal de demandas: rodapé de borda a borda e medidas da referência,Demandas,must,yes,yes,1440: modal x 144 largura 1152 Excluir x 176; 768: 16/736 Excluir 48; 390 tela cheia; espaço de barra de rolagem liberado com o modal aberto
+DEM-FUN-10 Arte pronta e anexos por link,Demandas,must,yes,yes,campos role e url em attachments (aditivo); aprovação de demanda envia só a arte pronta quando houver; link só http(s); teste integrado novo
+DEM-VIS-10 Nova demanda: bloco Arte pronta e Anexos com arquivos e links guardados até salvar,Demandas,must,yes,yes,replica-diff layout 1440 de 45.0 para 86.7; 768 80.8; 390 59.0 (texto de exemplo e Google Drive)
+GAP-DEM-DRIVE Anexar do Google Drive no modal de demandas,Demandas,should,yes,no,exige seletor do Google Drive
+GAP-DEM-MENTION Menção com @ e linha com -- na descrição,Demandas,could,yes,no,editor local não tem esses atalhos; texto de exemplo ajustado para não prometer
+NAV-VIS-01 Sidebar: logo 64 cartões 22 saudação por horário divisória em linha e trilho de ícones de 768 a 1023,Global,must,yes,yes,1440 itens em x20 y160; 768 trilho de 104 px item em x28 y94; 390 gaveta de 304 px
+CFG-VIS-07 Configurações · Modelos: grade de cards com ícone data Editar e Excluir em Contratos Propostas e Quadros,Configurações,must,yes,yes,cards de 178 px e raio 28 idênticos; colunas pela largura da área (1/2/3) como a referência; aviso de dados da agência incompletos; Novo modelo na linha das abas
+CFG-FUN-07 Modelos prontos de contrato e proposta a partir das Configurações,Configurações,should,yes,yes,estado vazio oferece Adicionar modelos prontos (rota de seed existente); a referência já cria os modelos com a conta
+CFG-VIS-08 Configurações · Integrações: busca categoria grupos com contagem e cards com selo e botão,Configurações,must,yes,yes,busca e filtro por categoria funcionais; Google Agenda e Drive com Conectar/Gerenciar; conexões externas em cards com selo de estado
+GAP-CFG-GUIDED Modelo guiado e filtro Prestador nos modelos de contrato,Configurações,could,yes,no,assistente de criação guiada não existe no 88MarkPro
+GAP-CFG-AI Integrações de IA (Maestro e MCP),Configurações,could,yes,no,o 88MarkPro não tem assistente de IA nem servidor MCP
+MDL-VIS-01 Casca única dos modais: larguras 576/672/896; raio 28; cabeçalho 32 32 20; título 20/600; fechar 36 px; rótulo 13/500; campo 42 px; rodapé com borda #d1d1d6; folha inferior com alça abaixo de 640 px,Global,must,yes,yes,Neo 1440/390: Nova atividade Novo cliente Nova oportunidade Nova ideia Personalizar e Novo pedido medidos; Novo cliente em tela cheia no celular como na referência
+MDL-VIS-02 Novo post: anexos em blocos no topo; cliente prioridade e data em seleção padrão; Threads; forma de aprovação segmentada,Aprovação,must,yes,yes,link do Google Drive guardado como arte pronta até salvar; opções avançadas seguem recolhidas
+MDL-VIS-03 Novo pedido de inserção ou plano de produção: 672 px; abas segmentadas; campos em duas colunas,Plano de Mídia,should,yes,yes,título muda com o tipo
+MDL-VIS-04 Lançamento financeiro: Despesa e Receita 14/700; valor em pílula de 56 px; dica 12 px; Mais opções 13/600,Financeiro,should,yes,yes,medido a 1440 e 390
+MDL-VIS-05 Contrato já assinado: 672 px; texto de abertura; PDF em pílula; assinatura em duas colunas; O que fazer agora,Contratos,should,yes,yes,liberar a área do cliente segue na ficha do cliente (envio externo)
+MDL-FUN-01 Importar clientes na tela de Clientes: modelo CSV; colar do Excel; conferência antes de gravar,Clientes,should,yes,yes,duplicados ignorados pelo servidor; até 1.000 linhas
+MDL-FUN-02 Personalizar o Meu Dia,Meu Dia,could,yes,yes,preferência guardada no navegador de cada pessoa
+FIN-FUN-03 Metas do mês na visão geral do Financeiro,Financeiro,should,yes,yes,meta mensal por categoria; barra avisa a partir de 80% e quando passa
+CNV-FUN-01 Funil e Mapa Mental: Nova pasta com cor e filtro por pasta; Lixeira do Funil com restaurar e excluir de vez,Funil,should,yes,yes,teste integrado novo
+SOC-VIS-02 Social: Contas e Adicionar nova conta ao lado do título; seções Agendamentos Agendados e Métricas; filtros de rede e formato; Lista Calendário e Quadro; Novo,Social,should,yes,yes,conexão de contas depende do provedor (SOC-01)
+GAP-FONT Fonte Geist da referência,Global,should,yes,yes,@fontsource-variable/geist 5.3.0 (OFL) servida pelo app; Cancelar 101.9 px e Salvar 82.8 px iguais à referência
+GAP-AGENDA-FIELDS Nova atividade: ícone; vários clientes; convidados por e-mail,Agenda,could,yes,yes,30 ícones da referência; clientes múltiplos; convidados só registrados (nenhum convite enviado); teste integrado novo
+COM-VIS-02 Comunicação: título 40/300; abas em trilho branco de 44 px; Nova 32 px; busca escura de 40 px; filtros de 28 px; vazios 14/600 e 12 px,Comunicação,should,yes,yes,medido a 1440 contra a referência
+COM-FUN-02 Nova conversa com Direta e Setor (clique inicia) e Novo grupo com tipo; cor; ícone e pessoas com caixa de seleção,Comunicação,should,yes,yes,Setor usa os squads; grupo com clientes fica desativado (chat com clientes é separado)
+DEM-VIS-11 Modal de demandas: barra do editor em grupos da referência; Legenda do post com contadores 5000/Instagram 2200; Salvar como padrão; aviso de aprovação; Google Drive em Arte pronta e Anexos; painel sem Quadro e com Postagem Sem data,Demandas,must,yes,yes,título NOVA DEMANDA para Post e Demanda; rodapé Salvo às HH:MM
+DEM-VIS-12 Quadro de demandas: barra em uma linha (quadro; ⋯; clientes com ícone; busca compacta; Filtros; olho; paleta; + redondo),Demandas,must,yes,yes,1440 sem quebra; 768 e 390 sem rolagem horizontal
+DEM-VIS-13 Card do kanban: sem borda; selo de aprovação com ponto e ícone; rodapé com linha; prazo com calendário; contagem da coluna ao lado do título,Demandas,must,yes,yes,demanda normal e post fictícios criados no local para QA
+GAP-DEM-COMMENTS Contagem de comentários no card do kanban,Demandas,could,yes,no,o card local não recebe a contagem de comentários
+GAP-DEM-SELECT Botão Selecionar e Power-ups na barra e nas colunas do quadro,Demandas,could,yes,no,recursos da referência sem equivalente local
+GAP-COM-PHOTO Foto do grupo na Comunicação,Comunicação,could,yes,no,grupo local usa cor e ícone

@@ -317,6 +317,36 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
   const later=new FormData();later.append('file',new Blob(['fora do snapshot'],{type:'text/plain'}),'later.txt');const added=await fetch(base+'/records/tasks/'+own.id+'/attachments',{method:'POST',headers:{Cookie:jar.admin},body:later});const outside=await added.json();
   assert.equal((await fetch(base+'/portal/approvals/'+round.body.id+'/files/'+outside.id,{headers:{Cookie:jar.portal}})).status,404);
  });
+ await t.test('arte pronta vai sozinha para a aprovação e links ficam só na demanda',async()=>{
+  const own=await create('tasks',{title:'Arte final QA',status:'Aberta',boardId:board.id,column:'A fazer',clientId:client.id,kind:'Demanda'});
+  const send=async(name,role)=>{const body=new FormData();body.append('file',new Blob(['arquivo fictício'],{type:'text/plain'}),name);const r=await fetch(base+'/records/tasks/'+own.id+'/attachments'+(role?'?role='+role:''),{method:'POST',headers:{Cookie:jar.admin},body});assert.equal(r.status,201);return (await r.json()).id;};
+  const team=await send('briefing.txt'),final=await send('arte-final.txt','final');
+  assert.equal((await req('/records/tasks/'+own.id+'/attachment-links','POST',{url:'javascript:alert(1)'})).status,422);
+  const link=await req('/records/tasks/'+own.id+'/attachment-links','POST',{url:'https://example.com/arte',role:'final'});assert.equal(link.status,201);
+  const detail=(await req('/records/tasks/'+own.id+'/detail')).body.attachments;
+  assert.equal(detail.find(a=>a.id===final).role,'final');assert.equal(detail.find(a=>a.id===team).role,'team');assert.equal(detail.find(a=>a.id===link.body.id).url,'https://example.com/arte');
+  assert.equal((await fetch(base+'/attachments/'+link.body.id,{headers:{Cookie:jar.admin}})).status,404);
+  const round=await req('/tasks/'+own.id+'/approval','POST');assert.equal(round.status,201,JSON.stringify(round.body));
+  const file=id=>fetch(base+'/portal/approvals/'+round.body.id+'/files/'+id,{headers:{Cookie:jar.portal}});
+  assert.equal((await file(final)).status,200);assert.equal((await file(team)).status,404);assert.equal((await file(link.body.id)).status,404);
+ });
+ await t.test('pastas e lixeira de funil e Threads como rede do post',async()=>{
+  const folder=await create('canvasFolders',{title:'Pasta fictícia QA',color:'#8b5cf6',scope:'funnels'});
+  assert.equal((await req('/records/canvasFolders','POST',{title:'Pasta inválida',scope:'outra'})).status,422);
+  const funnel=await create('funnels',{title:'Funil fictício QA',folder:folder.title});
+  const trashed=await req('/records/funnels/'+funnel.id,'PUT',edit('funnels',funnel,{trashedAt:new Date().toISOString()}));assert.equal(trashed.status,200,JSON.stringify(trashed.body));assert.ok(trashed.body.trashedAt);
+  const restored=await req('/records/funnels/'+funnel.id,'PUT',edit('funnels',trashed.body,{trashedAt:''}));assert.equal(restored.status,200);assert.ok(!restored.body.trashedAt);
+  const post=await create('tasks',{title:'Post Threads QA',status:'Aberta',boardId:board.id,column:'A fazer',clientId:client.id,kind:'Post',networks:['Instagram','Threads']});
+  assert.deepEqual(post.networks,['Instagram','Threads']);
+  assert.equal((await req('/records/tasks','POST',{title:'Post rede inválida',status:'Aberta',boardId:board.id,column:'A fazer',clientId:client.id,kind:'Post',networks:['Orkut']})).status,422);
+ });
+ await t.test('atividade guarda ícone, vários clientes e convidados; grupo guarda cor e ícone',async()=>{
+  const event=await create('events',{title:'Atividade QA ícone',status:'Agendada',startAt:'2026-12-02T10:00:00-03:00',endAt:'2026-12-02T11:00:00-03:00',icon:'Reunião',clientIds:[client.id],clientId:client.id,guests:['convidado.qa@example.test']});
+  assert.equal(event.icon,'Reunião');assert.deepEqual(event.clientIds,[client.id]);assert.deepEqual(event.guests,['convidado.qa@example.test']);
+  assert.equal((await req('/records/events','POST',{title:'Ícone inválido',status:'Agendada',startAt:'2026-12-02T10:00:00-03:00',endAt:'2026-12-02T11:00:00-03:00',icon:'Inexistente'})).status,422);
+  const group=await create('conversations',{title:'Grupo QA cor',members:[member.id],kind:'Grupo',color:'#22c55e',icon:'Pessoas'});
+  assert.equal(group.color,'#22c55e');assert.equal(group.icon,'Pessoas');
+ });
  await t.test('portal permite rever decisão com histórico e rejeita resposta desatualizada',async()=>{
   const list=(await req('/portal/data','GET',undefined,'portal')).body.approvals;
   const row=list.find(a=>a.taskId===task.id&&a.status==='Aprovado');assert.ok(row?.decisionId);
@@ -514,6 +544,7 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
   assert.ok(!(await req('/bootstrap','GET',undefined,'member')).body.records.events.some(event=>event.id===item.id));
   assert.equal((await req('/agenda/special-dates','PUT',{...input,keys:['inexistente']})).status,422);
   const path='/public/agenda/'+saved.body.url.split('/').at(-1);const free=await req(path+'?day='+day,'GET',undefined,'anon');assert.equal(free.status,200);assert.ok(free.body.slots.length>0);assert.ok(!JSON.stringify(free.body).includes('description'));
+  assert.ok(Array.isArray(free.body.openWeekdays)&&free.body.openWeekdays.includes(new Date(day+'T12:00Z').getUTCDay()));assert.ok(free.body.openWeekdays.every(n=>Number.isInteger(n)&&n>=0&&n<=6));
   assert.equal((await req('/agenda/special-dates','PUT',{...input,added:false})).body.changed,1);
   assert.equal((await req('/agenda/special-dates','PUT',{...input,added:false})).body.changed,0);
   const december={month:'2199-12',added:true};
@@ -944,12 +975,33 @@ await t.test('CRM: configurações, contatos e conversão preservam permissões,
   const next=await req('/records/forms/'+f.id+'/share','POST',{rotate:true});assert.notEqual(next.body.url,a.body.url);assert.equal((await req(a.body.url,'GET',undefined,'anon')).status,404);
   const t=await create('tasks',{title:'QA copia de aprovacao',status:'Aberta',kind:'Demanda',boardId:board.id,column:board.columns[0]});const sent=await req('/tasks/'+t.id+'/approval','POST');const copy=await req('/approvals/'+sent.body.id+'/link/copy','POST');assert.equal(copy.body.url,sent.body.url);
  });
+ await t.test('reenvio registra o ajuste e o link antigo indica a rodada atual',async()=>{
+  const c=await create('clients',{title:'QA reenvio',status:'Ativo'});
+  const t=await create('tasks',{title:'QA reenvio com nota',description:'<p>Primeira versão</p>',status:'Aberta',kind:'Demanda',clientId:c.id,boardId:board.id,column:board.columns[0]});
+  const first=await req('/tasks/'+t.id+'/approval','POST',{changeNote:'ignorada na primeira rodada'});assert.equal(first.status,201,JSON.stringify(first.body));
+  assert.equal((await req('/tasks/'+t.id+'/approval','POST',{extra:true})).status,422);
+  assert.equal((await req(first.body.url,'POST',{name:'Cliente QA',decision:'Alterações',reason:'Trocar a foto'},'anon')).status,200);
+  const before=await req(first.body.url,'GET',undefined,'anon');assert.equal(before.body.latestPath,null);assert.equal(before.body.taskId,undefined);
+  const second=await req('/tasks/'+t.id+'/approval','POST',{changeNote:'Foto trocada'});assert.equal(second.status,201);
+  const list=(await req('/bootstrap')).body.approvals.filter(a=>a.taskId===t.id);
+  assert.equal(list.find(a=>a.round===1).snapshot.changeNote,undefined);assert.equal(list.find(a=>a.round===2).snapshot.changeNote,'Foto trocada');
+  const old=await req(first.body.url,'GET',undefined,'anon');assert.equal(old.body.canRevise,false);assert.equal(old.body.latestPath,second.body.url);
+  assert.equal((await req(second.body.url,'GET',undefined,'anon')).body.latestPath,null);
+  assert.equal((await req('/approvals/'+second.body.id+'/link','POST',{revoke:true})).status,200);
+  assert.equal((await req(first.body.url,'GET',undefined,'anon')).body.latestPath,null);
+  assert.equal(list.find(a=>a.round===1).decidedByTeam,false);
+  const team=await create('tasks',{title:'QA aprovada pela agencia',description:'<p>Texto</p>',status:'Aberta',kind:'Demanda',clientId:c.id,boardId:board.id,column:board.columns[0]});
+  const round=await req('/tasks/'+team.id+'/approval','POST');assert.equal((await req('/approvals/'+round.body.id+'/decision','POST',{name:'Equipe QA',decision:'Aprovado',reason:''})).status,200);
+  assert.equal((await req('/bootstrap')).body.approvals.find(a=>a.id===round.body.id).decidedByTeam,true);
+ });
  await t.test('configuracoes versionadas, legendas herdadas, exportacao e cargos sao reais',async()=>{
   const c=await create('clients',{title:'QA configuracao',status:'Ativo'}),path='/workspace-settings/captionDefaults';const initial=await req(path);const value=[{id:randomUUID(),clientId:'',content:'Legenda da agencia'},{id:randomUUID(),clientId:c.id,content:'Legenda do cliente'}];
   const saved=await req(path,'PUT',{version:initial.body.version,value});assert.equal(saved.status,200);assert.equal((await req(path,'PUT',{version:initial.body.version,value})).status,409);assert.equal((await req(path,'PUT',{version:saved.body.version,value},'member')).status,403);
   const task=await create('tasks',{title:'QA legenda inicial',clientId:c.id,status:'Aberta',kind:'Demanda',boardId:board.id,column:board.columns[0]});assert.equal(task.caption,'Legenda do cliente');
-  const structure=await req('/workspace-settings/teamStructure');const team={departments:[{id:randomUUID(),name:'Criacao QA',color:'#6958cf'}],jobs:[{id:randomUUID(),name:'Designer QA',color:'#2879b8'}]};assert.equal((await req('/workspace-settings/teamStructure','PUT',{version:structure.body.version,value:team})).status,200);
+  const structure=await req('/workspace-settings/teamStructure');const team={departments:[{id:randomUUID(),name:'Criacao QA',color:'#6958cf',description:'Time de criação',emoji:'🎨'}],jobs:[{id:randomUUID(),name:'Designer QA',color:'#2879b8'}]};assert.equal((await req('/workspace-settings/teamStructure','PUT',{version:structure.body.version,value:team})).status,200);
   assert.equal((await req('/users/'+member.id+'/employment','PATCH',{department:'Criacao QA',jobTitle:'Designer QA'})).status,200);assert.equal((await req('/users/'+member.id+'/employment','PATCH',{department:'Nao existe',jobTitle:''})).status,422);
+  const listed=(await req('/bootstrap')).body.users.find(u=>u.id===member.id);assert.equal(listed.department,'Criacao QA');assert.equal(listed.jobTitle,'Designer QA');
+  const savedDept=(await req('/workspace-settings/teamStructure')).body.value.departments[0];assert.equal(savedDept.description,'Time de criação');assert.equal(savedDept.emoji,'🎨');
   const exported=await req('/settings/export?clientId='+c.id);assert.equal(exported.status,200);assert.equal(exported.body.records.clients.length,1);assert.equal(exported.body.records.clients[0].id,c.id);assert.ok(!JSON.stringify(exported.body).includes('password_hash'));assert.equal((await req('/settings/export','GET',undefined,'member')).status,403);
  });
  await t.test('autenticador exige codigo, recusa replay e usa recuperacao uma unica vez',async()=>{

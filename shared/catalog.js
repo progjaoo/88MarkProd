@@ -1,5 +1,6 @@
 // Functional catalog shared by the API validators and the React forms.
 import {projectIconNames} from './projectAppearance.js';
+import {activityIconNames} from './activityIcons.js';
 const f = (key, label, type = 'text', options = {}) => ({ key, label, type, ...options });
 const title = f('title', 'Título', 'text', { required: true });
 const client = f('clientId', 'Cliente', 'ref', { resource: 'clients' });
@@ -9,6 +10,8 @@ const due = f('dueDate', 'Prazo', 'date');
 const money = f('amount', 'Valor (R$)', 'number', { min: 0 });
 const tags = f('tags', 'Etiquetas', 'tagList');
 const folder = f('folder', 'Pasta');
+// Data em que o item foi para a lixeira (vazio = ativo). Campo de sistema: não aparece no formulário.
+const trashedAt = f('trashedAt', 'Na lixeira desde', 'text', { system: true });
 const m = (key, path, title, singular, description, fields, statuses = [], extra = {}) =>
   ({ key, path, title, singular, description, fields, statuses, group: 'principal', ...extra });
 export const modules = [
@@ -61,7 +64,8 @@ export const modules = [
   m('events', 'agenda', 'Agenda', 'atividade', 'Compromissos, prazos e a programação da equipe.', [
     title, description, client, owner, f('startAt', 'Início', 'datetime-local', { required: true }),
     f('endAt', 'Fim', 'datetime-local', { required: true }), f('scope', 'Visibilidade', 'select', { options: ['Equipe', 'Pessoal'], default: 'Equipe' }),
-    f('recurrence', 'Repetição', 'select', { options: ['Nenhuma', 'Semanal', 'Mensal'], default: 'Nenhuma' }), f('repeatUntil', 'Repetir até', 'date'), f('location', 'Local')
+    f('recurrence', 'Repetição', 'select', { options: ['Nenhuma', 'Semanal', 'Mensal'], default: 'Nenhuma' }), f('repeatUntil', 'Repetir até', 'date'), f('location', 'Local'),
+    f('icon', 'Ícone', 'select', { options: activityIconNames }), f('clientIds', 'Clientes', 'refs', { resource: 'clients' }), f('guests', 'Convidados por e-mail', 'lines')
   ], ['Agendada', 'Concluída', 'Cancelada'], { source: 'F04', view: 'calendar' }),
   m('ideas', 'acervo', 'Acervo de Pauta', 'pauta', 'Capture ideias e transforme boas pautas em produção.', [
     f('title', 'Ideia', 'text', { required: true }), description, client, owner, f('format', 'Formato', 'select', { options: ['Post', 'Vídeo', 'Story', 'Artigo', 'Outro'],default:'Post' }), tags, f('links', 'Links (um por linha)', 'lines'), f('mentions','Pessoas marcadas','users')
@@ -126,11 +130,12 @@ export const modules = [
     f('commission', 'Comissão (%)', 'number', { min: 0, max: 100 }), f('insertions', 'Grade de inserções (uma por linha)', 'lines'), description
   ], ['Aberto', 'Aprovado', 'Concluído', 'Cancelado'], { source: 'F13' }),
   m('mindMaps', 'mapa-mental', 'Mapa Mental', 'mapa', 'Planeje objetivos e ideias em um mapa visual.', [title, client, folder,
-    f('template', 'Modelo', 'select', { options: ['Em branco', 'Planejamento de campanha', 'Briefing de cliente', 'Pilares de conteúdo'] }), description
+    f('template', 'Modelo', 'select', { options: ['Em branco', 'Planejamento de campanha', 'Briefing de cliente', 'Pilares de conteúdo'] }), description, trashedAt
   ], [], { source: 'F14', canvas: true }),
   m('funnels', 'funil', 'Funil', 'funil', 'Desenhe jornadas com etapas e conexões.', [title, client, folder,
-    f('template', 'Modelo', 'select', { options: ['Em branco', 'Lançamento', 'Captura de leads', 'Newsletter', 'Jornada completa'] }), description
+    f('template', 'Modelo', 'select', { options: ['Em branco', 'Lançamento', 'Captura de leads', 'Newsletter', 'Jornada completa'] }), description, trashedAt
   ], [], { source: 'F15', canvas: true }),
+  m('canvasFolders', 'pastas-de-canvas', 'Pastas', 'pasta', 'Pastas de funis e mapas mentais.', [title, f('color', 'Cor', 'color'), f('scope', 'Área', 'select', { options: ['funnels', 'mindMaps'], required: true })], [], { hidden: true, source: 'F15' }),
   m('leads', 'comercial', 'Comercial', 'oportunidade', 'Acompanhe contatos, próximos passos e negociações.', [
     title, f('company', 'Empresa'), f('contact','Contato'), f('email', 'E-mail', 'email'), f('phone', 'Telefone'), f('document', 'CPF/CNPJ'), f('address','Endereço'), owner, money,
     f('setupFee','Valor de setup (R$)','number',{min:0}),f('expectedClose','Previsão de fechamento','date'),f('source','Origem'),tags,
@@ -170,7 +175,7 @@ export const modules = [
   m('editorialPlans', 'planejamento', 'Planejamento editorial', 'planejamento', 'Planeje conteúdos e converta cada pauta em uma demanda.', [title, client, owner,
     f('planning','Planejamento estruturado','planning'),f('planType', 'Tipo de planejamento', 'select', { options: ['Calendário de Stories', 'Planejamento mensal', 'Planejamento interno'], default: 'Planejamento interno' }), f('date', 'Data', 'date'), f('channel', 'Canal'), f('content', 'Conteúdo', 'textarea'), tags
   ], ['Ideia', 'Planejado', 'Em produção', 'Concluído'], { source: 'F27', hidden: true }),
-  m('conversations', 'conversas', 'Conversas', 'conversa', 'Conversas internas da equipe.', [title, f('members', 'Participantes', 'users', { required: true }),f('kind','Tipo','select',{options:['Direta','Grupo'],default:'Direta'})], [], { source: 'F17', hidden: true }),
+  m('conversations', 'conversas', 'Conversas', 'conversa', 'Conversas internas da equipe.', [title, f('members', 'Participantes', 'users', { required: true }),f('kind','Tipo','select',{options:['Direta','Grupo'],default:'Direta'}),f('color','Cor do grupo','color'),f('icon','Ícone do grupo','select',{options:projectIconNames})], [], { source: 'F17', hidden: true }),
   m('cadences', 'cadencias', 'Cadências de relacionamento', 'cadência', 'Sequências internas de acompanhamento de oportunidades, com tarefas e avisos programados.', [title,
     f('steps', 'Etapas da cadência', 'cadenceSteps', { required: true })
   ], ['Ativa', 'Inativa'], { source: 'F16', hidden: true }),

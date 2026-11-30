@@ -5,3 +5,55 @@
 .public-agency-logo{max-width:160px;max-height:48px;object-fit:contain}@media(max-width:600px){.public-agency-logo{max-width:95px;max-height:36px}}
 
 .public-proposal-document{padding:0;overflow:hidden}.public-proposal-document>.public-proposal-heading{padding:42px;margin:0;border-radius:28px 28px 0 0}.public-proposal-heading>.status{background:#ffffff18;color:#fff;border:1px solid #ffffff20}.public-proposal-document>section{margin:20px 32px;padding:24px 0}.public-proposal-document>.public-proposal-text{padding:24px;border:1px solid var(--line);border-radius:20px}.public-proposal-document>.public-investment{margin:20px 32px;padding:28px}.public-proposal-document>.detail-section{padding-bottom:32px}.public-proposal-document>.public-proposal-cover{width:calc(100% - 64px);margin:24px 32px 0}.public-header{position:relative;min-height:48px}.public-header>.public-brand{position:absolute;left:50%;transform:translateX(-50%);text-align:center}.public-header>.public-brand>span:last-child>small{display:none}.public-header>.row{width:100%;justify-content:space-between}.public-header>.row>.icon-btn:last-child{margin-left:auto}.public-proposal-text:empty{display:none}@media(max-width:600px){.public-proposal-document>.public-proposal-heading{padding:28px 22px}.public-proposal-document>section{margin:16px 20px}.public-proposal-document>.public-investment{margin:16px 20px;padding:22px}.public-proposal-document>.public-proposal-text{padding:20px}.public-proposal-document>.public-proposal-cover{width:calc(100% - 40px);margin:20px}.public-header>.public-brand{gap:6px;max-width:50%}.public-header>.public-brand>span:last-child{display:none}}@media print{.public-proposal-document>.public-proposal-heading{print-color-adjust:exact}.public-proposal-document>section{margin:12px 0}.public-document-review{display:none!important}}
+
+.public-newer-round{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0;padding:12px 14px;border:1px solid var(--line,#d0d5dd);border-radius:12px;background:var(--surface-2,#f6f7fb)}
+.public-newer-round p{flex:1 1 220px;margin:0}
+.public-reason-field{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.public-reason-field label{width:100%}
+/* Página pública da proposta — paridade medida a 1440/390 (cartão 768, seções em cards, investimento claro) */
+.public-experience:has(.public-proposal-ref) .public-container{max-width:768px}
+.public-proposal-ref.public-proposal-document{padding:0;overflow:hidden;border-radius:28px;background:#fafafa;box-shadow:0 20px 40px -12px rgba(24,24,27,.12)}
+.public-proposal-ref .public-hero{padding:48px 48px 40px;border-radius:0;margin:0}
+.public-proposal-ref .public-hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+.public-proposal-ref .public-eyebrow{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--accent);color:#111;font-size:10px;font-weight:700;letter-spacing:1.2px}
+.public-proposal-ref .public-hero .status{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);color:#e4e4e7;font-size:11px;font-weight:600}
+.public-proposal-ref .public-hero h1{margin:0;font-size:40px;font-weight:300;letter-spacing:-1px;line-height:1.15}
+.public-proposal-ref .public-hero>p{margin:10px 0 0;font-size:13px;color:#a5a9b3}
+.public-proposal-ref .public-hero-meta{display:flex;flex-wrap:wrap;gap:20px;margin-top:28px;padding-top:24px;border-top:1px solid rgba(255,255,255,.1);font-size:11px;color:#a5a9b3}
+.public-proposal-ref .public-hero-meta span{display:inline-flex;align-items:center;gap:6px}.public-proposal-ref .public-hero-meta svg{color:var(--accent)}
+.public-proposal-body{display:flex;flex-direction:column;gap:28px;padding:32px}
+.public-proposal-ref .public-proposal-body>section{padding:0}
+.public-proposal-card{padding:24px;border:1px solid #e9e9ec;border-radius:20px;background:#fff}
+.public-proposal-ref .public-section-title{display:flex;align-items:center;gap:16px;margin:0 0 12px;font-size:22px;font-weight:600;letter-spacing:-.4px}
+.public-proposal-ref .public-section-title::after{content:"";flex:1;height:1px;background:#e2e2e6}
+.public-proposal-ref .public-proposal-items article{display:flex;align-items:baseline;gap:16px;padding:0 0 14px;border-bottom:1px solid #e9e9ec}
+.public-proposal-ref .public-proposal-items article+article{padding-top:14px}
+.public-proposal-ref .public-item-number{font-size:22px;font-weight:300;color:var(--accent)}
+.public-proposal-ref .public-proposal-items h3{margin:0;font-size:14px;font-weight:600}
+.public-proposal-ref .public-proposal-items small{display:block;margin-top:4px;font-size:11px;color:#97979f}
+.public-investment-ref{display:flex;flex-direction:column;gap:10px}
+.public-investment-main{padding:0}
+.public-investment-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px}
+.public-investment-eyebrow{display:block;font-size:10px;font-weight:700;letter-spacing:1.2px;color:var(--accent)}
+.public-investment-amount{display:flex;align-items:baseline;gap:6px;margin:4px 0 0;font-size:34px;font-weight:300;letter-spacing:-1px;color:#18181b}.public-investment-amount small{font-size:14px;letter-spacing:0;color:#63636b}
+.public-investment-condition{display:flex;flex-direction:column;gap:2px;padding:10px 18px;border-radius:14px;background:#18181b;color:#fff}.public-investment-condition small{font-size:9px;font-weight:700;letter-spacing:1.2px;color:#a5a9b3}.public-investment-condition strong{font-size:13px}
+.public-proposal-ref .public-investment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:0;border-top:1px solid #e9e9ec}
+.public-proposal-ref .public-investment-grid>div{padding:14px 24px}.public-proposal-ref .public-investment-grid>div+div{border-left:1px solid #e9e9ec}
+.public-proposal-ref .public-investment-grid small{display:block;margin-bottom:4px;font-size:9px;font-weight:700;letter-spacing:1.2px;color:#97979f}.public-proposal-ref .public-investment-grid strong{font-size:12px;font-weight:600}
+.public-investment-lines{display:grid;gap:10px;padding:18px 24px}
+.public-investment-lines p{display:flex;align-items:center;gap:12px;margin:0;font-size:13px;color:#63636b}.public-investment-lines i{flex:1;border-top:1px dotted #d1d1d6}.public-investment-lines strong{color:#18181b;font-size:13px}.public-investment-lines strong small{font-size:11px;font-weight:400;color:#97979f}
+.public-investment-total{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-radius:16px;background:color-mix(in srgb,var(--accent) 8%,#fff)}
+.public-investment-total>div>small{display:block;margin-top:6px;font-size:11px;color:#63636b}
+.public-investment-total>strong{font-size:24px;font-weight:700;letter-spacing:-.5px;white-space:nowrap}.public-investment-total>strong small{font-size:12px;font-weight:400;color:#63636b}
+.public-proposal-ref .public-next-steps-ref ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.public-proposal-ref .public-next-steps-ref li{padding:16px;border:1px solid #e9e9ec;border-radius:16px;background:#fff;font-size:12px}
+.public-next-steps-ref li>div{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#97979f}.public-next-steps-ref li>div>span{font-size:24px;font-weight:300;color:var(--accent)}
+.public-next-steps-ref li strong{display:block;font-size:13px;font-weight:700}.public-next-steps-ref li p{margin:8px 0 0;font-size:11px;line-height:1.6;color:#63636b}
+.public-proposal-ref>:last-child:not(.public-proposal-body){margin:0;padding:24px 32px 32px;border-top:1px solid #e9e9ec}
+[data-theme=dark] .public-proposal-ref.public-proposal-document{background:#111114}
+[data-theme=dark] .public-proposal-card,[data-theme=dark] .public-proposal-ref .public-next-steps-ref li{background:#18181b;border-color:#2a2a30}
+[data-theme=dark] .public-investment-amount,[data-theme=dark] .public-investment-lines strong{color:#fafafa}
+[data-theme=dark] .public-investment-total{background:color-mix(in srgb,var(--accent) 10%,#18181b)}
+@media(max-width:640px){.public-proposal-ref .public-hero{padding:32px 24px}.public-proposal-ref .public-hero h1{font-size:30px}.public-proposal-body{padding:20px 16px;gap:22px}.public-proposal-ref .public-next-steps-ref ol{grid-template-columns:1fr}.public-investment-head{flex-direction:column;align-items:flex-start}.public-proposal-ref .public-investment-grid{grid-template-columns:1fr}.public-proposal-ref .public-investment-grid>div+div{border-left:0;border-top:1px solid #e9e9ec}.public-investment-total{flex-direction:column;align-items:flex-start}.public-proposal-ref>:last-child:not(.public-proposal-body){padding:20px 16px}}
+@media print{.public-proposal-ref.public-proposal-document{box-shadow:none}}
+.public-proposal-ref h2.public-section-title{font-weight:700!important;font-size:20px!important}

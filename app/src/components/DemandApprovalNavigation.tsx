@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {Building2,Check,ChevronDown,Plus,Search,Star} from 'lucide-react';
+import {Building2,Check,ChevronDown,ClipboardCheck,Columns3,Layers,Plus,Search,Star} from 'lucide-react';
 import {Link} from 'react-router-dom';
 import type {Item} from '../lib/data';
 import {ClientAvatar} from './ClientEditor';
@@ -7,26 +7,28 @@ import {Popover} from './ReferenceUI';
 import SearchField from './SearchField';
 import {approvalSearchText} from '../lib/demandApproval';
 
-export function DemandApprovalSections({active,querySuffix}:{
- active:'demands'|'batches';querySuffix:string;
+export function DemandApprovalSections({active,querySuffix,onNavigate,counts={}}:{
+ active:'posts'|'demands'|'batches';querySuffix:string;onNavigate?:()=>void;
+ counts?:Partial<Record<'posts'|'demands'|'batches',number>>;
 }){
  const [open,setOpen]=useState(false);
  const sections=[
-  {id:'posts',label:'Aprovação de posts',url:'/app/aprovacoes'+querySuffix},
-  {id:'demands',label:'Aprovação de demandas',url:'/app/aprovacoes/demandas'+querySuffix},
-  {id:'batches',label:'Lotes enviados',url:'/app/aprovacoes/lotes'+querySuffix}
+  {id:'posts',label:'Aprovação de posts',url:'/app/aprovacoes'+querySuffix,Icon:ClipboardCheck},
+  {id:'demands',label:'Aprovação de demandas',url:'/app/aprovacoes/demandas'+querySuffix,Icon:Columns3},
+  {id:'batches',label:'Lotes enviados',url:'/app/aprovacoes/lotes'+querySuffix,Icon:Layers}
  ];
- const current=active==='demands'?sections[1]:sections[2];
+ const current=sections.find(section=>section.id===active)||sections[0];
  return <nav className="approval-sections demand-approval-sections" aria-label="Seções da aprovação">
   <span className="approval-section-wide">{sections.map(section=><Link key={section.id} aria-current={active===section.id?'page':undefined}
-   to={section.url}>{section.label}</Link>)}</span>
+   to={section.url} onClick={onNavigate}><section.Icon size={13} aria-hidden="true"/>{section.label}{!!counts[section.id as 'posts']&&<span className="approval-section-count"
+    aria-label={counts[section.id as 'posts']+' aguardando resposta'}>{counts[section.id as 'posts']}</span>}</Link>)}</span>
   <span className="approval-section-narrow">
    <Link aria-current="page" to={current.url}>{current.label}</Link>
    <Popover label="Mais seções" role="menu" className="approval-section-more" panelClassName="approval-section-narrow-menu"
     width={220} open={open} onOpenChange={setOpen}
     trigger={<>Mais <ChevronDown size={14}/></>}>
     {sections.filter(section=>section.id!==active).map(section=><Link key={section.id} role="menuitem" className="ref-menu-item"
-     to={section.url} onClick={()=>setOpen(false)}>{section.label}</Link>)}
+     to={section.url} onClick={()=>{setOpen(false);onNavigate?.();}}>{section.label}</Link>)}
    </Popover>
   </span>
  </nav>;

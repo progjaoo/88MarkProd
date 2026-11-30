@@ -59,7 +59,7 @@ Para criar e enviar demandas em uma transação, `POST /demand-approval-batches`
 | POST | `/records/:resource/:id/convert` | Ideia/planejamento → demanda; proposta aceita → contrato |
 | POST / DELETE | `/records/:resource/:id/share` | Cria/renova ou revoga link para forms/proposals/services |
 | POST | `/ideas/:id/vote` | Alterna voto do usuário |
-| POST | `/tasks/:id/approval` | Cria rodada e retorna link |
+| POST | `/tasks/:id/approval` | Cria rodada e retorna link. Corpo opcional `{changeNote}` (até 2.000) registra o que foi ajustado; só é gravado a partir da rodada 2 |
 | POST | `/approvals/:id/decision` | name, decision (Aprovado/Alterações/Reprovado), reason |
 | POST | `/approvals/:id/link` | Renova; `{revoke:true}` revoga |
 | POST | `/timer/start` | taskId |
@@ -103,7 +103,7 @@ Cadências são registros de `cadences`, acessíveis por membros com permissão 
 
 ## Links públicos
 
-- `GET /public/approval/:token`: snapshot e situação da rodada.
+- `GET /public/approval/:token`: snapshot e situação da rodada. Em rodada antiga, `latestPath` aponta para a rodada atual da mesma demanda enquanto o link dela estiver ativo (nulo se revogado ou expirado).
 - `POST /public/approval/:token`: decisão e justificativa.
 - `GET /public/approval/:token/files/:id`: anexo pertencente ao snapshot.
 - `GET /public/share/:token`: campos públicos explícitos.
@@ -178,6 +178,7 @@ Contrato detalhado e limites: pessoas/onboarding/comercial (histórico no worksp
 ## Links e configurações — 16/11/2026
 
 - `POST /records/:resource/:id/share` reutiliza o endereço válido por padrão. `rotate:true` solicita troca explícita; `DELETE` revoga. Recursos permitidos são definidos no servidor, incluindo roteiros e planejamento editorial; isso não abre compartilhamento arbitrário de qualquer módulo.
+- A listagem de aprovações (bootstrap) inclui `decidedByTeam`, verdadeiro quando a decisão foi registrada por um usuário da equipe (Aprovar pela agência).
 - `POST /approvals/:id/link/copy` recupera o link existente; `/link` mantém renovação explícita. Tokens recuperáveis são cifrados; a consulta pública usa hash.
 - `POST /public/share/:token/review`: roteiro/planejamento, `version`, `name`, `decision` e `reason` quando houver ajustes. Mudança de resposta usa `previousDecisionId`; conflito retorna409. `GET /records/:resource/:id/reviews` fornece histórico autorizado.
 - `GET/PUT /workspace-settings/:key`: `brand`, `agencyAutomation`, `captionDefaults`, `teamStructure`, `clientManual`; escrita administrativa e controle `version`. Ver MAPA_CONFIGURACOES_2026-11-16.md.

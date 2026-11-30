@@ -12,7 +12,7 @@ import NoteBlockEditor from './NoteBlockEditor';
 import {noteBlocksToHtml} from '../../../shared/noteBlocks.js';
 export default function Fields({fields,value,onChange,disabled=false,resource,checklistTransfer}:{fields:Field[];value:Record<string,any>;onChange:(key:string,value:any)=>void;disabled?:boolean;resource?:string;checklistTransfer?:ChecklistTransferContext}){
  const data=useData();
- return <div className="form-grid">{fields.map(field=>{
+ return <div className="form-grid">{fields.filter(field=>!field.system).map(field=>{
   const v=value[field.key];const common={disabled,required:field.required,'aria-label':field.label};
   let input;
   if(['ref','user','column','select'].includes(field.type)) {

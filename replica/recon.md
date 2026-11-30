@@ -1,0 +1,22 @@
+# Recon de paridade — 88MarkPro × referência (27/11/2026)
+
+Matriz de trabalho da skill `replica-recon`/`replica-diff`. O relatório navegável está em [docs/PARIDADE_FRONT_API.md](../docs/PARIDADE_FRONT_API.md).
+
+- **Escopo desta rodada:** jornada 1 (demanda → aprovação → link do cliente → retorno à agência) de ponta a ponta, além de uma comparação de cabeçalho e ações de Meu Dia, Agenda, Acervo, Social, Propostas, Contratos, Financeiro e Comercial.
+- **Fontes:** a conta autorizada da referência, observada no BrowserOS Neo em ritmo normal e com dados fictícios, e a release local em `127.0.0.1:8089`. Nenhum código, bundle ou chamada de rede da referência foi lido ou copiado.
+- **Capturas:** ficaram apenas na sessão do Neo. `replica/screens/`, `replica/clone-screens/` e `replica/diffs/` estão ignorados no Git.
+- **Fluxo F01:** cliente → card da demanda → Enviar para aprovação → link → cliente pede ajuste → gestor edita e reenvia com nota → cliente aprova → histórico com duas rodadas. São 7 cliques no caminho feliz do envio na referência e 6 no 88MarkPro após a correção.
+- **Jornada 2 (portal):** painel por link direto comparado nos dois sistemas; senha, convite e pessoas adicionais pendentes (POR-08).
+- **Jornada 3 (agenda):** visões, atividade, disponibilidade e datas comparadas; reserva pública verificada só no 88MarkPro.
+- **Lote visual global:** modal de demanda, prioridade, Empresa, Setores e cargos e Mapa medidos e ajustados.
+- **Jornada 4:** Propostas (lista e editor) ajustadas; fluxo local verificado.
+- **Lote 3:** modal de demanda, Contratos, Financeiro, Novo cliente, Nova atividade e editor de proposta medidos e ajustados.
+- **Lote 4:** Comercial, Início, Meu Dia, quadro de Demandas, Aprovação, páginas de módulo, Plano de Mídia, Comunicação e Perfil medidos e ajustados.
+- **Lote 5:** login do portal (referência no navegador embutido), detalhe do cliente e Equipe → Usuários.
+- **Lote 6:** proposta pública (proposta fictícia criada na referência), modal de demandas (replica-diff) e sidebar.
+- **Lote 7:** Modelos e Integrações nas Configurações.
+- **Lote 8:** revisão de todos os modais (casca única, Novo post, Novo pedido, Lançamento, Contrato já assinado, Importar clientes, Personalizar o Meu Dia), Metas do mês, pastas e lixeira, abas do Social.
+- **Lote 9:** Comunicação (página, Nova conversa, Novo grupo), QA das Demandas (modal, barra, cards) e Nova atividade.
+- **Próximo:** contagem de comentários no card, Selecionar e Power-ups do quadro; modais restantes das Configurações.
+
+Pontuação (`parity.py replica/features.csv`): 60,6/100; 18 de 23 itens obrigatórios. Ainda não pronto para envio.

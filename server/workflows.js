@@ -11,7 +11,7 @@ import { fail, digest, token, localToday } from './security.js';
 export async function approvalList(user) {
   try { authorize(user,'approvals'); authorize(user,'tasks'); } catch (error) { if (error.status===403) return []; throw error; }
   const rows=(await pool.query(`SELECT a.id,a.task_id AS "taskId",a.batch_id AS "batchId",batch.name AS "batchName",a.round,a.snapshot,a.status,a.created_at AS "createdAt",
-    sender.name AS "sentBy",d.id AS "decisionId",d.name AS "decidedBy",d.reason,d.components,d.created_at AS "decidedAt",
+    sender.name AS "sentBy",d.id AS "decisionId",d.name AS "decidedBy",(d.user_id IS NOT NULL) AS "decidedByTeam",d.reason,d.components,d.created_at AS "decidedAt",
     (SELECT COALESCE(jsonb_agg(jsonb_build_object('id',h.data->>'id','name',h.data->>'name','decision',h.data->>'decision',
       'reason',h.data->>'reason','components',h.data->'components','createdAt',h.data->>'created_at') ORDER BY h.created_at),'[]'::jsonb)
       FROM approval_decision_history h WHERE h.approval_id=a.id) AS "pastDecisions"
@@ -28,18 +28,19 @@ export async function approvalList(user) {
   }
   return out;
 }
-export async function requestApproval(user, taskId, batch) {
+export async function requestApproval(user, taskId, batch, options={}) {
   authorize(user,'tasks',true);
   authorize(user,'approvals',true);
-  return transaction(db=>createApprovalRound(db,user,taskId,batch));
+  return transaction(db=>createApprovalRound(db,user,taskId,batch,options));
 }
-export async function createApprovalRound(db,user,taskId,batch) {
+export async function createApprovalRound(db,user,taskId,batch,options={}) {
     const task=unpack(await getRecord(db,user,'tasks',taskId,true));
     if(batch&&(task.status==='Arquivada'||(batch.boardId&&task.boardId!==batch.boardId)||(task.kind||'Demanda')!==batch.kind))
       fail(422,'Este conteúdo não está disponível para este lote.');
-    const files=(await db.query("SELECT id,name FROM attachments WHERE resource='tasks' AND record_id=$1 ORDER BY created_at,id",[taskId])).rows;
+    const files=(await db.query("SELECT id,name,role FROM attachments WHERE resource='tasks' AND record_id=$1 AND url IS NULL ORDER BY created_at,id",[taskId])).rows;
+    const finalFiles=files.filter(file=>file.role==='final');
     const selectedIds=task.kind==='Post'&&Array.isArray(task.mediaIds)?task.mediaIds:files.map(file=>file.id);
-    const selectedFiles=task.kind==='Post'?files.filter(file=>selectedIds.includes(file.id)):files;
+    const selectedFiles=(task.kind==='Post'?files.filter(file=>selectedIds.includes(file.id)):finalFiles.length?finalFiles:files).map(({id,name})=>({id,name}));
     if(task.kind==='Post'&&Array.isArray(task.mediaIds)&&selectedFiles.length!==selectedIds.length) fail(422,'Uma das mídias selecionadas não pertence a este post. Atualize a lista de anexos.');
     if(task.kind==='Post') {
       if(!task.clientId) fail(422,'Post para aprovação precisa de cliente.');
@@ -84,7 +85,7 @@ export async function createApprovalRound(db,user,taskId,batch) {
     const snapshot={title:task.title,description:task.description||'',caption:task.caption||'',kind:task.kind,format:task.format||'Feed',version:task.version,
       components,files:selectedFiles,mediaIds:selectedFiles.map(file=>file.id),clientId:task.clientId||'',boardId:task.boardId,column:task.column||'',priority:task.priority||'',
       startDate:task.startDate||'',dueDate:task.dueDate||'',scheduledAt:task.scheduledAt||'',publishMode:task.publishMode||'Não programado',networks:task.networks||[],
-      approvalMode:task.approvalMode||((components.length)?'Detalhada':'Rápida'),...(task.kind==='Post'?{responseDestinations,markApprovalTags:!!task.markApprovalTags}:{})};
+      approvalMode:task.approvalMode||((components.length)?'Detalhada':'Rápida'),...(options.changeNote&&round>1?{changeNote:options.changeNote}:{}),...(task.kind==='Post'?{responseDestinations,markApprovalTags:!!task.markApprovalTags}:{})};
     await db.query('INSERT INTO approvals(id,task_id,round,snapshot,token_hash,expires_at,created_by,token_cipher,batch_id) VALUES($1,$2,$3,$4,$5,now()+interval \'30 days\',$6,$7,$8)',[id,taskId,round,snapshot,digest(raw),user.id,await sealSecret(raw,'approval:'+id),batch?.id||null]);
     if(board.columns?.includes('Aprovação')) await saveRecord(db,user,'tasks',{...editable('tasks',task),column:'Aprovação'},task.id,task.version);
     await audit(db,user,'request_approval','tasks',taskId,{round});
@@ -164,6 +165,12 @@ export async function decideApproval({user,approvalId,rawToken,input,portalClien
     await audit(db,actor,'approval_decision','tasks',task.id,{approvalId:approval.id,round:approval.round,name:data.name,decision,components,external:!user});
     return {status:decision,components};
   });
+}
+// O link de uma rodada antiga aponta para a rodada atual da mesma demanda, se ela ainda estiver ativa.
+export async function latestApprovalPath(db,taskId,currentId) {
+  const latest=(await db.query('SELECT id,token_cipher,token_hash,expires_at FROM approvals WHERE task_id=$1 ORDER BY round DESC LIMIT 1',[taskId])).rows[0];
+  if(!latest||latest.id===currentId||!latest.token_cipher||!latest.token_hash||new Date(latest.expires_at)<=new Date())return null;
+  return '/public/approval/'+await openSecret(latest.token_cipher,'approval:'+latest.id);
 }
 export async function rotateApproval(user,id,revoke=false,reuse=false) {
   authorize(user,'tasks',true);
