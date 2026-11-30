@@ -150,3 +150,22 @@ DEM-VIS-13 Card do kanban: sem borda; selo de aprovação com ponto e ícone; ro
 GAP-DEM-COMMENTS Contagem de comentários no card do kanban,Demandas,could,yes,no,o card local não recebe a contagem de comentários
 GAP-DEM-SELECT Botão Selecionar e Power-ups na barra e nas colunas do quadro,Demandas,could,yes,no,recursos da referência sem equivalente local
 GAP-COM-PHOTO Foto do grupo na Comunicação,Comunicação,could,yes,no,grupo local usa cor e ícone
+DEM-FUN-11 Colunas do kanban: ordenar por coluna; power-ups; remover; recolher,Demandas,should,yes,yes,power-ups mostram estado vazio (recurso ainda não existe aqui)
+DEM-FUN-12 Quadro arrastável com o mouse e setas nas bordas sem barra de rolagem,Demandas,must,yes,yes,clique anda uma coluna; segurar corre
+TUT-01 Tutoriais: grade de cursos; curso com aula; lista com progresso; marcar como vista; próxima,Tutoriais,should,yes,yes,23 cursos com aulas em texto próprias; sem Maestro Ads Fluxo Cérebro MYRA e News
+DEM-FUN-13 Marcar pessoas da agência com @ na descrição e nos comentários da demanda com notificação para quem foi marcado,Demandas,must,yes,yes,ponta a ponta com admin e membro fictício; teste integrado novo
+RT-01 Tempo real com Socket.IO: notificações; mudanças de registros e mensagens do chat chegam sem recarregar,Global,should,partial,yes,eventos funcionam quando socket e requisição compartilham a mesma instância; PostgreSQL e polling de 30 s cobrem atualizações duráveis entre instâncias
+DSG-01 Enviar post para aprovação no modal de 672 px: anexos; cliente; como avisar; projeto; legenda; redes; programação; destino após a resposta e etiquetas; Aprovar pela agência,Demandas,must,yes,yes,e-mail indisponível na instalação (só gerar o link); link de Arte pronta vale como mídia e aparece para o cliente
+DSG-02 Cadastrar tipo dentro de uma demanda nova sem perder o rascunho; tipo novo já selecionável,Demandas,must,yes,yes,modal dentro de formulário sai do <form> e fica no mesmo tema; Enter e botão criam o tipo
+DSG-03 Responsáveis num seletor único com várias pessoas (Ninguém; marcados em destaque; avatares no gatilho e no card),Demandas,must,yes,yes,primeira pessoa fica como responsável principal e as demais como co-responsáveis; registros antigos com um responsável continuam iguais
+DSG-04 Itens entregues por tipo e quantidade somados no relatório Itens por cliente (tela e planilha),Demandas,must,yes,yes,texto da referência; usa os Tipos de demanda; concluir item de checklist não soma peça
+DSG-05 Card inteiro abre a demanda; no modo de seleção o corpo marca o card,Demandas,should,yes,yes,checkbox; concluir; menu e arraste mantêm a ação própria
+DSG-06 Selecionar cards com barra inferior: Cancelar; Mover; Responsável; Colocar no lote; Enviar para aprovação; resumo do que mudou e do que falhou,Demandas,must,yes,yes,falhas continuam marcadas para nova tentativa; Responsável substitui os responsáveis de cada card
+DSG-07 Menu do quadro e seletor no desenho da referência (blocos sem títulos; Último aberto e Todos os quadros; Novo quadro e Organizar pastas no rodapé),Demandas,should,yes,yes,painel expandido Quadros com 2+ quadros em tela de 1200 px ou mais (gatilho inferido dos prints 04/05)
+DSG-08 Power-ups da coluna: 15 gatilhos e 32 ações da referência configuráveis; lista com ativar e excluir; prévia Como vai ficar,Demandas,should,yes,yes,gatilhos de tempo e publicação rodam no agendador uma vez por situação; webhook só HTTPS público; publicação = horário agendado do post programado
+DSG-09 Agenda Semana e Dia em grade de horários (GMT-3; Prazos; hora atual; linha do agora; faixa Agora no Dia) com arraste de atividade mantendo a duração,Agenda,must,yes,yes,passo de 15 min; Esc cancela; repetidas e itens de leitura não se movem
+DSG-10 Equipe da atividade em chips removíveis; atividade pessoal aparece para quem está na equipe; colar vários convidados,Agenda,must,yes,yes,nenhum convite por e-mail é enviado pela instalação
+DSG-11 Meu Dia com itens de checklist marcáveis que gravam na lista de origem,Meu Dia,must,yes,yes,lista sem itens mostra "Sem itens ainda" em vez de 0/0
+DSG-12 Projetos em 4 cards por linha a 1600 px com menu aberto (3/2/1 conforme a largura),Projetos,should,yes,yes,conferido pela grade; falta conferir com 1 e 5 projetos
+DSG-13 Sidebar personalizável (reordenar itens e alternar largura),Global,should,yes,partial,não revisado neste lote
+DSG-14 Textos de Serviços: Ativo e Mostrar no link da tabela com textos de apoio,Configurações,should,yes,yes,revisão dos demais modais pendente

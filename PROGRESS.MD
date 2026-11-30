@@ -24,6 +24,92 @@ Validação: /api/health retornou status ok/database connected; sessão inicial,
 
 Incluído docs/SOCIAL_MEDIA_CONTEXTO_IMPLEMENTACAO.md no pacote, com links no índice e no guia de integrações. Preservado o levantamento original e acrescentada nota sobre a data, o caráter de planejamento e a diferença entre publicação observada na referência e integração efetiva do 88MarkPro. Capturas e mídia citadas continuam fora do pacote público. Validar links locais e atualizar manifesto da entrega; nenhuma integração nova foi implementada nesta alteração documental.
 
+## 2026-11-30 · Ponto de retomada antes do plano do designer
+
+- Jornada anterior parada após PAR-15 (menções e Socket.IO). Próximos itens dela: contagem de comentários no card, Selecionar e Power-ups do quadro, modais restantes das Configurações.
+- Agora: execução de docs/PLANO_AJUSTES_DESIGNER_2026-11-30.md (lotes 1 a 5 e textos dos modais).
+
+## 2026-11-30 · Fechamento do Lote 3 e retomada da jornada
+
+- Lote do cliente: posts marcados pelo power-up já entram selecionados no envio em lote; a marca sai quando a rodada é criada.
+- Filtros: responsável (3 cards) + prioridade Urgente (0, "Nenhuma demanda"); ao limpar a prioridade, os 3 voltam; Limpar devolve os 6.
+- Jornada anterior: contagem de comentários no rodapé do card (conferida: 2 cards com 1 comentário).
+- Falta: legendas padrão aplicadas num post (com e sem texto prévio) e os modais restantes das Configurações.
+
+## 2026-11-30 · Plano do designer · Power-ups completos
+
+- Catálogo completo da referência: 15 gatilhos e 32 ações (mover para outro quadro ficou como ação própria).
+- Gatilhos de evento: comentário (na gravação do comentário) e decisão do cliente (na decisão, com filtro opcional por Aprovado/Alteração/Reprovado, olhando a coluna onde o card estava).
+- Gatilhos de tempo: parado há X dias, faltam X dias pro prazo, vencido há X dias e post publicado (horário agendado de post programado). Rodam no agendador; cada regra roda uma vez por cartão e situação (marca em powerUpRuns).
+- Ações novas: topo/fim e ordenar por prazo (posição na coluna), acompanhamento em outra coluna, prazo em horas, horas estimadas, iniciar/pausar cronômetro, cor da capa (faixa no card), checklist automática, mensagem no chat, evento na Agenda, programação manual/automática, lote do cliente, webhook (só HTTPS para endereço público, 5 s, sem redirecionar, envia só título/situação/coluna/prazo).
+- Testes: 225 aprovados (novo: comentário cria checklist e acompanhamento; decisão Alteração deixa Urgente; prazo vencido avisa uma vez mesmo com o agendador rodando duas vezes).
+- Tela: 15 gatilhos e 32 ações no seletor; regra "vencido há 3 dias → cor da capa" salva e conferida após recarregar.
+- Observação: "Adicionar ao lote do cliente" só marca o post (batchQueued); a tela de envio em lote ainda não pré-seleciona esses posts.
+
+## 2026-11-30 · Plano do designer · Lote 3 (pendências)
+
+- Power-ups: modal no desenho da referência (lista, Novo power-up, 1 Quando isso acontecer, 2 Faça isto, Como vai ficar). 9 gatilhos e 15 ações rodam no servidor na gravação da demanda, pela transição; repetir o salvamento não dispara de novo. Testado pela tela: regra em Fazendo adicionou o membro fictício ao mover o card, conferido após recarregar. Teste novo: roda uma vez, regra desligada não roda, outro quadro não é afetado.
+- Painel Quadros (print 04): com 2+ quadros e tela de 1200 px ou mais, o seletor abre o painel com busca, Novo quadro, Organizar, Recolher e cards (ativo escuro). Em tela menor, o popover. O gatilho foi inferido dos prints porque a conta de teste da referência tem um só quadro.
+- Duplicar e Excluir: cópia criada com as colunas; Cancelar mantém; Excluir remove e leva para outro quadro.
+- Testes: 224 aprovados.
+- Falta: gatilhos/ações da referência ligados a prazos, aprovação, publicação, cronômetro, chat, agenda e webhook; filtros combinados com dois quadros; legendas padrão aplicadas em post.
+
+## 2026-11-30 · Plano do designer · Lote 5 (parcial) e textos
+
+- Meu Dia: cada checklist mostra os itens com caixa de marcação; marcar grava na lista de origem. Testado: "Separar fotos" marcado → fonte 1/2 e tela 1/2 após recarregar; desmarcado → 0/2.
+- Projetos: grade com cards de mesma largura, 4 colunas a 1600 px, 3 a 1280 e 2 a 900 (conta local sem projetos para conferir os cards).
+- Serviços: "Ativo" com "Inativo sai das sugestões de proposta e do link" e "Mostrar no link da tabela" com "Só ativos aparecem para o cliente".
+- Falta: sidebar personalizável (13–14), atividade repetida do print 12, conferência dos Projetos com 1 e 5 registros e revisão do texto dos demais modais.
+
+## 2026-11-30 · Plano do designer · Lote 4 (Agenda)
+
+- Semana e Dia viraram grade de horários (prints 08–09): coluna GMT-3, cabeçalho do dia com "Livre"/"n itens", faixa Prazos, hora atual em destaque, linha do agora e, no Dia de hoje, a faixa "Agora". Atividades locais se arrastam para outro dia/horário (passo de 15 min, duração mantida, prévia durante o movimento, Esc cancela, erro não altera a tela).
+- Modal (print 10): campo Equipe com chips removíveis e o texto "A reunião entra na Agenda de quem você incluir"; convidados aceitam colar vários endereços. Atividade pessoal passa a aparecer para quem está na equipe (lista e acesso direto).
+- Aceite: atividade 09h00–09h30 com A (Mosaico Labs) e B (membro fictício) arrastada para 01/12 11h00; após recarregar, A vê 11:00 a 11:30 na Semana e no Dia, e B também, na própria sessão.
+- Testes: 223 aprovados (novo: equipe vê atividade pessoal; mudança de horário mantém duração e equipe).
+- Falta: reorganizar o cabeçalho da Agenda como na referência (alternador ao lado do título, cartão do período com "Hoje"); alças de duração; alcance da alteração em atividades repetidas; convites pelo Google com transporte controlado.
+
+## 2026-11-30 · Plano do designer · Lote 3 (parcial: seleção, menu e seletor de quadros)
+
+- Selecionar (print 07): botão na barra do quadro vira "Cancelar seleção"; cards ganham caixa de marcação e o corpo do card marca; barra escura fixa no rodapé com contagem, Cancelar, Mover, Responsável, Colocar no lote e Enviar para aprovação. Com zero marcados as ações ficam desativadas. Cada ação mostra quantos cards mudaram e quais falharam; os que falharam continuam marcados.
+- Testado com 2 cards: Responsável trocou os dois para o membro fictício (sem co-responsáveis), Mover levou para Fazendo e depois para A fazer, Enviar para aprovação gerou um link por card; após recarregar, os dados conferem (o envio levou os dois para a coluna Aprovação pela regra do quadro).
+- Menu "…" (print 06): três blocos sem títulos, na ordem da referência; "Organizar pastas" saiu do menu e foi para o rodapé do seletor. Seletor (print 05): seções Último aberto e Todos os quadros, sem a estrela de favorito, rodapé com Novo quadro e Organizar pastas.
+- Falta: apresentação expandida "Quadros" (print 04); conferir duplicar, excluir, legendas padrão e filtros combinados com dois quadros; Power-ups (levantar as opções da referência).
+
+## 2026-11-30 · Plano do designer · Lote 2 (checklist, itens entregues, responsáveis, card)
+
+- Responsáveis (print 02): um seletor só, com "Ninguém" e as pessoas marcadas em destaque; o gatilho mostra os avatares sobrepostos e o "+". O card mostra todos os responsáveis. Também no editor de post da tela de Aprovação. Testado: A e B marcados, salvo e recarregado (card com 2 avatares); remover A manteve B como responsável principal.
+- Itens entregues: bloco abaixo das Checklists com o texto da referência, tipo de demanda e quantidade. O relatório Itens por cliente mostra o total por tipo no mês e cliente escolhidos, e a planilha ganhou a coluna e o total por tipo. Testado: 2 Post QA e 1 Reels QA no relatório de novembro do Cliente Fictício QA; alterado para 1 e 1, salvo e recarregado, relatório atualizado.
+- Checklist: dois itens, um concluído; editor e card mostram 1/2 antes e depois de recarregar. Concluir item não alterou os itens entregues.
+- Card: corpo e rodapé abrem a demanda; menu de ações abre só o menu; no modo de seleção o corpo marca o card.
+- Testes: 222 aprovados (novo: itens entregues válidos, quantidade zero e campo extra recusados).
+- Falta conferir: Copiar e Mover checklist entre demandas pela tela (contratos já cobertos por testes); Meu Dia de cada responsável com a conta do membro fictício; visual preenchido de Itens entregues na referência (a conta de teste não tem tipos e o seletor não abriu pela automação).
+
+## 2026-11-30 · Plano do designer · Lote 1 (prints 11 e 01)
+
+- Print 11: "Enviar post para aprovação" refeito no desenho da referência (672 px, anexos, cliente, como avisar, projeto, legenda, redes, programação, destino após a resposta, etiquetas, Aprovar pela agência à esquerda). Demanda comum mantém o modal de 576 px. A largura de 1080 px vinha da regra do editor que atingia qualquer modal dentro dele; agora a regra vale só para o próprio editor.
+- Post sem cliente: aviso legível e Enviar bloqueado. Post com link em Arte pronta: o servidor aceita o link como mídia e a página do cliente mostra o link.
+- Caminho completo testado no local: envio da rodada 1, cliente abriu o link e pediu ajuste, card ficou "Ajuste pedido", reenvio com "O que foi ajustado" criou a rodada 2 e o link antigo avisa que há versão nova.
+- Print 01: criar um tipo dentro de uma demanda nova recarregava a página (o formulário do tipo ficava dentro do formulário da demanda). O modal aberto de dentro de um formulário passa a ser colocado fora dele, na mesma área da página. Testado: tipo criado pelo botão e pelo Enter, rascunho com título, briefing e cliente preservado, tipo novo selecionado, salvo e conferido após recarregar.
+- Testes: 221 aprovados (novo: post só com link de Arte pronta; link da equipe não conta como arte).
+- Falta conferir: o mesmo fluxo de tipo dentro de um Post novo; envio por e-mail depende do provedor de e-mail no servidor.
+
+## 2026-11-30 · PAR-15 · Menções nas demandas e tempo real com Socket.IO
+
+- Menções: digitar @ na descrição ou no comentário abre a lista da equipe; a pessoa marcada recebe "X mencionou você…" no sino e um aviso na hora.
+- Socket.IO (servidor e cliente, 4.8.1): autenticado pelo cookie de sessão; envia notificações, mudanças de registros (o quadro e as telas se atualizam sozinhos) e mensagens novas do chat.
+- Ponta a ponta no local: admin marcou o "Membro QA Menção" (conta fictícia) em comentário e descrição; o membro, logado em outra sessão, recebeu os dois avisos sem recarregar.
+- Validação: suíte com 220 aprovados e 0 falhas (teste novo de menções); check:package sem achados.
+
+Revisão de produção: o endpoint Socket.IO foi ligado ao servidor HTTP da Function Vercel em `/api/socket.io`. Em escala, os sockets permanecem por instância e os eventos são uma otimização local; registros continuam persistidos no PostgreSQL e o cliente consulta a API periodicamente. A matriz marca essa limitação como parcial. O webhook do Power-up agora mantém o endereço DNS validado na conexão HTTPS para impedir uma nova resolução para IP privado entre a conferência e o envio.
+
+## 2026-11-30 · PAR-14 · Colunas do kanban, quadro arrastável e Tutoriais
+
+- Colunas: ordenar por coluna, power-ups (estado vazio), remover e recolher, como na referência.
+- Quadro: arrastar o fundo com o mouse e setas nas bordas, sem barra de rolagem.
+- Tutoriais: tela nova com 23 cursos (aulas em texto próprias, sem funções que o 88MarkPro não tem), progresso e "Marcar como vista" por pessoa.
+- Validação: build aprovado; suíte com 219 aprovados e 0 falhas; check:package sem achados.
+
 ## 2026-11-30 · PAR-13 · Comunicação, QA das Demandas e Nova atividade
 
 **Estado: implementado, medido e retestado; suíte integrada aprovada.** Perfis: UX/UI, Frontend, Backend e QA.
@@ -245,3 +331,13 @@ Documentação acrescentou o [prompt de paridade](docs/PROMPT_CLAUDE_PARIDADE.md
 Build aprovado e 219 testes passaram no PostgreSQL Docker isolado. Pacote revisado para o PR release/paridade-2026-11-30. Schema exige execução do migrador para colunas de attachments e tabela de pastas de canvas antes do deploy. Conferência visual integral permanece documentada como pendente em docs/PARIDADE_FRONT_API.md. Detalhes em docs/RELEASE_2026-11-30.md. CI remoto, migração e publicação serão acompanhados após o envio.
 
 Publicação concluída em 30/11/2026 pelo PR #1 (https://github.com/progjaoo/88MarkProd/pull/1), integrado em 44801553e6bd72739343431ec2386ad8ee2e6fef. CI e preview aprovados. Backup privado com pg_dump 18 concluído antes da migração. Colunas attachments.role/url e m_canvas_folders confirmadas no Neon. Contagens de tabelas preexistentes preservadas, com a única variação em user_navigation de 0 para 1 durante uso autenticado. Deploy dpl_7z9AKUrFLeeQwEoCVFKvwJBvPMVH em estado READY. Saúde e SPA retornaram 200, bundles novos 200 e bootstrap anônimo 401. Conta da rádio carregou no Neo. O relatório de paridade mantém as pendências visuais e funcionais conhecidas.
+
+## 2026-11-30 · Planejamento dos ajustes do designer
+
+Preparado o [plano para o Claude Code](docs/PLANO_AJUSTES_DESIGNER_2026-11-30.md) com 16 referências visuais locais, cinco lotes e revisão transversal dos textos de modais. Os primeiros aceites cobrem a rodada de aprovação do cliente e a preservação do rascunho ao cadastrar um tipo. A implementação e as verificações de cada lote serão registradas conforme a execução.
+
+## 2026-11-30 · Implementação do lote do designer
+
+Revisadas as alterações de demandas, checklists, aprovações, agenda, Meu Dia, comunicação, tutoriais, Power-ups, menções e responsividade de projetos. Corrigido o adaptador de produção para exportar o servidor HTTP do Socket.IO em `/api/socket.io`; eventos em memória são limitados à instância, com atualização periódica da API como fallback, então RT-01 segue parcial. Os webhooks de Power-ups agora fixam os endereços DNS validados para bloquear rebinding de DNS e SSRF. O [relatório de paridade](docs/PARIDADE_FRONT_API.md), o [plano](docs/PLANO_AJUSTES_DESIGNER_2026-11-30.md) e o [roteiro de aceite](docs/ROTEIRO_DESIGNER_2026-11-30.md) registram escopo e pendências.
+
+Verificações antes do PR: build aprovado (com aviso de bundle JavaScript maior que 500 kB), 226 testes passaram no PostgreSQL isolado, `npm audit --omit=dev` sem vulnerabilidades, verificação de pacote com 478 arquivos aprovada e `git diff --check` limpo. Nenhuma migração de banco foi identificada neste lote. No preview, `/app` respondeu 200. A chamada a `/api/health` revelou ausência de `DATABASE_URL` no ambiente Preview e um erro no tratamento HTTP dessa configuração ausente; o adaptador foi corrigido para retornar 503 JSON seguro e os quatro testes de deployment passaram. `DATABASE_URL` está configurada somente em Production, sem compartilhar o banco real com previews. O Docker Desktop estava indisponível ao repetir a suíte completa após essa correção; os 226 testes completos haviam passado no commit inicial e o CI do novo commit precisa confirmar a correção antes do merge. A saúde da API e a SPA de produção serão verificadas após o deploy.

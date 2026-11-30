@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {Link} from 'react-router-dom';
-import {Check,ChevronDown,ClipboardList,Columns3,Copy,Folder,FolderPlus,GripVertical,HelpCircle,Layers,MoreHorizontal,Pencil,Plus,Search,Settings,Star,Tag,Trash2} from 'lucide-react';
+import {Check,ChevronDown,Columns3,Copy,Folder,FolderPlus,FolderTree,GripVertical,HelpCircle,Layers,MessageSquare,MoreHorizontal,Package,Pencil,Plus,Search,Settings,Tag,Trash2} from 'lucide-react';
 import {useAuth} from '../lib/session';
 import {byKey,editable,useData,type Item} from '../lib/data';
 import ConfirmAction from './ConfirmAction';
@@ -22,7 +22,7 @@ export default function DemandBoardControls({active,onSelect,organize,onCloseOrg
  const folders=data.records.boardFolders||[];
  const admin=user!.role==='admin',canEdit=data.canEditResource('boards');
  const storageKey='m88_board_favorites_'+user!.id;
- const [favorites,setFavorites]=useState<string[]>(()=>{
+ const [favorites]=useState<string[]>(()=>{
   try{const value=JSON.parse(localStorage.getItem(storageKey)||'[]');return Array.isArray(value)?value:[];}
   catch{return [];}
  });
@@ -33,53 +33,52 @@ export default function DemandBoardControls({active,onSelect,organize,onCloseOrg
  const target=currentAction?.board;
  const close=()=>{setAction(null);if(organize)onCloseOrganizer();};
  const launch=(type:Action,board=active)=>{setPanel(null);setAction({type,board:['create','organize','items','types','captions'].includes(type)?undefined:board});};
+ // Print 04: com dois ou mais quadros em tela larga, o seletor abre o painel "Quadros" abaixo da barra; em tela menor, o popover (print 05).
+ const [expanded,setExpanded]=useState(false),wide=()=>typeof window!=='undefined'&&window.innerWidth>=1200;
  const opened=(name:'picker'|'actions',open:boolean)=>{
+  if(name==='picker'&&open&&boards.length>1&&wide()){setExpanded(e=>!e);setQuery('');return;}
   setPanel(current=>open?name:current===name?null:current);
   if(open)setQuery('');
- };
- const toggleFavorite=(id:string)=>{
-  const next=favorites.includes(id)?favorites.filter(value=>value!==id):[...favorites,id];
-  setFavorites(next);
-  localStorage.setItem(storageKey,JSON.stringify(next));
  };
  const clientName=(board:Item)=>data.records.clients.find(item=>item.id===board.clientId)?.title||(board.clientId?'Quadro de cliente':'Quadro geral');
  const folderName=(board:Item)=>folders.find(item=>item.id===board.folderId)?.title||board.folder||'';
  const sorted=[...boards].sort((a,b)=>Number(favorites.includes(b.id))-Number(favorites.includes(a.id))||a.title.localeCompare(b.title,'pt-BR'));
  const visible=sorted.filter(board=>searchable([board.title,clientName(board),folderName(board)].join(' ')).includes(searchable(query.trim())));
  const groups=[
-  {name:'Quadro atual',items:[
+  {name:'Quadro',items:[
    {label:'Duplicar quadro',icon:Copy,type:'duplicate',visible:canEdit&&!!active},
    {label:'Salvar como modelo',icon:Layers,type:'model',visible:admin&&!!active},
    {label:'Renomear quadro',icon:Pencil,type:'rename',visible:canEdit&&!!active}
   ]},
   {name:'Produção',items:[
    {label:'Tipos de demanda',icon:Tag,type:'types',visible:true},
-   {label:'Legendas padrão',icon:ClipboardList,type:'captions',visible:admin},
-   {label:'Itens por cliente',icon:ClipboardList,type:'items',visible:true}
+   {label:'Legendas padrão',icon:MessageSquare,type:'captions',visible:admin},
+   {label:'Itens por cliente',icon:Package,type:'items',visible:true}
   ]},
   {name:'Administração',items:[
-   {label:'Organizar pastas',icon:Folder,type:'organize',visible:true},
    {label:'Configurações',icon:Settings,type:'settings',visible:canEdit&&!!active},
    {label:'Excluir quadro',icon:Trash2,type:'delete',visible:canEdit&&!!active}
   ]},
  ] as const;
  return <>
+  {expanded&&<section className="demand-boards-panel" aria-label="Quadros"><header><strong>Quadros</strong><label className="demand-board-search"><Search size={15}/><input type="search" aria-label="Buscar quadro ou cliente" placeholder="Buscar quadro ou cliente" value={query} onChange={e=>setQuery(e.target.value)}/></label>{canEdit&&<button type="button" className="btn primary" onClick={()=>launch('create')}><Plus size={15}/>Novo quadro</button>}<button type="button" className="btn" onClick={()=>launch('organize')}><Settings size={15}/>Organizar</button><button type="button" className="btn" aria-expanded="true" onClick={()=>setExpanded(false)}>Recolher<ChevronDown size={14} className="rotate"/></button></header>
+   <div className="demand-boards-cards">{visible.map(board=><button type="button" key={board.id} className={board.id===active?.id?'is-active':''} aria-current={board.id===active?.id?'true':undefined} onClick={()=>onSelect(board.id)}><span aria-hidden="true"><Columns3 size={16}/></span><span><strong>{board.title}</strong><small>{clientName(board)}{folderName(board)&&` · ${folderName(board)}`}</small></span></button>)}{!visible.length&&<p className="demand-board-empty" role="status">Nenhum quadro encontrado.</p>}</div></section>}
   <Popover label={active?.title||'Selecionar quadro'} role="dialog" width={364} maxHeight={470} open={panel==='picker'} onOpenChange={v=>opened('picker',v)} className="demand-board-trigger"
-   panelClassName="demand-board-picker" trigger={<><span className="demand-board-symbol"><Columns3 size={16}/></span><span className="demand-board-selected">{active?.title||'Quadros'}</span><span className="demand-board-count">{boards.length}</span><ChevronDown size={14}/></>}>
+   panelClassName="demand-board-picker" trigger={<><span className="demand-board-symbol"><Columns3 size={16}/></span><span className="demand-board-selected">{active?.title||'Quadros'}</span><span className="demand-board-count">{boards.length}</span><ChevronDown size={14} className={expanded?'rotate':''}/></>}>
    <label className="demand-board-search"><Search size={16}/><input autoFocus type="search" aria-label="Buscar quadro ou cliente" placeholder="Buscar quadro ou cliente" value={query} onChange={e=>setQuery(e.target.value)}/></label>
    <div className="demand-board-list">
+    {!query&&active&&<><p className="demand-board-section">Último aberto</p><div className="demand-board-row is-active"><button type="button" className="demand-board-choice" aria-current="true" onClick={()=>setPanel(null)}><span><strong>{active.title}</strong><small>{clientName(active)}{folderName(active)&&` · ${folderName(active)}`}</small></span><Check size={16}/></button></div><p className="demand-board-section">Todos os quadros</p></>}
     {visible.map(board=><div className={`demand-board-row ${board.id===active?.id?'is-active':''}`} key={board.id}>
      <button type="button" className="demand-board-choice" aria-current={board.id===active?.id?'true':undefined} onClick={()=>{onSelect(board.id);setPanel(null);}}>
       <span><strong>{board.title}</strong><small>{clientName(board)}{folderName(board)&&` · ${folderName(board)}`}</small></span>
       {board.id===active?.id&&<Check size={16}/>}
      </button>
-     <button type="button" className="demand-board-favorite" aria-label={`Favoritar ${board.title}`} aria-pressed={favorites.includes(board.id)} onClick={()=>toggleFavorite(board.id)}><Star size={15}/></button>
     </div>)}
     {!visible.length&&<p className="demand-board-empty" role="status">{query?'Nenhum quadro encontrado.':'Nenhum quadro disponível.'}</p>}
    </div>
    <footer className="demand-board-picker-footer">
-    <button type="button" className="btn" onClick={()=>launch('organize')}><Folder size={15}/>Organizar pastas</button>
     {canEdit&&<button type="button" className="btn primary" onClick={()=>launch('create')}><Plus size={16}/>Novo quadro</button>}
+    <button type="button" className="btn" onClick={()=>launch('organize')}><FolderTree size={15}/>Organizar pastas</button>
    </footer>
   </Popover>
   <Popover label="Mais opções do quadro" role="menu" width={248} maxHeight={540} open={panel==='actions'} onOpenChange={v=>opened('actions',v)}
@@ -87,7 +86,7 @@ export default function DemandBoardControls({active,onSelect,organize,onCloseOrg
    {groups.map(group=>{
     const items=group.items.filter(item=>item.visible);
     const batch=group.name==='Produção'&&!!active&&data.canCapability('approval')&&data.canEditResource('tasks');
-    return items.length||batch?<div key={group.name} role="group" aria-label={group.name}><span>{group.name}</span>
+    return items.length||batch?<div key={group.name} role="group" aria-label={group.name} className={group.name==='Administração'?'is-joined':''}>
      {items.map(({label,icon:Icon,type})=><button type="button" role="menuitem" className={`ref-menu-item ${type==='delete'?'danger':''}`} key={type} onClick={()=>launch(type)}><Icon size={16}/>{label}</button>)}
      {batch&&<button type="button" role="menuitem" className="ref-menu-item" onClick={()=>{setPanel(null);onBatch();}}><Layers size={16}/>Enviar posts em lote</button>}
     </div>:null;

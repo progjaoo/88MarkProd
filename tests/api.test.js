@@ -330,6 +330,67 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
   const file=id=>fetch(base+'/portal/approvals/'+round.body.id+'/files/'+id,{headers:{Cookie:jar.portal}});
   assert.equal((await file(final)).status,200);assert.equal((await file(team)).status,404);assert.equal((await file(link.body.id)).status,404);
  });
+ await t.test('itens entregues por tipo e vários responsáveis ficam na demanda',async()=>{
+  const type=await create('taskTypes',{title:'Reels entregue QA',color:'#8b5cf6'});const id=randomUUID();
+  const row=await create('tasks',{title:'Entrega QA',status:'Aberta',boardId:board.id,column:'A fazer',clientId:client.id,kind:'Demanda',deliveredItems:[{id,workTypeId:type.id,quantity:2}]});
+  assert.deepEqual(row.deliveredItems,[{id,workTypeId:type.id,quantity:2}]);
+  assert.equal((await req('/records/tasks','POST',{title:'Entrega zero',status:'Aberta',boardId:board.id,column:'A fazer',deliveredItems:[{id:randomUUID(),workTypeId:type.id,quantity:0}]})).status,422);
+  assert.equal((await req('/records/tasks','POST',{title:'Entrega extra',status:'Aberta',boardId:board.id,column:'A fazer',deliveredItems:[{id:randomUUID(),workTypeId:type.id,quantity:1,price:9}]})).status,422);
+ });
+ await t.test('atividade pessoal aparece para quem está na equipe e mantém a duração ao mudar o horário',async()=>{
+  const shared=await create('events',{title:'Reunião equipe QA',startAt:'2026-11-30T09:00:00-03:00',endAt:'2026-11-30T09:30:00-03:00',scope:'Pessoal',status:'Agendada',assignees:[member.id]});
+  const hidden=await create('events',{title:'Reunião privada QA',startAt:'2026-11-30T10:00:00-03:00',endAt:'2026-11-30T10:30:00-03:00',scope:'Pessoal',status:'Agendada'});
+  const list=await req('/records/events','GET',undefined,'member');assert.equal(list.status,200,JSON.stringify(list.body));
+  assert.ok(list.body.some(e=>e.id===shared.id));assert.ok(!list.body.some(e=>e.id===hidden.id));
+  const moved=await req('/records/events/'+shared.id,'PUT',{title:shared.title,startAt:'2026-12-01T14:00:00.000Z',endAt:'2026-12-01T14:30:00.000Z',scope:'Pessoal',status:'Agendada',assignees:[member.id],version:shared.version});
+  assert.equal(moved.status,200,JSON.stringify(moved.body));assert.equal(Date.parse(moved.body.endAt)-Date.parse(moved.body.startAt),30*60000);assert.deepEqual(moved.body.assignees,[member.id]);
+ });
+ await t.test('power-up da coluna roda uma vez na entrada, respeita desativação e fica no próprio quadro',async()=>{
+  const rule={id:randomUUID(),column:'Revisão',trigger:'enter',action:'addPeople',actionValue:[member.id],enabled:true},note={id:randomUUID(),column:'Revisão',trigger:'enter',action:'comment',actionValue:'Entrou em revisão',enabled:true};
+  const b1=await create('boards',{title:'Quadro power-up QA',columns:['A fazer','Revisão'],powerUps:[rule,note]});
+  const b2=await create('boards',{title:'Quadro sem power-up QA',columns:['A fazer','Revisão']});
+  const t1=await create('tasks',{title:'Card power-up',status:'Aberta',kind:'Demanda',boardId:b1.id,column:'A fazer'});
+  const moved=await req('/records/tasks/'+t1.id,'PUT',{title:t1.title,status:'Aberta',kind:'Demanda',boardId:b1.id,column:'Revisão',version:t1.version});
+  assert.equal(moved.status,200,JSON.stringify(moved.body));assert.ok([moved.body.ownerId,...(moved.body.assignees||[])].includes(member.id));
+  const again=await req('/records/tasks/'+t1.id,'PUT',{title:t1.title,status:'Aberta',kind:'Demanda',boardId:b1.id,column:'Revisão',ownerId:'',assignees:[],version:moved.body.version});
+  assert.equal(again.status,200);assert.equal(again.body.ownerId||'','');
+  const comments=(await pool.query("SELECT count(*)::int n FROM comments WHERE resource='tasks' AND record_id=$1 AND body='Entrou em revisão'",[t1.id])).rows[0].n;assert.equal(comments,1);
+  const t2=await create('tasks',{title:'Card sem power-up',status:'Aberta',kind:'Demanda',boardId:b2.id,column:'Revisão'});assert.ok(!(t2.assignees||[]).includes(member.id)&&t2.ownerId!==member.id);
+  const off=await req('/records/boards/'+b1.id,'PUT',{title:b1.title,columns:b1.columns,powerUps:[{...rule,enabled:false}],version:b1.version});assert.equal(off.status,200,JSON.stringify(off.body));
+  const t3=await create('tasks',{title:'Card regra desligada',status:'Aberta',kind:'Demanda',boardId:b1.id,column:'Revisão'});assert.ok(!(t3.assignees||[]).includes(member.id)&&t3.ownerId!==member.id);
+ });
+ await t.test('power-ups de comentário, decisão do cliente e prazo vencido rodam uma vez',async()=>{
+  const id=()=>randomUUID();
+  const b=await create('boards',{title:'Quadro power-up eventos QA',columns:['A fazer','Aprovação','Feito','Acompanhar'],powerUps:[
+   {id:id(),column:'A fazer',trigger:'comment',action:'checklist',actionValue:'Revisão\nConferir texto\nConferir imagem',enabled:true},
+   {id:id(),column:'A fazer',trigger:'comment',action:'followUp',actionValue:'Acompanhar',enabled:true},
+   {id:id(),column:'Aprovação',trigger:'approval',triggerValue:'Alterações',action:'urgent',enabled:true},
+   {id:id(),column:'A fazer',trigger:'overdue',triggerValue:'2',action:'notifyPerson',actionValue:member.id,enabled:true},
+   {id:id(),column:'A fazer',trigger:'overdue',triggerValue:'2',action:'top',enabled:true}]});
+  const task=await create('tasks',{title:'Card eventos QA',status:'Aberta',kind:'Demanda',boardId:b.id,column:'A fazer'});
+  assert.equal((await req('/records/tasks/'+task.id+'/comments','POST',{body:'Pode revisar?'})).status,201);
+  const detail=(await req('/records/tasks')).body;const after=detail.find(x=>x.id===task.id);
+  assert.equal(after.checklists?.[0]?.title,'Revisão');assert.equal(after.checklists[0].items.length,2);
+  assert.ok(detail.some(x=>x.title==='Acompanhamento: Card eventos QA'&&x.column==='Acompanhar'));
+  // decisão do cliente
+  const post=await create('tasks',{title:'Post decisão QA',status:'Aberta',kind:'Demanda',boardId:b.id,column:'A fazer',clientId:client.id,description:'Texto para aprovar'});
+  const round=await req('/tasks/'+post.id+'/approval','POST');assert.equal(round.status,201,JSON.stringify(round.body));
+  assert.equal((await req('/approvals/'+round.body.id+'/decision','POST',{name:'Cliente QA',decision:'Alterações',reason:'Trocar'})).status,200);
+  const decided=(await req('/records/tasks')).body.find(x=>x.id===post.id);assert.equal(decided.priority,'Urgente');
+  // prazo vencido há 2 dias: roda uma vez mesmo chamando o agendador duas vezes
+  const {agendaDay,addDays}=await import('../shared/agenda.js');const late=await create('tasks',{title:'Card vencido QA',status:'Aberta',kind:'Demanda',boardId:b.id,column:'A fazer',dueDate:addDays(agendaDay(new Date().toISOString()),-2)});
+  const {runScheduledJobs}=await import('../server/scheduledJobs.js');await runScheduledJobs();await runScheduledJobs();
+  const notes=(await pool.query("SELECT count(*)::int n FROM notifications WHERE user_id=$1 AND title=$2",[member.id,'Power-up: Card vencido QA'])).rows[0].n;assert.equal(notes,1);
+  const ranked=(await req('/records/tasks')).body.find(x=>x.id===late.id);assert.ok(Number(ranked.boardRank)<0);
+ });
+ await t.test('post só com link de arte pronta vai para aprovação e o cliente vê o link',async()=>{
+  const post=await create('tasks',{title:'Post com link de arte QA',status:'Aberta',boardId:board.id,column:'A fazer',clientId:client.id,kind:'Post'});
+  assert.equal((await req('/records/tasks/'+post.id+'/attachment-links','POST',{url:'https://example.com/briefing',role:'team'})).status,201);
+  assert.equal((await req('/tasks/'+post.id+'/approval','POST')).status,422,'link interno da equipe não conta como arte do post');
+  assert.equal((await req('/records/tasks/'+post.id+'/attachment-links','POST',{url:'https://example.com/arte-post',role:'final'})).status,201);
+  const round=await req('/tasks/'+post.id+'/approval','POST');assert.equal(round.status,201,JSON.stringify(round.body));
+  const view=(await req(round.body.url)).body.snapshot;assert.deepEqual(view.links.map(l=>l.url),['https://example.com/arte-post']);
+ });
  await t.test('pastas e lixeira de funil e Threads como rede do post',async()=>{
   const folder=await create('canvasFolders',{title:'Pasta fictícia QA',color:'#8b5cf6',scope:'funnels'});
   assert.equal((await req('/records/canvasFolders','POST',{title:'Pasta inválida',scope:'outra'})).status,422);
@@ -346,6 +407,16 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
   assert.equal((await req('/records/events','POST',{title:'Ícone inválido',status:'Agendada',startAt:'2026-12-02T10:00:00-03:00',endAt:'2026-12-02T11:00:00-03:00',icon:'Inexistente'})).status,422);
   const group=await create('conversations',{title:'Grupo QA cor',members:[member.id],kind:'Grupo',color:'#22c55e',icon:'Pessoas'});
   assert.equal(group.color,'#22c55e');assert.equal(group.icon,'Pessoas');
+ });
+ await t.test('menção em comentário e descrição notifica só a pessoa marcada',async()=>{
+  const own=await create('tasks',{title:'Menção QA',status:'Aberta',boardId:board.id,column:'A fazer',kind:'Demanda'});
+  const before=(await pool.query('SELECT count(*)::int n FROM notifications WHERE user_id=$1',[member.id])).rows[0].n;
+  assert.equal((await req('/records/tasks/'+own.id+'/comments','POST',{body:'Olhe isso @Membro',mentions:[member.id]})).status,201);
+  assert.equal((await req('/records/tasks/'+own.id+'/mentions','POST',{mentions:[member.id],where:'na descrição de'})).status,200);
+  assert.equal((await req('/records/tasks/'+own.id+'/mentions','POST',{mentions:['nao-e-uuid']})).status,422);
+  const rows=(await pool.query('SELECT title FROM notifications WHERE user_id=$1 ORDER BY created_at DESC LIMIT 2',[member.id])).rows.map(r=>r.title);
+  assert.equal((await pool.query('SELECT count(*)::int n FROM notifications WHERE user_id=$1',[member.id])).rows[0].n,before+2);
+  assert.ok(rows.some(t=>t.includes('mencionou você no comentário de Menção QA')));assert.ok(rows.some(t=>t.includes('mencionou você na descrição de Menção QA')));
  });
  await t.test('portal permite rever decisão com histórico e rejeita resposta desatualizada',async()=>{
   const list=(await req('/portal/data','GET',undefined,'portal')).body.approvals;

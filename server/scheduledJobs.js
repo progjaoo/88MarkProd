@@ -1,3 +1,5 @@
+import {runTimedPowerUps} from './powerUps.js';
+import {saveRecord} from './records.js';
 import {transaction} from './db.js';
 import {closeRewardDay} from './rewards.js';
 import {runAutomations} from './workflows.js';
@@ -17,7 +19,7 @@ export async function runScheduledJobs(){
     for(const [name,job] of [
       ['rewards',()=>closeRewardDay()],['automations',()=>runAutomations(admin)],
       ['cadences',()=>runCadences(admin)],['finance-series',()=>generateOpenEndedSeries(admin)],
-      ['blob-cleanup',()=>cleanAbandonedUploads()]
+      ['blob-cleanup',()=>cleanAbandonedUploads()],['power-ups',()=>runTimedPowerUps(db,admin,saveRecord)]
     ]){
       try{await job();completed.push(name);}
       catch(error){console.error('Tarefa '+name+':',error.message);errors.push(name);}

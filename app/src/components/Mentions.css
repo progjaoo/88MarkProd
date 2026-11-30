@@ -1,0 +1,10 @@
+.mention-host{position:relative}
+.mention-list{position:absolute;z-index:30;left:12px;min-width:240px;max-width:320px;padding:6px;border:1px solid var(--line);border-radius:16px;background:var(--bg2);box-shadow:0 12px 35px #00000018}
+.mention-list>p{margin:6px 8px;font-size:12px;color:var(--muted)}
+.mention-list>button{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:0;border-radius:10px;background:none;text-align:left;color:var(--text);cursor:pointer}
+.mention-list>button[aria-selected=true],.mention-list>button:hover{background:var(--bg3)}
+.mention-list span{display:grid}
+.mention-list strong{font-size:13px;font-weight:600}
+.mention-list small{font-size:11px;color:var(--muted)}
+.mention-avatar{display:grid!important;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent-dim);color:var(--text);font-size:11px;font-weight:600}
+.rich-editable .mention,.comment .mention{display:inline-block;padding:0 6px;border-radius:999px;background:var(--accent-dim);color:#b86e00;font-weight:600}

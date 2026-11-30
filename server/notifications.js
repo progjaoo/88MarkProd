@@ -1,3 +1,4 @@
+import {emitToUser} from './realtime.js';
 import {randomUUID} from 'node:crypto';
 import {z} from 'zod';
 import {pool} from './db.js';
@@ -5,6 +6,7 @@ import {fail} from './security.js';
 import {notificationKeys,notificationEvent} from '../shared/notificationPreferences.js';
 export async function sendNotification(db,userId,title,href,options={}){
  if(!userId)return;
+ emitToUser(userId,'notification',{title,href});
  const key=options.eventKey||notificationEvent(title,href);
  await db.query(`INSERT INTO notifications(id,user_id,title,href,event_key,category,body)
  SELECT $1,$2,$3,$4,$5,$6,$7 WHERE NOT EXISTS(SELECT 1 FROM notification_preferences WHERE user_id=$2 AND preferences->>$5='false')`,[randomUUID(),userId,title,href,key,options.category||(['portal.request','portal.message','meeting.booked'].includes(key)?'general':'personal'),options.body||'']);

@@ -1,0 +1,36 @@
+/* Enviar post para aprovação — medidas da referência: 672 px, campos a cada 16 px, cards de aviso 79 px,
+   redes em pílulas de 36 px, programação em cards e rodapé com "Aprovar pela agência" verde à esquerda. */
+dialog.modal.post-send-modal{width:min(672px,calc(100vw - 32px))}
+.post-send-body{display:grid;gap:16px}
+.post-send-field{display:grid;gap:6px}
+.post-send-field>.field-label,.post-send-after strong{padding-left:6px}
+.post-send-field>.field-label{font-size:13px;font-weight:500;line-height:20px;color:var(--muted)}
+.post-send-icon{display:grid;place-items:center;flex-shrink:0;width:36px;height:36px;border-radius:50%;background:var(--bg2);color:var(--muted)}
+.post-send-notify{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.post-send-notify>button,.post-send-modes>button{position:relative;display:flex;align-items:center;gap:12px;min-height:79px;padding:12px;border:1px solid transparent;border-radius:16px;background:var(--bg3);text-align:left;color:var(--text);cursor:pointer}
+.post-send-notify>button:disabled{opacity:.55;cursor:not-allowed}
+.post-send-notify>button.is-on,.post-send-modes>button[aria-pressed=true]{background:var(--bg2);border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 18%,transparent)}
+.post-send-notify>button.is-on .post-send-icon,.post-send-modes>button[aria-pressed=true] .post-send-icon{background:var(--accent);color:#111}
+.post-send-notify span,.post-send-modes span{display:grid;gap:2px}
+.post-send-notify strong,.post-send-modes strong{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.post-send-notify small,.post-send-modes small{font-size:12px;line-height:16px;color:var(--muted)}
+.post-send-modes{display:grid;gap:4px}
+.post-send-modes em{padding:1px 8px;border-radius:999px;background:#e6e6e9;font-size:10.5px;font-style:normal;font-weight:600;color:var(--muted)}
+.post-send-networks{display:flex;flex-wrap:wrap;gap:6px}
+.post-send-networks>button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--bg3);font-size:12.5px;font-weight:600;color:var(--text);cursor:pointer}
+.post-send-networks>button[aria-pressed=true]{background:var(--accent);color:#111}
+.post-send-after{display:grid;gap:10px;padding:16px;border-radius:20px;background:var(--bg3)}
+.post-send-after>p{display:grid;margin:0}
+.post-send-after>p strong{font-size:14px;font-weight:600}
+.post-send-after>p small{padding-left:6px;font-size:11px;color:var(--muted)}
+.post-send-after>div:not(.post-send-tag){display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:12px;padding:8px 8px 8px 14px;border-radius:16px;background:var(--bg2)}
+.post-send-after>div>span{font-size:13px;font-weight:600}
+.post-send-also{margin:4px 0 0;font-size:11px;font-weight:600;color:var(--muted)}
+.post-send-tag{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:16px;background:var(--bg2)}
+.post-send-tag span{display:grid}
+.post-send-tag strong{font-size:13px;font-weight:600}
+.post-send-tag small{font-size:11px;color:var(--muted)}
+.post-send-footer{align-items:center}
+.post-send-footer .post-send-agency{border:0!important;background:#2f9155!important;color:#fff!important}
+.post-send-spacer{flex:1}
+@media(max-width:639px){.post-send-notify{grid-template-columns:1fr}.post-send-after>div:not(.post-send-tag){grid-template-columns:1fr}.post-send-spacer{display:none}}

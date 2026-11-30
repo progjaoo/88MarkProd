@@ -333,3 +333,31 @@ dialog.modal.task-composer .caption-editor textarea{resize:none}
 .caption-notice{flex:1;min-width:0}
 .caption-counters small{font-size:11px}
 dialog.modal.task-composer .task-kind-options :is(label,button):focus:not(:focus-visible),dialog.modal.task-composer .task-kind-options :focus-within:not(:has(:focus-visible)){outline:none;box-shadow:none}
+/* Responsáveis (print 02): avatares sobrepostos com "+" no gatilho; menu com Ninguém e pessoas marcadas em destaque. */
+.task-assignee-trigger.has-people{gap:4px;padding-left:6px}
+.people-stack{display:inline-flex;align-items:center}
+.people-avatar{display:inline-grid;place-items:center;flex-shrink:0;width:24px;height:24px;border-radius:50%;border:2px solid var(--bg2);background:#e6e6e9;font-size:10px;font-weight:600;line-height:1;color:var(--text)}
+.people-stack .people-avatar+.people-avatar{margin-left:-7px}
+.people-avatar.people-more{background:var(--bg3);color:var(--muted)}
+.people-avatar.people-add{border:0;background:var(--bg3);color:var(--muted)}
+.assignee-menu{padding:8px}
+.assignee-options{display:grid;gap:2px}
+.assignee-options>button{display:flex;align-items:center;gap:10px;min-height:38px;padding:6px 12px;border:0;border-radius:14px;background:none;font-size:14px;font-weight:500;color:var(--text);text-align:left;cursor:pointer}
+.assignee-options>button:hover{background:var(--bg3)}
+.assignee-options>button>span:not(.people-avatar){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.assignee-options>button[aria-selected=true]:not(.assignee-none){background:color-mix(in srgb,var(--accent) 14%,transparent);color:color-mix(in srgb,var(--accent) 70%,#7a3e00)}
+.assignee-options>button[aria-selected=true] svg{color:var(--accent)}
+.assignee-options .people-avatar{width:22px;height:22px;border:0;font-size:9.5px}
+/* Itens entregues (abaixo das checklists): tipo + quantidade, somados em Itens por cliente. */
+.delivered-items{display:grid;gap:10px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.delivered-items h4{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;font-weight:600}
+.delivered-hint,.delivered-empty{margin:0;font-size:12px;line-height:18px;color:var(--muted)}
+.delivered-empty{padding:12px 14px;border-radius:14px;background:var(--bg3)}
+.delivered-row{display:grid;grid-template-columns:minmax(0,1fr) auto 32px;align-items:center;gap:8px}
+.delivered-qty{display:inline-flex;align-items:center;height:36px;padding:0 4px;border-radius:999px;background:var(--bg3)}
+.delivered-qty button{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer}
+.delivered-qty button:hover:not(:disabled){background:var(--bg2);color:var(--text)}
+.delivered-qty input{width:44px;min-height:0;height:28px;padding:0;border:0;background:none;text-align:center;font-size:13px;font-weight:600;-moz-appearance:textfield}
+.delivered-qty input::-webkit-inner-spin-button{appearance:none}
+.delivered-add{justify-self:start;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px dashed var(--line);border-radius:999px;background:none;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer}
+.delivered-add:hover:not(:disabled){color:var(--text);border-color:var(--muted)}
