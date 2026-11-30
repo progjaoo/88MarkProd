@@ -9,7 +9,7 @@ import {modules} from '../shared/catalog.js';
 import {tables} from './db.js';
 import {clientScope,hasCapability} from '../shared/permissions.js';
 const blankUuid=z.union([z.uuid(),z.literal('')]);
-const entry=z.object({id:z.uuid(),name:z.string().trim().min(1).max(100),color:z.string().regex(/^#[\da-fA-F]{6}$/).default('#6958cf')}).strict();
+const entry=z.object({id:z.uuid(),name:z.string().trim().min(1).max(100),color:z.string().regex(/^#[\da-fA-F]{6}$/).default('#6958cf'),description:z.string().trim().max(300).optional(),emoji:z.string().trim().max(16).optional()}).strict();
 const boardColumn=z.object({id:z.uuid(),name:z.string().trim().min(1).max(100),color:z.string().regex(/^#[\da-fA-F]{6}$/),cards:z.array(z.string().trim().min(1).max(500)).max(50)}).strict();
 const boardTemplate=z.object({id:z.uuid(),title:z.string().trim().min(1).max(200),description:z.string().max(10000),isDefault:z.boolean(),columns:z.array(boardColumn).min(1).max(30)}).strict();
 const schemas={

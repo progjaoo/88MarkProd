@@ -23,3 +23,13 @@
 .approval-controls .approval-inline-search{flex:1 1 210px;max-width:340px;min-width:0}
 .approval-controls .approval-inline-search input{min-width:0}
 @media(max-width:600px){.approval-controls .approval-inline-search{flex-basis:100%;max-width:none}}
+
+.approval-sections .approval-section-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:999px;background:var(--accent,#6958cf);color:#fff;font-size:11px;font-weight:700;line-height:1}
+/* Aprovação (referência: abas com ícone, estado vazio em card branco, Filtros em pílula branca) */
+.approval-sections a{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.approval-empty-card{display:flex;flex-direction:column;align-items:center;gap:12px;padding:44px 16px;border-radius:28px;background:var(--bg2);text-align:center}
+.approval-empty-card h3{margin:0;font-size:14px;font-weight:600}
+.approval-empty-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;background:var(--bg3);color:#63636b}
+.approval-empty-card .btn.primary{min-height:32px;padding:0 14px;border-radius:999px;font-size:12px;font-weight:600}
+.approval-controls>.btn:not(.primary){background:var(--bg2);border-radius:999px}
+.workspace .approval-empty-card>.btn.primary{min-height:32px;padding:0 14px;font-size:12px}

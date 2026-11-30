@@ -16,10 +16,10 @@ export default function WorkspaceShell(){
  const sidebarRef=useRef<HTMLElement>(null);
  useEffect(()=>{const node=sidebarRef.current;if(!node)return;const update=()=>node.style.setProperty('--sidebar-sticky-top',Math.min(0,window.innerHeight-node.getBoundingClientRect().height)+'px');const observer=new ResizeObserver(update);observer.observe(node);window.addEventListener('resize',update);update();return()=>{observer.disconnect();window.removeEventListener('resize',update);};},[]);
  const {user,logout}=useAuth(),data=useData(),navigate=useNavigate();const [mobile,setMobile]=useState(false),[search,setSearch]=useState<string|null>(null),[dark,setDark]=useState(()=>localStorage.getItem('m88_theme')==='dark'),[error,setError]=useState('');
- const narrow=useMediaQuery('(max-width:800px)'),compactScreen=useMediaQuery('(min-width:801px) and (max-width:1023px)'),drawerOpen=narrow&&mobile;
+ const narrow=useMediaQuery('(max-width:767px)'),compactScreen=useMediaQuery('(min-width:768px) and (max-width:1023px)'),drawerOpen=narrow&&mobile;
  const mobileTrigger=useRef<HTMLButtonElement>(null);
  useEffect(()=>{
-  const media=window.matchMedia('(max-width:800px)');
+  const media=window.matchMedia('(max-width:767px)');
   const closeOnDesktop=()=>{if(!media.matches)setMobile(false);};
   media.addEventListener('change',closeOnDesktop);
   return()=>media.removeEventListener('change',closeOnDesktop);

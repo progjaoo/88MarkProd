@@ -1,0 +1,9 @@
+import {Ban,Users,Phone,Video,Coffee,Utensils,Presentation,Camera,ClipboardList,FileSignature,Wallet,Plane,Car,MapPin,Dumbbell,Stethoscope,Heart,Lightbulb,Rocket,Megaphone,Package,PenLine,PenTool,Image,Smartphone,GraduationCap,MessageCircle,Mail,Flag,Target,Handshake} from 'lucide-react';
+import {activityIconNames} from '../../../shared/activityIcons.js';
+
+// Mapa nome → ícone das atividades da Agenda (mesma ordem da referência; "Sem ícone" vem primeiro).
+export const activityIcons:Record<string,typeof Users>={'Reunião':Users,'Ligação':Phone,'Chamada de vídeo':Video,'Café':Coffee,'Almoço':Utensils,'Apresentação':Presentation,'Gravação':Camera,'Briefing':ClipboardList,'Contrato':FileSignature,'Pagamento':Wallet,'Viagem':Plane,'Deslocamento':Car,'Visita':MapPin,'Academia':Dumbbell,'Consulta médica':Stethoscope,'Pessoal':Heart,'Ideias':Lightbulb,'Lançamento':Rocket,'Campanha':Megaphone,'Entrega':Package,'Texto':PenLine,'Design':PenTool,'Fotos':Image,'Redes sociais':Smartphone,'Estudo':GraduationCap,'Mensagem':MessageCircle,'E-mail':Mail,'Prazo':Flag,'Meta':Target,'Parceria':Handshake};
+export {activityIconNames};
+export function ActivityIconPicker({value,onChange,disabled}:{value:string;onChange:(next:string)=>void;disabled?:boolean}){
+ return <div className="ag-icon-field"><span className="field-label" id="ag-icon-label">Ícone</span><div className="ag-icon-grid" role="radiogroup" aria-labelledby="ag-icon-label"><button type="button" role="radio" aria-checked={!value} aria-label="Sem ícone" title="Sem ícone" disabled={disabled} onClick={()=>onChange('')}><Ban size={15}/></button>{activityIconNames.map((name:string)=>{const Icon=activityIcons[name];return <button type="button" role="radio" key={name} aria-checked={value===name} aria-label={name} title={name} disabled={disabled} onClick={()=>onChange(name)}><Icon size={15}/></button>;})}</div><small className="ag-hint">Opcional. Escolha o que mais representa a atividade.</small></div>;
+}

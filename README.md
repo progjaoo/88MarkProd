@@ -20,6 +20,7 @@ Publicado em **https://marketingprod.vercel.app** em 27/11/2026. Código version
 | scripts/ | Migração, configuração inicial, verificações, backup e operação Docker |
 | tests/ | Testes de regras e integração, sem dados reais |
 | docs/ | Guias de deploy, ambiente, arquitetura e operação |
+| [agents/](agents/README.md) | Perfis de IA por função, com critérios de escolha e exemplos de uso |
 | .github/workflows/ | CI com PostgreSQL de teste isolado |
 
 Sem .env real, uploads, backups, node_modules, build, logs, capturas de referência ou históricos de auditoria. Não copie essas pastas do projeto original para o GitHub.

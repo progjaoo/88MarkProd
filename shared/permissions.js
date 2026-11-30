@@ -10,8 +10,8 @@ export const capabilityGroups = [
     capability('notes', 'Notas', 'content', '', { resources: ['notes'] }),
     capability('checklists', 'Checklist', 'production', '', { resources: ['checklists'] }),
     capability('drive', 'Arquivos e pastas', 'files', 'Drive local da agência, com pastas de clientes e links compartilháveis.'),
-    capability('mindMaps', 'Mapa Mental', 'planning', '', { resources: ['mindMaps'] }),
-    capability('funnels', 'Funil visual', 'planning', '', { resources: ['funnels'] })
+    capability('mindMaps', 'Mapa Mental', 'planning', '', { resources: ['mindMaps', 'canvasFolders'] }),
+    capability('funnels', 'Funil visual', 'planning', '', { resources: ['funnels', 'canvasFolders'] })
   ] },
   { label: 'Comercial', capabilities: [
     capability('crm', 'CRM', 'commercial', '', { resources: ['leads','automations','cadences'] }),

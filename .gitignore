@@ -20,3 +20,8 @@ test-results/
 playwright-report/
 .DS_Store
 Thumbs.db
+
+# Paridade: capturas da referência e diffs ficam fora do Git
+replica/screens/
+replica/clone-screens/
+replica/diffs/

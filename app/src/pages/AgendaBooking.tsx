@@ -9,7 +9,7 @@ import '../agendaBooking.css';
 
 type Slot={startAt:string;label:string};
 type Reservation={status:string;version:number;startAt:string;endAt:string;canCancel:boolean;canReschedule:boolean};
-type PublicSchedule={name:string;agency:string;logoDataUrl:string;duration:number;day:string;slots:Slot[];reservation?:Reservation;bookingUrl?:string|null};
+type PublicSchedule={name:string;agency:string;logoDataUrl:string;duration:number;day:string;slots:Slot[];openWeekdays?:number[];reservation?:Reservation;bookingUrl?:string|null};
 const dateText=(day:string,options:Intl.DateTimeFormatOptions)=>new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC',...options}).format(new Date(day+'T12:00Z'));
 const startInput=()=>({requestId:crypto.randomUUID(),managementKey:Array.from(crypto.getRandomValues(new Uint8Array(32)),value=>value.toString(16).padStart(2,'0')).join('')});
 const fields=[
@@ -75,6 +75,7 @@ export default function AgendaBooking(){
   }finally{setBusy(false);}
  }
  const showCalendar=(!manage||choosing&&reservation?.canReschedule)&&!!state;
+ const closedDay=(value:string)=>Array.isArray(state?.openWeekdays)&&!state!.openWeekdays.includes(new Date(value+'T12:00Z').getUTCDay());
  return <main className="ag-public-page"><section className="ag-public-shell">
   <aside className="ag-public-host">
    <span className="ag-public-brand">88MarkPro</span>
@@ -119,8 +120,8 @@ export default function AgendaBooking(){
     <div className="ag-public-calendar" aria-label="Calendário de agendamento">
      <div className="ag-public-weekdays">{['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(label=><span key={label}>{label}</span>)}</div>
      <div className="ag-public-days">{visibleDays.map(value=>value<currentDay||value>limit?<span key={value} aria-hidden="true"/>:
-      <button type="button" key={value} disabled={busy}
-       aria-label={dateText(value,{weekday:'long',day:'numeric',month:'long'})} aria-pressed={day===value}
+      <button type="button" key={value} disabled={busy||closedDay(value)}
+       aria-label={dateText(value,{weekday:'long',day:'numeric',month:'long'})+(closedDay(value)?', sem horários':'')} aria-pressed={day===value}
        onClick={()=>{setStart('');setDay(value);}}><strong>{Number(value.slice(8))}</strong>{value===currentDay&&<small>Hoje</small>}</button>)}</div>
     </div>
     <section className="ag-public-times" aria-busy={loading}>

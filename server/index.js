@@ -23,7 +23,7 @@ import { currentUser,publicUser, hashPassword, verifyPassword, token, digest, co
 import { uuid,editable as editableRecord } from './validation.js';
 import { authorize, getRecord, listRecords, saveRecord, removeRecord, audit, visible } from './records.js';
 import {normaliseTags} from '../shared/tags.js';
-import { approvalList, requestApproval, decideApproval, rotateApproval, taskTimer, convertRecord, createShare, resolveShare,reviewShared, submitForm, runAutomations,decideProposal,activateContract } from './workflows.js';
+import { approvalList, requestApproval, decideApproval, rotateApproval, latestApprovalPath, taskTimer, convertRecord, createShare, resolveShare,reviewShared, submitForm, runAutomations,decideProposal,activateContract } from './workflows.js';
 import {installPublicPortal,installInternalPortal} from './portal.js';
 import {installFinance,generateOpenEndedSeries} from './finance.js';
 import {installImports} from './imports.js';
@@ -134,12 +134,13 @@ export async function buildApp({runMigrations=true}={}) {
     await session(res,user);await audit(pool,user,'login','users',user.id);res.json(currentUser(user));
   });
   app.get('/api/public/approval/:token',publicLimit,async(req,res)=>{
-    const row=(await pool.query(`SELECT a.id,a.round,a.snapshot,a.status,a.created_at AS "createdAt",u.name AS "sentBy",c.title AS "clientName",d.id AS "decisionId",d.name AS "decidedBy",d.reason,d.components,d.created_at AS "decidedAt",(a.id=(SELECT latest.id FROM approvals latest WHERE latest.task_id=a.task_id ORDER BY latest.round DESC LIMIT 1)) AS "canRevise" FROM approvals a LEFT JOIN users u ON u.id=a.created_by LEFT JOIN m_clients c ON c.id=nullif(a.snapshot->>'clientId','')::uuid LEFT JOIN approval_decisions d ON d.approval_id=a.id WHERE a.token_hash=$1 AND a.expires_at>now()`,[digest(req.params.token)])).rows[0];
+    const row=(await pool.query(`SELECT a.id,a.task_id AS "taskId",a.round,a.snapshot,a.status,a.created_at AS "createdAt",u.name AS "sentBy",c.title AS "clientName",d.id AS "decisionId",d.name AS "decidedBy",d.reason,d.components,d.created_at AS "decidedAt",(a.id=(SELECT latest.id FROM approvals latest WHERE latest.task_id=a.task_id ORDER BY latest.round DESC LIMIT 1)) AS "canRevise" FROM approvals a LEFT JOIN users u ON u.id=a.created_by LEFT JOIN m_clients c ON c.id=nullif(a.snapshot->>'clientId','')::uuid LEFT JOIN approval_decisions d ON d.approval_id=a.id WHERE a.token_hash=$1 AND a.expires_at>now()`,[digest(req.params.token)])).rows[0];
     if(!row)fail(404,'Link expirado ou revogado.');
     const publicSnapshot={...(row.snapshot||{})};delete publicSnapshot.responseDestinations;
     const agency=await publicAgency(pool);
     const history=(await pool.query(`SELECT data->>'id' AS id,data->>'name' AS name,data->>'decision' AS decision,data->>'reason' AS reason,data->>'created_at' AS "createdAt" FROM approval_decision_history WHERE approval_id=$1 ORDER BY created_at`,[row.id])).rows;
-    res.json({...row,snapshot:publicSnapshot,agency,pastDecisions:history});
+    const latestPath=row.canRevise?null:await latestApprovalPath(pool,row.taskId,row.id);delete row.taskId;
+    res.json({...row,snapshot:publicSnapshot,agency,pastDecisions:history,latestPath});
   });
   app.post('/api/public/approval/:token',publicLimit,async(req,res)=>res.json(await decideApproval({rawToken:req.params.token,input:req.body})));
   app.get('/api/public/share/:token',publicLimit,async(req,res)=>res.json((await resolveShare(req.params.token)).public));
@@ -228,8 +229,8 @@ export async function buildApp({runMigrations=true}={}) {
   app.get('/api/bootstrap',async(req,res)=>{
     const entries=await Promise.all(modules.map(async m=>{try{return [m.key,await listRecords(req.user,m.key,{all:true})];}catch(e){if(e.status===403)return [m.key,[]];throw e;}}));
     const settings=Object.fromEntries((await pool.query('SELECT key,value FROM settings')).rows.map(x=>[x.key,x.value]));
-    const rawUsers=(await pool.query('SELECT u.id,u.name,u.email,u.role,u.active,u.permissions,u.client_scope,EXISTS(SELECT 1 FROM user_invites i WHERE i.user_id=u.id AND i.used_at IS NULL AND i.expires_at>now()) AS invite_pending FROM users u WHERE u.active OR $1 ORDER BY u.name',[req.user.role==='admin'])).rows;
-    const users=rawUsers.map(x=>req.user.role==='admin'?{id:x.id,name:x.name,email:x.email,role:x.role,active:x.active,permissions:userCapabilities(x),clientScope:clientScope(x),invitePending:x.invite_pending}:{id:x.id,name:x.name,active:x.active});
+    const rawUsers=(await pool.query('SELECT u.id,u.name,u.email,u.role,u.active,u.permissions,u.client_scope,u.profile->>\'department\' AS department,u.profile->>\'jobTitle\' AS job_title,EXISTS(SELECT 1 FROM user_invites i WHERE i.user_id=u.id AND i.used_at IS NULL AND i.expires_at>now()) AS invite_pending FROM users u WHERE u.active OR $1 ORDER BY u.name',[req.user.role==='admin'])).rows;
+    const users=rawUsers.map(x=>req.user.role==='admin'?{id:x.id,name:x.name,email:x.email,role:x.role,active:x.active,permissions:userCapabilities(x),clientScope:clientScope(x),invitePending:x.invite_pending,department:x.department||'',jobTitle:x.job_title||''}:{id:x.id,name:x.name,active:x.active,department:x.department||'',jobTitle:x.job_title||''});
     const approvals=await approvalList(req.user);
     const timeEntries=(await pool.query(`SELECT t.*,u.name AS "userName",k.title AS "taskTitle",k.client_id AS "clientId" FROM time_entries t JOIN users u ON u.id=t.user_id JOIN m_tasks k ON k.id=t.task_id WHERE ($1 OR t.user_id=$2) ORDER BY t.started_at DESC LIMIT 1000`,[hasCapability(req.user,'timesheet'),req.user.id])).rows;
     const timeEntryHistory=(await pool.query(`SELECT h.*,u.name AS author FROM time_entry_history h JOIN time_entries t ON t.id=h.time_entry_id JOIN users u ON u.id=h.user_id WHERE ($1 OR t.user_id=$2) ORDER BY h.created_at DESC LIMIT 2000`,[hasCapability(req.user,'timesheet'),req.user.id])).rows;
@@ -309,10 +310,11 @@ export async function buildApp({runMigrations=true}={}) {
   app.get('/api/records/:resource/:id/detail',async(req,res)=>{
     await getRecord(pool,req.user,req.params.resource,req.params.id);
     const comments=(await pool.query('SELECT c.*,u.name AS author FROM comments c JOIN users u ON u.id=c.user_id WHERE resource=$1 AND record_id=$2 ORDER BY created_at',[req.params.resource,req.params.id])).rows;
-    const attachments=(await pool.query('SELECT id,name,size,created_at FROM attachments WHERE resource=$1 AND record_id=$2',[req.params.resource,req.params.id])).rows;
+    const attachments=(await pool.query('SELECT id,name,size,created_at,role,url FROM attachments WHERE resource=$1 AND record_id=$2',[req.params.resource,req.params.id])).rows;
     const responses=req.params.resource==='forms'?(await pool.query('SELECT * FROM form_responses WHERE form_id=$1 ORDER BY created_at DESC',[req.params.id])).rows:[];
     const history=(await pool.query('SELECT a.action,a.detail,a.created_at,u.name AS author FROM audit_log a LEFT JOIN users u ON u.id=a.user_id WHERE resource=$1 AND record_id=$2 ORDER BY a.created_at DESC LIMIT 100',[req.params.resource,req.params.id])).rows;
-    res.json({comments,attachments,responses,history});
+    const trackedSeconds=req.params.resource==='tasks'?Number((await pool.query('SELECT COALESCE(sum(seconds),0)::int AS total FROM time_entries WHERE task_id=$1',[req.params.id])).rows[0].total):undefined;
+    res.json({comments,attachments,responses,history,trackedSeconds});
   });
   app.post('/api/records/:resource/:id/comments',async(req,res)=>{
     res.status(201).json(await transaction(db=>addComment(db,req.user,req.params.resource,req.params.id,req.body)));
@@ -321,8 +323,17 @@ export async function buildApp({runMigrations=true}={}) {
   app.post('/api/records/:resource/:id/attachments',async(req,_res,next)=>{authorize(req.user,req.params.resource,true);await getRecord(pool,req.user,req.params.resource,req.params.id);next();},upload.single('file'),async(req,res)=>{
     if(!req.file)fail(422,'Selecione um arquivo de até 20 MB.');
     const id=randomUUID();
-    try {await pool.query('INSERT INTO attachments(id,resource,record_id,user_id,name,filename,mime,size) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[id,req.params.resource,req.params.id,req.user.id,req.file.originalname.slice(0,250),req.file.filename,req.file.mimetype,req.file.size]);}
+    const role=req.query.role==='final'?'final':'team';
+    try {await pool.query('INSERT INTO attachments(id,resource,record_id,user_id,name,filename,mime,size,role) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',[id,req.params.resource,req.params.id,req.user.id,req.file.originalname.slice(0,250),req.file.filename,req.file.mimetype,req.file.size,role]);}
     catch(e){await unlink(req.file.path);throw e;} res.status(201).json({ok:true,id});
+  });
+  app.post('/api/records/:resource/:id/attachment-links',async(req,res)=>{
+    authorize(req.user,req.params.resource,true);await getRecord(pool,req.user,req.params.resource,req.params.id);
+    const body=z.object({url:z.string().trim().max(2000).url().refine(v=>/^https?:\/\//i.test(v),'Use um link que comece com http:// ou https://.'),name:z.string().trim().max(250).optional(),role:z.enum(['final','team']).optional()}).strict().parse(req.body||{});
+    const id=randomUUID();let name=body.name;if(!name){try{name=new URL(body.url).hostname;}catch{name='Link';}}
+    await pool.query("INSERT INTO attachments(id,resource,record_id,user_id,name,filename,mime,size,role,url) VALUES($1,$2,$3,$4,$5,'','text/uri-list',0,$6,$7)",[id,req.params.resource,req.params.id,req.user.id,name.slice(0,250),body.role||'team',body.url]);
+    await audit(pool,req.user,'attach_link',req.params.resource,req.params.id);
+    res.status(201).json({ok:true,id});
   });
   app.get('/api/attachments/:id/image',async(req,res)=>{
     const file=(await pool.query('SELECT * FROM attachments WHERE id=$1',[uuid.parse(req.params.id)])).rows[0];
@@ -333,9 +344,13 @@ export async function buildApp({runMigrations=true}={}) {
   app.get('/api/attachments/:id',async(req,res)=>{
     const file=(await pool.query('SELECT * FROM attachments WHERE id=$1',[uuid.parse(req.params.id)])).rows[0];
     if(!file)fail(404,'Arquivo não encontrado.');await getRecord(pool,req.user,file.resource,file.record_id);
+    if(file.url)fail(404,'Este anexo é um link; abra o endereço salvo.');
     attachmentResponse(req,res,file,uploadDir);
   });
-  app.post('/api/tasks/:id/approval',async(req,res)=>res.status(201).json(await requestApproval(req.user,req.params.id)));
+  app.post('/api/tasks/:id/approval',async(req,res)=>{
+    const {changeNote}=z.object({changeNote:z.string().trim().max(2000).optional()}).strict().parse(req.body||{});
+    res.status(201).json(await requestApproval(req.user,req.params.id,undefined,{changeNote:changeNote||''}));
+  });
   installDemandApprovalBatches(app,uploadDir);
   app.post('/api/approval-batches',async(req,res)=>{
     authorize(req.user,'tasks',true);

@@ -1,6 +1,6 @@
 # AUTH-04 — Login e recuperação de senha
 
-Data: 27/11/2026. Alvo: pacote release/88markpro. Perfil principal: Segurança, conforme agents/seguranca.md no workspace; aplicar Backend, Frontend, Integrações e QA na mesma execução. O escopo inicial é login da equipe/administrador. O portal tem identidade e sessão próprias e exige uma etapa específica posterior; este fluxo não altera senhas do cliente.
+O plano de 27/11/2026 cobre a recuperação de senha da equipe e do administrador. Segurança conduz a entrega com Backend, Frontend, Integrações e QA. O portal possui identidade e sessão próprias e requer uma etapa específica. [Perfil de Segurança](../agents/seguranca.md)
 
 ## Jornada
 

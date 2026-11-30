@@ -1,0 +1,41 @@
+/* Social — medidas da referência: botões do cabeçalho em pílula, seções em trilho branco de 36 px com item ativo laranja,
+   filtros brancos, visualização em ícones e Novo em laranja; vazio em cartão branco com ícone em círculo. */
+.social-accounts{background:var(--bg2);border-color:transparent}
+.social-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 20px}
+.social-seg{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;background:var(--bg2);box-shadow:0 1px 2px #00000008}
+.social-seg>button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer}
+.social-seg>button[aria-pressed=true]{background:var(--accent);color:#111}
+.social-seg.is-icons>button{width:38px;padding:0;justify-content:center}
+.social-filter{width:auto!important;display:inline-flex!important}
+.social-filter .ref-select-trigger{min-height:36px;height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--bg2);font-size:12px;box-shadow:0 1px 2px #00000008}
+.social-new{height:36px;min-height:36px;padding:0 14px;font-size:12px;font-weight:600;border-radius:999px}
+.social-empty{display:grid;justify-items:center;gap:8px;padding:48px 16px;border-radius:28px;background:var(--bg2);text-align:center}
+.social-empty>span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--bg3);color:var(--muted)}
+.social-empty>p{margin:0;font-size:13px;font-weight:600}
+.social-empty>small{max-width:420px;font-size:12px;line-height:18px;color:var(--muted)}
+.social-metrics{display:grid;gap:16px}
+.social-metric-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.social-metric-cards>div{display:grid;gap:4px;padding:16px 20px;border-radius:22px;background:var(--bg2)}
+.social-metric-cards small{font-size:12px;color:var(--muted)}
+.social-metric-cards strong{font-size:22px;font-weight:600}
+.social-connect-modal.modal{width:min(672px,calc(100vw - 32px))}
+.social-connect-steps{display:grid;gap:20px}
+.social-connect-steps h3{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:14px;font-weight:600}
+.social-connect-steps h3>span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#111;font-size:12px}
+.social-connect-networks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.social-connect-networks>button{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg3);font-size:13px;font-weight:600;color:var(--muted)}
+.social-connect-networks>button:disabled{opacity:.6;cursor:not-allowed}
+.social-connect-empty{display:grid;justify-items:center;gap:6px;padding:40px 0;text-align:center}
+.social-connect-empty>p{margin:0;font-size:15px;font-weight:600}
+.social-connect-empty>small{max-width:420px;font-size:13px;line-height:20px;color:var(--muted)}
+@media(max-width:639px){.social-toolbar{gap:6px}.social-seg>button{padding:0 10px}}
+/* Na referência, Contas e Adicionar nova conta ficam logo depois do título */
+.page-head:has(.social-accounts){justify-content:flex-start;gap:16px}
+.page-head:has(.social-accounts)>.row{gap:8px}
+.page-head .social-accounts{height:36px;min-height:36px;padding:0 14px;font-size:12px;font-weight:600;border:0;border-radius:999px;background:var(--bg2);box-shadow:0 1px 2px #00000010}
+.page-head:has(.social-accounts) .btn.primary{height:36px;min-height:36px;padding:0 16px;font-size:12px;font-weight:600;border-radius:999px}
+.page-head:has(.social-accounts){flex-direction:row!important;align-items:center!important;flex-wrap:wrap}
+.page-head:has(.social-accounts)>div:first-child{text-align:left}
+.page-head:has(.social-accounts)>div:first-child>p:empty{display:none}
+.social-seg>button{height:32px}
+.social-toolbar .social-seg:first-child>button{padding:0 16px}

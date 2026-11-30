@@ -1,0 +1,48 @@
+# Tarefa para o Claude · Paridade visual em todo o 88MarkPro
+
+**Reoriente a execução atual agora.** Leve a alteração em curso até um ponto estável, registre o último cenário testado e o próximo item do roteiro. Preserve o diff e continue na mesma sessão. A partir deste ponto, cada entrega inclui **composição visual, comportamento do componente e funcionamento dos dados**. A revisão abrange tudo o que o usuário vê na agência, no portal do cliente e nas páginas públicas, inclusive telas aprovadas em uma rodada funcional anterior. [Tarefa principal](PROMPT_CLAUDE_PARIDADE.md)
+
+## 1. Comece pela diferença que os prints mostram
+
+Use o MCP do **BrowserOS Neo** com duas abas, Orkestrya e release local do 88MarkPro (porta documentada 8089). Carregue `/replica-design` e use `/replica-recon`, `/replica-build`, `/replica-test` e `/replica-diff` junto com os perfis de [UX/UI](../agents/ux-ui.md), [Frontend](../agents/frontend.md) e [QA](../agents/qa-qualidade.md). Prefira as guias e os casos fictícios já em uso. Capture o mesmo papel, estado, viewport, zoom e posição de scroll nos dois lados. Caso a referência esteja inacessível, registre qual estado aguarda conferência e avance nas partes observáveis.
+
+Os seis prints indicam onde olhar. Os quatro primeiros contêm comparações lado a lado, com a referência à esquerda. Os balões azuis e os marcadores “T” são anotações da revisão. Os prints 5 e 6 ampliam a prioridade, mas mostram estados diferentes (**A fazer** e **Feito**). Reproduza a mesma etapa nos dois lados antes de decidir se uma ação está faltando. Se quiser abrir os originais nesta máquina, os PNGs estão na pasta temporária do usuário, com prefixo `codex-clipboard-` e estes identificadores, na ordem do envio.
+
+| Print | Identificador | O que inspecionar |
+|---|---|---|
+| 1 | `8b002e69-0967-44a6-8536-901b0affaeff` | Hierarquia inteira do modal de demanda/post preenchido e posição das ações |
+| 2 | `534cf7c2-dda1-414c-b73b-1e67a2f4e923` | Agência → Empresa, colunas e agrupamento dos cards |
+| 3 | `34ca279b-f723-4012-831d-39a40c3ad414` | Equipe → Setores e cargos, cards, cores e estados vazios |
+| 4 | `85ace926-af6f-4ae8-b866-6f0ca7ec835a` | Equipe → Mapa, faixa de indicadores e distribuição dos painéis |
+| 5 | `13a6bfc6-2f33-45fc-8263-38a4b8a45ced` | Referência com painel lateral, prioridade aberta e rodapé |
+| 6 | `6f08c50b-0924-4f51-8c65-11155115cb4c` | 88MarkPro com ações acima do título e seletor de prioridade genérico |
+
+### Primeiro lote de implementação
+
+| Superfície | Mudança a investigar e implementar | Como demonstrar |
+|---|---|---|
+| Demandas → Nova demanda, depois abrir um card salvo | Compare criação, edição de Demanda e edição de Post separadamente. Reproduza a ordem entre identificação da etapa, título, seletores contextuais e editor. Confira ações compactas no alto à direita, largura do editor e da coluna lateral, alinhamento do topo das duas colunas e rodapé com exclusão à esquerda e fechamento/gravação à direita. No estado aplicável, confira painel escuro com aprovação, agendamento e cronômetro, propriedades, cartões de visibilidade, Arte pronta, Anexos da equipe e abas Comentários/Histórico/Aprovação. Registre quando Legenda e Projeto aparecem. | Abra o modal vazio, depois um salvo com conteúdo curto e outro com descrição longa. Capture topo e fim da rolagem. Salve, reabra e confira dados, foco, rodapé, conteúdo acessível e scroll do fundo. |
+| Demanda → Propriedades → Prioridade | Abra os dois seletores. No print de referência há título, quatro linhas, pontos de cor, marca de seleção, linha realçada e alinhamento com a propriedade. Confira o papel do cinza em Sem prioridade, vermelho em Alta, amarelo em Média e verde em Baixa. Compare ordem, ancoragem, espaçamento, ícone, destaque, texto e necessidade de busca. Crie ou ajuste a variante apropriada do seletor. | Confira fechado, aberto, hover, foco por teclado, seleção, Escape, devolução do foco e valor após reabrir. Investigue o significado dos valores locais Normal e Urgente no catálogo, API, filtros e dados antigos antes de alterar a representação. Preserve os registros existentes e explique qualquer incompatibilidade de domínio. |
+| Configurações → Agência → Empresa | O exemplo mostra formulário à esquerda e cards de uso do plano, agendamentos e e-mails à direita. Confira as linhas de campos pareados, subtabs, títulos, espaçamentos e posição de salvar dentro do card. | Recursos e mensagens devem corresponder à configuração real. Compare a grade desktop e a ordem de empilhamento ao estreitar a janela. |
+| Configurações → Equipe → Setores e cargos | Confira as seções sucessivas de Setores, Cargos e Pessoas, a posição da ação de cada seção, o card colorido do setor, ícones, contadores e estado vazio de cargo. Abra criar/editar para verificar se a família visual continua nos diálogos. | Compare com um setor cadastrado, sem cargos e depois com um cargo. Verifique qual área muda ao salvar e onde o foco retorna. |
+| Configurações → Equipe → Mapa | Confira a faixa superior de indicadores e a grade de painéis de Setores, Squads, Clientes e Projetos. Observe largura, alinhamento, contadores, pontos de status, ações e agrupamento das pessoas sem setor. | Use dados fictícios conhecidos, valide os totais com os cadastros correspondentes e compare também o estado vazio. |
+
+Pontos de entrada já localizados no release incluem `app/src/components/TaskEditor.tsx`, `TaskComposer.css`, `TaskFields.tsx`, `app/src/pages/Settings.tsx` e `SettingsParity.css`. Leia o diff atual antes de editar. Preserve as correções de aprovação, RichText, salvamento e sessões já verificadas. Use a identidade, os ícones e os ativos do 88MarkPro.
+
+## 2. Aplique o padrão no sistema inteiro
+
+Faça o trabalho em duas direções. **Por componente**, catalogue onde cada variante é usada. **Por tela**, abra a rota e confirme como as variantes se compõem ali. Uma correção no seletor de prioridade pode resolver as linhas e o teclado em várias telas, enquanto cada modal ainda pode ter largura, âncora ou ordem das ações incorretas.
+
+1. **Navegação e superfícies.** Percorra sidebar, cabeçalho, título e abas, menus, popovers, drawers, modais, submodais e confirmações. Confira posição das ações contextuais, densidade e regras de rolagem.
+2. **Controles e conteúdo.** Confira botões e grupos, campos, seletores por finalidade, chips, avatares, datas, etiquetas, rich text, upload, checklists, gráficos, tabelas, listas, feed, kanban e cards. Registre composição, tokens, ícones e estados. Preserve a busca onde o controle realmente serve à pesquisa. Reproduza opções visuais compactas onde o usuário escolhe entre poucos estados.
+3. **Cobertura por rota e papel.** Use o inventário do roteiro principal, incluindo rotas dinâmicas, abas e entradas por link. Percorra Início, Meu Dia, Agenda, Demandas, Acervo, Aprovação, Clientes, Portal, Propostas, Contratos, Comercial, Financeiro, Comunicação, Configurações, Mais áreas, recursos sociais e integrações em escopo. Inclua login, primeiro acesso, revisão pública, reservas e assinatura. Registre para cada superfície as variantes abertas e as exceções intencionais documentadas.
+4. **Volte aos itens já classificados como equivalentes.** No relatório em andamento, confira primeiro `DEM-SEND-01` (posição do grupo de ações) e `APR-LIST-01` (visualização inicial de lista/quadro). Preserve a evidência funcional e registre a verificação visual separadamente. Um snapshot que enumera os mesmos botões permite conferir seus nomes. Para afirmar que estão no mesmo lugar, capture e compare a tela.
+
+## 3. Critério de aceite a usar daqui em diante
+
+- **Geometria.** Use capturas pareadas a 1440 × 900, 768 × 1024 e 390 × 844. Compare o mesmo ponto de rolagem e área útil da janela. Em cada modelo de layout registre medidas em pixels CSS que expliquem a diferença, como largura do modal, proporção das colunas, alinhamento do primeiro campo, distância entre blocos ou posição da ação primária. Confirme o breakpoint onde as colunas empilham e a ordem mobile. Use sobreposição ou lado a lado para verificar o resultado depois da correção.
+- **Estilo e cor.** Confira tokens de superfície e texto, tipografia, peso, altura de linha, raio, borda, sombra, padding, tamanho de ícones e cores semânticas para cada variante e estado. No popover de prioridade, verifique visualmente os pontos de cor e a marca de seleção. O comparador estrutural da skill ignora cor por padrão. Faça essa conferência separadamente, incluindo contraste e a indicação de estado por texto ou ícone.
+- **Interação.** Abra e use o componente. Confira teclado, foco, ação secundária, erro e cancelamento conforme o caso. Para gravações, verifique o valor depois de recarregar e o efeito no fluxo que consome esse dado. Reteste as telas afetadas por uma mudança compartilhada.
+- **Evidência e retomada.** Acrescente ao [relatório em andamento](PARIDADE_FRONT_API.md) o ID existente, papel/estado/viewport, referência × antes × depois, diferença medida ou observada, componente corrigido e situação **visual** e **funcional**. Mantenha capturas privadas fora do Git e um caminho de cliques que permita reproduzir a conferência. Registre progresso e o próximo ID. [PROGRESS.MD](../PROGRESS.MD)
+
+Ao fechar o primeiro lote, **retome imediatamente a próxima jornada do roteiro principal** e aplique estes critérios a cada módulo restante. Mostre ao usuário onde conferir os primeiros exemplos e quais superfícies ainda aguardam observação visual. Só feche a revisão global quando a matriz cobrir as telas, os modais e as páginas públicas em escopo, com evidência para os estados verificados.

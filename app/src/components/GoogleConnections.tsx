@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {CalendarDays,HardDrive,ShieldCheck} from 'lucide-react';
+import {CalendarDays,HardDrive,ShieldCheck,Globe} from 'lucide-react';
 import {Link,useSearchParams} from 'react-router-dom';
 import {api,json} from '../lib/api';
 import ConfirmAction from './ConfirmAction';
@@ -34,24 +34,26 @@ function useGoogleConnections(){
 
 type ConnectionState=ReturnType<typeof useGoogleConnections>;
 
-export default function GoogleConnections(){
+export default function GoogleConnections({query=''}:{query?:string}){
  const [params]=useSearchParams();
  const state=useGoogleConnections();
  const [selected,setSelected]=useState<Service|null>(null);
  const result=messages[params.get('google')||''];
- return <section className="settings-section" aria-label="Integrações do Google">
-  <h2>Google</h2>
-  {result&&<p role="status">{result}</p>}
-  {state.error&&<p role="alert">{state.error}</p>}
-  <div className="google-connection-grid">{(Object.keys(services) as Service[]).map(id=>{
+ const term=query.trim().toLocaleLowerCase('pt-BR');
+ const ids=(Object.keys(services) as Service[]).filter(id=>!term||(services[id].title+' '+services[id].description).toLocaleLowerCase('pt-BR').includes(term));
+ if(!ids.length&&!selected)return null;
+ return <section className="integration-group" aria-label="Integrações do Google">
+  <h2><span className="integration-group-icon" aria-hidden="true"><Globe size={14}/></span>Google<small>{ids.length}</small></h2>
+  {result&&<p role="status" className="integration-note">{result}</p>}
+  {state.error&&<p role="alert" className="error">{state.error}</p>}
+  <div className="integration-grid">{ids.map(id=>{
    const {title,description,icon:Icon}=services[id];
-   const entry=state.status?.[id];
-   return <article className="google-connection-card" key={id}>
-    <Icon size={22} aria-hidden="true"/><h3>{title}</h3><p>{description}</p>
-    <small>{connectionLabel(entry,state.error)}</small>
-    <div className="google-connection-actions">
-     <button type="button" className="btn primary" onClick={()=>setSelected(id)}>{entry?.connection?'Gerenciar':'Ver integração'} <span className="sr-only">{title}</span></button>
-    </div>
+   const entry=state.status?.[id],connected=!!entry?.connection;
+   return <article className="integration-card" key={id}>
+    <header><span className="integration-card-icon" aria-hidden="true"><Icon size={20}/></span><span className={'integration-chip'+(connected?' is-on':'')}>{connected?'Conectada':'Pessoal'}</span></header>
+    <h3>{title}</h3><p>{description}</p>
+    {(connected||!entry?.configured)&&<small>{connectionLabel(entry,state.error)}</small>}
+    <button type="button" className={'integration-action'+(connected?'':' is-primary')} onClick={()=>setSelected(id)}>{connected?'Gerenciar':'Conectar'} <span className="sr-only">{title}</span></button>
    </article>;
   })}</div>
   {selected&&<GoogleConnectionDialog service={selected} state={state} onClose={()=>setSelected(null)}/>}

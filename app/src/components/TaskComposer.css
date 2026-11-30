@@ -25,3 +25,311 @@
 .task-cover-preview{height:180px;position:relative;margin:0 0 18px;border-radius:20px;overflow:hidden;background:var(--bg3)}.task-cover-preview img{width:100%;height:100%;object-fit:cover}.task-cover-preview>.btn{position:absolute;right:12px;bottom:12px;background:var(--bg2);border-radius:999px}.task-cover-add{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:var(--bg3);padding:8px 12px;font-size:12px;cursor:pointer;position:relative}.task-cover-add input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.planning-inline-row{display:grid;grid-template-columns:minmax(100px,1fr) minmax(150px,2fr) 90px 44px 32px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.planning-inline-row label{margin:0}.planning-inline-row input{min-width:0;width:100%}.planning-inline-row input[type=color]{height:38px;border:0;background:transparent;padding:3px}.planning-library-options{display:grid;gap:8px;margin:16px 0}.planning-inline-row~p{margin-top:16px}@media(max-width:650px){.planning-inline-row{grid-template-columns:1fr 1fr}.planning-inline-row>label:nth-child(2){grid-column:1/-1}.task-cover-preview{height:130px}}
 
 .post-approval-composer.modal{width:min(576px,calc(100vw - 32px))!important}.post-approval-composer .post-creation-cover{display:none}.post-approval-composer>.modal-head h2{font-size:20px;letter-spacing:-.5px;text-transform:none}.post-approval-composer .task-editor-files .file-label{width:90px;min-height:76px;padding:10px;flex-direction:column;font-size:11px;border-radius:14px}.post-approval-composer .task-editor-files{margin-bottom:20px}.post-approval-composer .post-approval-fields input:not([type=radio]):not([type=checkbox]){border-radius:999px;background:var(--bg3)}.post-priority-date{display:grid;grid-template-columns:1fr 1fr;gap:14px}.post-priority-date>label{font-size:12px;display:grid;gap:8px;min-width:0}.post-approval-fields details>summary{cursor:pointer;font-size:12px;color:var(--muted)}.post-destinations:not([open]){padding:12px 16px}.post-network-facebook{font-weight:700;font-size:16px}.post-approval-composer .task-composer-footer .btn{border-radius:999px}.post-approval-composer .task-composer-footer>span{display:none}.post-approval-composer .task-composer-footer{justify-content:flex-end}@media(max-width:480px){.post-priority-date{grid-template-columns:1fr}.post-approval-composer.modal{max-height:calc(100dvh - 24px)}}
+
+/* Envio para aprovação a partir do card (paridade com o painel de ações da referência). */
+.demand-approval-send{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.demand-approval-send .approval-requested{display:inline-flex;align-items:center;gap:8px;text-align:left}
+.demand-approval-send .approval-requested span{display:flex;flex-direction:column;line-height:1.15}
+.demand-approval-send .approval-requested small{font-size:11px;color:var(--muted,#667085);font-weight:500}
+.demand-approval-send-client{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.demand-approval-send-client span:last-child{display:flex;flex-direction:column}
+.demand-approval-send-client small{color:var(--muted,#667085);font-size:12px}
+.demand-approval-link-modal .ref-modal-footer{flex-wrap:wrap}
+
+/* ===== Paridade visual do modal de demanda/post (medidas da referência a 1440 × 900) ===== */
+dialog.modal.task-composer:not(.post-approval-composer){width:min(1152px,calc(100vw - 32px));height:90dvh}
+dialog.modal.task-composer>.modal-head{padding:20px 32px 8px;align-items:center}
+dialog.modal.task-composer>.modal-head h2{font-size:12px;font-weight:600;letter-spacing:.3px;color:var(--muted)}
+dialog.modal.task-composer>.modal-head .modal-head-actions{gap:6px;align-items:center}
+dialog.modal.task-composer>.modal-head .modal-head-actions>.icon-btn{width:36px;height:36px;min-height:36px;border-radius:999px;background:var(--bg3)}
+.task-head-actions{display:flex;align-items:center;gap:6px}
+.task-head-done{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;border:1px solid #2f9e62;background:transparent;color:#2f9e62;font-size:13px;font-weight:600;cursor:pointer}
+.task-head-done:hover:not(:disabled){background:color-mix(in srgb,#2f9e62 10%,transparent)}
+.task-head-done.is-done{border-color:var(--line);color:var(--text)}
+.task-head-icon{position:relative;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:999px;background:var(--bg3);color:var(--text);cursor:pointer}
+.task-head-icon input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.task-head-icon:focus-within,.task-head-done:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+dialog.modal.task-composer .task-composer-scroll{padding:0 32px 24px}
+dialog.modal.task-composer .task-composer-title{padding:0 0 12px!important;font-size:28px!important;line-height:35px;height:47px}
+dialog.modal.task-composer .task-context-bar{margin-bottom:20px;gap:6px}
+dialog.modal.task-composer .task-context-bar .task-chip,dialog.modal.task-composer .task-kind label{height:30px;min-height:30px;font-size:12px;padding:0 12px;border-radius:999px}
+dialog.modal.task-composer:not(.post-approval-composer) .task-compose-columns{grid-template-columns:minmax(0,1fr) 288px;gap:48px;align-items:start}
+dialog.modal.task-composer .task-compose-properties{padding-top:0;position:sticky;top:0}
+dialog.modal.task-composer .task-core-properties{background:#16171b;color:#f4f4f6;border-radius:28px;padding:16px;gap:4px}
+dialog.modal.task-composer .task-core-properties .task-property-trigger{min-height:36px;padding:0 12px}
+dialog.modal.task-composer .task-core-properties .task-property-trigger small{flex:0 0 92px}
+/* Ações do painel escuro: aprovação, agendamento e cronômetro */
+.task-panel-actions{display:grid;gap:8px;margin-bottom:10px}
+.task-panel-actions .demand-approval-send{display:grid;gap:8px}
+.task-panel-actions .demand-approval-send>.btn{width:100%;justify-content:center;min-height:40px;border-radius:999px;border:0;background:#26272e;color:#f4f4f6;font-weight:600}
+.task-panel-actions .demand-approval-send>.btn.primary{background:var(--accent);color:var(--accentText,#151515)}
+.task-panel-actions .demand-approval-send>.approval-requested{justify-content:flex-start;min-height:49px;background:color-mix(in srgb,#3fb56f 18%,transparent);color:#7ee2a8}
+.task-panel-actions .demand-approval-send>.approval-requested small{color:#a7d9bd}
+.task-panel-actions .demand-approval-send .error{color:#ffb4b4}
+.task-panel-timer{display:flex;align-items:center;gap:10px;min-height:53px;padding:8px 10px;border-radius:18px;background:#26272e}
+.task-panel-timer span{display:flex;flex-direction:column;line-height:1.2}
+.task-panel-timer small{font-size:11px;color:#a1a1aa}
+.task-panel-timer strong{font-size:14px;color:#f4f4f6}
+.task-panel-timer-btn{display:grid;place-items:center;width:36px;height:36px;border-radius:999px;border:0;background:var(--accent);color:#151515;cursor:pointer;flex-shrink:0}
+.task-panel-timer-btn:disabled{opacity:.5;cursor:not-allowed}
+/* Prioridade: valor e menu com pontos de cor */
+.priority-value{display:inline-flex;align-items:center;gap:6px}
+.priority-value i,.priority-menu-options i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#c9c9cf;flex-shrink:0}
+.tone-high i{background:#e5484d}.tone-medium i{background:#e2b203}.tone-low i{background:#30a46c}.tone-urgent i{background:#9f1239}.tone-none i{background:#d4d4d8}
+.priority-menu{padding:8px!important;border-radius:16px!important}
+.priority-menu-title{margin:4px 10px 6px;font-size:12px;font-weight:500;color:var(--muted)}
+.priority-menu-options{display:grid;gap:2px}
+.priority-menu-options button{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--text);font-size:13px;font-weight:600;text-align:left;cursor:pointer}
+.priority-menu-options button.tone-none{color:var(--muted);font-weight:500}
+.priority-menu-options button span{flex:1}
+.priority-menu-options button:hover,.priority-menu-options button:focus-visible,.priority-menu-options button[aria-selected=true]{background:var(--bg3);outline:0}
+.priority-menu-options button svg{color:var(--muted)}
+/* Rodapé: excluir à esquerda; fechar e salvar à direita */
+dialog.modal.task-composer .task-composer-footer{display:flex;align-items:center;gap:10px;padding:14px 32px 20px}
+dialog.modal.task-composer .task-footer-start{display:flex;align-items:center;gap:12px;margin-right:auto;min-width:0}
+dialog.modal.task-composer .task-composer-footer .btn{min-height:44px;border-radius:999px;padding:0 22px}
+@media(max-width:1000px){dialog.modal.task-composer:not(.post-approval-composer) .task-compose-columns{grid-template-columns:minmax(0,1fr);gap:20px}dialog.modal.task-composer .task-compose-properties{position:static}}
+@media(max-width:480px){dialog.modal.task-composer>.modal-head{padding:18px 20px 4px}dialog.modal.task-composer .task-composer-scroll{padding:0 20px 20px}dialog.modal.task-composer .task-composer-footer{padding:12px 20px 16px;flex-wrap:wrap}dialog.modal.task-composer .task-composer-title{font-size:22px!important}}
+
+dialog.modal.task-composer .task-head-actions .ref-trigger{width:36px;height:36px;min-height:36px;padding:0;border-radius:999px;background:var(--bg3)}
+
+.task-head-actions .task-head-done{order:0}.task-head-actions .task-head-icon{order:1}.task-head-actions .ref-action-trigger{order:2}
+
+/* Linhas do painel: valor alinhado em coluna, como na referência */
+dialog.modal.task-composer .task-core-properties .task-property-trigger small{flex:0 0 104px;font-size:13px;color:#a1a1aa}
+dialog.modal.task-composer .task-core-properties .task-property-trigger>span{margin-left:0;max-width:none;flex:1;font-size:14px;font-weight:600;color:#f4f4f6;text-align:left}
+.priority-menu-options button{font-size:14px}
+.priority-menu-options i,.priority-value i{width:10px;height:10px}
+/* Chips de contexto */
+dialog.modal.task-composer .task-context-bar{align-items:center}
+dialog.modal.task-composer .task-context-bar .task-kind{padding-right:10px;margin-right:4px;border-right:1px solid var(--line)}
+dialog.modal.task-composer .task-kind label:not(.selected){background:var(--bg3);color:var(--muted)}
+dialog.modal.task-composer .task-chip-client{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.task-chip-avatar{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;overflow:hidden;font-size:10px}
+.task-chip-avatar>*{width:20px!important;height:20px!important;font-size:10px!important}
+dialog.modal.task-composer .task-chip-icon{width:30px;padding:0!important;justify-content:center;background:transparent;border:1px solid var(--line)}
+/* Cartões da coluna esquerda */
+dialog.modal.task-composer .task-attachments-card{margin-top:24px;padding:20px 24px;border:1px solid var(--line);border-radius:28px;background:var(--bg2)}
+dialog.modal.task-composer .task-attachments-card h3{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:15px}
+dialog.modal.task-composer .task-activity-card{margin-top:24px;padding:16px 16px 20px;border-radius:28px;background:var(--bg3)}
+dialog.modal.task-composer .task-activity-card .task-editor-tabs{margin:0 0 12px;border:0;padding:0;display:flex;gap:4px}
+dialog.modal.task-composer .task-activity-card .task-editor-tabs button{border:0;border-radius:999px;background:transparent;min-height:36px;padding:0 16px;color:var(--muted);font-weight:500}
+dialog.modal.task-composer .task-activity-card .task-editor-tabs [aria-selected=true]{background:var(--accent);color:var(--accentText,#151515)}
+dialog.modal.task-composer .task-activity-card .task-editor-panel{background:var(--bg2);border-radius:20px;padding:16px}
+.task-comment-form{display:grid;gap:10px;margin-top:10px}
+.task-comment-form textarea{width:100%}
+.task-comment-form .btn{justify-self:end}
+dialog.modal.task-composer .task-compose-content>.task-checklist{margin-top:24px}
+/* Card do cliente abaixo do painel escuro */
+.task-portal-card{margin-top:12px;padding:8px 16px;border-radius:24px;background:var(--bg3);display:grid}
+.task-switch-row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;cursor:pointer}
+.task-switch-row+.task-switch-row{border-top:1px solid var(--line)}
+.task-switch-row>span{flex:1;display:grid;gap:4px}
+.task-switch-row strong{font-size:14px}
+.task-switch-row small{font-size:12px;line-height:1.5;color:var(--muted)}
+.task-switch-row input[role=switch]{appearance:none;-webkit-appearance:none;flex-shrink:0;width:40px;height:24px;border-radius:999px;background:#d4d4d8;position:relative;cursor:pointer;margin-top:2px;transition:background .15s}
+.task-switch-row input[role=switch]::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003;transition:transform .15s}
+.task-switch-row input[role=switch]:checked{background:var(--accent)}
+.task-switch-row input[role=switch]:checked::after{transform:translateX(16px)}
+.task-switch-row input[role=switch]:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.task-ask-field{display:grid;gap:6px;padding:0 0 12px;font-size:12px}
+.task-move-modal .ref-modal-body{display:grid;gap:12px}
+dialog.modal.task-composer .task-core-properties .ref-trigger.task-property-trigger,dialog.modal.task-composer .task-core-properties>*{width:100%;max-width:none}
+dialog.modal.task-composer .task-core-properties .task-property-trigger>span{overflow:visible;white-space:nowrap}
+.task-panel-actions .demand-approval-send>.approval-requested.is-approved{background:color-mix(in srgb,#3fb56f 18%,transparent);color:#7ee2a8}
+dialog.modal.task-composer .task-attachments-card .file-label{background:transparent!important;padding:6px 4px!important;font-weight:600;color:var(--text)}
+dialog.modal.task-composer .task-attachments-card .file-label::before{content:"+";font-size:16px;line-height:1;margin-right:2px}
+
+/* Correções do print do usuário (viewport ~1260): o painel não pode crescer além de 288 px */
+dialog.modal.task-composer .task-core-properties{grid-template-columns:minmax(0,1fr);overflow:hidden}
+dialog.modal.task-composer .task-core-properties *{box-sizing:border-box}
+dialog.modal.task-composer .task-core-properties>*,dialog.modal.task-composer .task-core-properties .ref-trigger.task-property-trigger{min-width:0;width:100%;max-width:100%}
+dialog.modal.task-composer .task-core-properties .task-property-trigger>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+dialog.modal.task-composer .task-core-properties .task-property-trigger small{flex:0 0 96px}
+/* "Aprovar pela agência" vem antes do envio, como na referência */
+.task-panel-actions .demand-approval-send>.btn:not(.primary):not(.approval-requested){order:-1}
+.task-panel-actions .demand-approval-send>.error{order:9}
+/* Anexos: ícone separado do nome */
+dialog.modal.task-composer .task-attachments-card .row{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+dialog.modal.task-composer .task-attachments-card .attachment{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:var(--bg3);color:var(--text);font-size:13px;max-width:100%;overflow-wrap:anywhere}
+/* Foco por teclado com a cor do sistema, não o roxo padrão do navegador */
+dialog.modal.task-composer button:focus-visible,dialog.modal.task-composer [role=tab]:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+
+/* Rodada 3 (Neo, 1260 px, mesma demanda): títulos com ícone em círculo, chips com divisórias, painel, abas, comentário, rodapé */
+dialog.modal.task-composer .task-compose-content h3,dialog.modal.task-composer .task-attachments-card h3{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--text);margin:0 0 10px}
+.task-section-icon{display:inline-grid;place-items:center;flex:0 0 24px;width:24px;height:24px;border-radius:999px;background:var(--bg3,#f1f1f3);color:var(--muted)}
+.task-section-icon.is-white{background:var(--bg2,#fff)}
+dialog.modal.task-composer .task-context-bar{gap:18px}
+dialog.modal.task-composer .task-context-bar>*{position:relative}
+dialog.modal.task-composer .task-context-bar>*+*::before{content:"";position:absolute;left:-9.5px;top:50%;width:1px;height:14px;margin-top:-7px;background:var(--line)}
+dialog.modal.task-composer .task-context-bar .task-kind{border-right:0;padding-right:0;margin-right:0;gap:6px}
+dialog.modal.task-composer .task-context-bar .task-chip,dialog.modal.task-composer .task-kind label{font-weight:600}
+dialog.modal.task-composer .task-context-bar .task-chip:not(.task-chip-client){color:var(--muted)}
+dialog.modal.task-composer .task-chip-avatar{width:22px;height:22px}
+.task-panel-actions .demand-approval-send>.btn:not(.primary):not(.approval-requested){order:0}
+.task-panel-actions .demand-approval-send>.agency-approve{order:-1}
+.task-panel-actions .demand-approval-send>.btn{font-size:14px;padding:10px 16px}
+.task-panel-actions .demand-approval-send>.approval-requested{gap:12px;padding:8px 12px;font-size:12px;font-weight:700}
+.task-panel-actions .demand-approval-send>.approval-requested>span:not(.approval-status-icon){flex:1;min-width:0;gap:2px}
+.task-panel-actions .demand-approval-send>.approval-requested.is-approved{color:#3fb56f}
+.task-panel-actions .demand-approval-send>.approval-requested small{color:#a5a9b3;font-weight:400}
+.approval-status-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:999px;background:color-mix(in srgb,currentColor 25%,transparent)}
+.approval-status-go{flex:0 0 auto;opacity:.8}
+dialog.modal.task-composer .task-core-properties .task-property-trigger small{flex:0 0 112px;font-size:12px;font-weight:500;color:#a5a9b3}
+dialog.modal.task-composer .task-core-properties .task-property-trigger>span{font-size:14px;font-weight:600}
+.task-activity-head{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+dialog.modal.task-composer .task-activity-card .task-activity-head .task-editor-tabs{margin:0}
+dialog.modal.task-composer .task-activity-card .task-editor-tabs button{min-height:32px;font-size:13px;font-weight:600;color:#63636b}
+dialog.modal.task-composer .task-activity-card .task-editor-tabs [aria-selected=true]{color:var(--accentText,#151515)}
+dialog.modal.task-composer .task-activity-card .task-editor-panel{background:transparent;padding:0}
+.task-comment-form{position:relative;display:block;margin:0 0 10px;padding:16px 16px 56px;border-radius:20px;background:var(--bg2,#fff)}
+.task-comment-form textarea{width:100%;border:0;background:transparent;resize:vertical;min-height:44px;padding:0;font-size:14px;box-shadow:none}
+.task-comment-form textarea:focus{outline:none}
+.task-comment-form:focus-within{box-shadow:0 0 0 2px var(--text)}
+.task-comment-send{position:absolute;right:12px;bottom:12px;display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:999px;background:var(--accent);color:var(--accentText,#151515);cursor:pointer}
+.task-comment-send:disabled{opacity:.45;cursor:default}
+.task-comments-empty{display:flex;align-items:center;gap:6px;margin:4px 0 0;font-size:12px;color:var(--muted)}
+dialog.modal.task-composer .task-activity-card .comment{background:var(--bg2,#fff);border-radius:16px;padding:12px 14px;margin:0 0 8px}
+.task-switch-row>.task-switch-icon{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:999px;background:var(--bg2,#fff);color:var(--muted)}
+.task-switch-row strong{font-weight:600;color:var(--text);line-height:1.4}
+.task-switch-row>span:not(.task-switch-icon){padding-top:3px}
+dialog.modal.task-composer .task-composer-footer .btn{min-height:42px;padding:0 20px;font-size:14px;font-weight:600}
+dialog.modal.task-composer .task-composer-footer .btn.primary{min-height:44px;padding:0 24px}
+dialog.modal.task-composer .task-composer-footer .task-delete-btn{background:transparent;color:#d0342c;border:1px solid color-mix(in srgb,#d0342c 40%,transparent)}
+.demand-approval-send .approval-requested>.approval-status-icon{display:grid;place-items:center;flex-direction:row}
+.task-comment-form textarea{resize:none}
+dialog.modal.task-composer .task-compose-content>.task-checklist{margin-top:24px;padding:20px 24px;border:1px solid var(--line);border-radius:28px;background:var(--bg2,#fff)}
+dialog.modal.task-composer .task-checklists-tools{display:flex;flex-wrap:wrap;gap:4px}
+dialog.modal.task-composer .task-checklists-tools .btn{min-height:28px;padding:6px 10px;border:0;background:transparent;font-size:12px;font-weight:600;color:#63636b}
+dialog.modal.task-composer .task-checklists-tools .btn:first-child{color:var(--accent-strong,#d97f06)}
+dialog.modal.task-composer .task-checklists-tools .btn:hover:not(:disabled){background:var(--bg3)}
+.task-delete-icon{display:none}
+/* Celular (referência a 390 px): folha inferior de largura total, ações no topo, chips e barra de formatação em uma linha */
+@media(max-width:480px){
+dialog.modal.task-composer{width:100vw!important;max-width:100vw!important;height:calc(100dvh - 12px)!important;max-height:calc(100dvh - 12px)!important;margin:12px 0 0!important;inset:auto 0 0 0;border-radius:28px 28px 0 0!important}
+dialog.modal.task-composer::before{content:"";position:absolute;top:6px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:999px;background:var(--line);z-index:2}
+dialog.modal.task-composer>.modal-head{padding:20px 20px 4px}
+dialog.modal.task-composer .task-head-done{width:36px;min-width:36px;padding:0;justify-content:center;font-size:0;gap:0}
+dialog.modal.task-composer .task-composer-footer{order:-1;flex-wrap:nowrap;padding:4px 20px 8px!important;margin:0!important;border-top:0}
+dialog.modal.task-composer .task-footer-start>.small{display:none}
+dialog.modal.task-composer .task-composer-footer .task-delete-btn{width:36px;min-width:36px;min-height:36px;padding:0;justify-content:center;border:0;background:#d0342c;color:#fff}
+dialog.modal.task-composer .task-composer-footer .task-delete-btn>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+dialog.modal.task-composer .task-delete-icon{display:block}
+dialog.modal.task-composer .task-composer-footer .btn:not(.task-delete-btn){min-height:36px;padding:0 18px;font-size:13px}
+dialog.modal.task-composer .task-context-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:0 0 6px}
+dialog.modal.task-composer .task-context-bar>*{flex:0 0 auto}
+dialog.modal.task-composer .task-context-bar .task-kind{flex-wrap:nowrap}
+dialog.modal.task-composer .rich-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+dialog.modal.task-composer .rich-tools>*{flex:0 0 auto}
+dialog.modal.task-composer .task-activity-head{overflow-x:auto;scrollbar-width:none}
+dialog.modal.task-composer>.modal-head{order:-2}
+dialog.modal.task-composer .task-activity-head .task-editor-tabs{flex-wrap:nowrap}
+dialog.modal.task-composer .task-activity-head .task-editor-tabs button{flex:0 0 auto}
+}
+/* Modal de demandas — paridade medida a 1440/768/390 (rodapé de borda a borda, Visível para o cliente, alça no celular) */
+dialog.modal.task-composer>.task-composer-footer{margin:0!important;width:auto;padding:16px 32px 24px;border-top:1px solid #d1d1d6;background:#fff}
+.task-save-state{display:inline-flex;align-items:center;gap:6px;font-size:12px}
+html:has(dialog.task-composer[open]){overflow:hidden}
+.task-head-done:not(.is-done){border-color:color-mix(in srgb,#2d7d46 45%,transparent);color:#2d7d46}
+.task-switch-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;column-gap:10px;row-gap:8px;align-items:center}
+.task-switch-row>span:not(.task-switch-icon){display:contents}
+.task-switch-row>.task-switch-icon{grid-column:1;grid-row:1}
+.task-switch-row strong{grid-column:2;grid-row:1;font-size:14px;font-weight:600}
+.task-switch-row>input[role=switch]{grid-column:3;grid-row:1;margin-top:0}
+.task-switch-row small{grid-column:1/-1;grid-row:2;line-height:1.65}
+@media(max-width:480px){dialog.modal.task-composer::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:999px;background:#d1d1d6;z-index:3}dialog.modal.task-composer>.task-composer-footer{padding:12px 20px}}
+html:has(dialog.task-composer[open]){scrollbar-gutter:auto}
+@media(max-width:480px){dialog.modal.task-composer>.task-composer-footer{border-top:0;background:transparent}}
+
+/* Arte pronta + Anexos da equipe (referência: grupos com Arquivo e Link, nota laranja) */
+.task-attachments-card{display:flex;flex-direction:column;gap:16px}
+.task-attach-group{display:flex;flex-direction:column;gap:10px}
+.task-attach-group>h3{display:flex;align-items:center;gap:10px;margin:0;font-size:15px;font-weight:600}
+.task-section-icon.is-final{background:#1d9bf0;color:#fff;border-radius:999px}
+.task-attach-list{display:flex;flex-wrap:wrap;gap:8px}
+.task-attach-list .attachment{display:inline-flex;align-items:center;gap:6px}
+.task-attach-actions{display:flex;flex-wrap:wrap;gap:4px}
+.task-attach-action{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:#3f3f46;font-size:13px;font-weight:500;cursor:pointer}
+.task-attach-action:hover{background:#f1f1f3}.task-attach-action input[type=file]{display:none}
+.task-attach-action:disabled{opacity:.5;cursor:not-allowed}
+.task-attach-link-form{display:flex;gap:8px}.task-attach-link-form input{flex:1;min-width:0;min-height:38px;padding:0 16px;border:1px solid #e2e2e6;border-radius:999px;background:#f1f1f3;font-size:13px}.task-attach-link-form .btn{min-height:38px;border-radius:999px}
+.task-attach-note{display:flex;align-items:center;gap:8px;margin:0;padding:8px 14px;border-radius:999px;background:#f1f1f3;font-size:12px;color:#3f3f46}.task-attach-note svg{flex-shrink:0;color:#fff;background:var(--accent);border-radius:999px;padding:2px;box-sizing:content-box}
+.task-attach-divider{margin:0;border:0;border-top:1px solid #e2e2e6}
+@media(max-width:480px){.task-attach-note{border-radius:16px;align-items:flex-start}}
+
+.task-attach-list .attachment.is-pending{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:999px;background:#f1f1f3;font-size:12px}
+.task-attach-list .attachment.is-pending .icon-btn{width:24px;height:24px;min-height:24px}
+@media(max-width:480px){.task-attachments-card{padding:16px!important;gap:12px}.task-attach-group{gap:8px}}
+.rich-editable.is-empty::before{content:attr(data-placeholder);color:#97979f;pointer-events:none;position:absolute}
+.rich-editable.is-empty{position:relative}
+dialog.modal.task-composer .task-compose-columns{column-gap:28px}
+@media(min-width:900px){dialog.modal.task-composer .task-compose-columns{gap:28px!important;grid-template-columns:minmax(0,1fr) 288px!important}}
+dialog.modal.task-composer input[aria-label="Título da demanda"]:focus{outline:none!important;box-shadow:none!important;border-color:transparent!important}
+@media(min-width:481px){dialog.modal.task-composer.new-task-composer{height:auto!important;max-height:calc(100dvh - 90px)}}
+@media(min-width:481px){dialog.modal.task-composer.new-task-composer>.task-composer-scroll{flex:0 1 auto;padding-bottom:24px!important}dialog.modal.task-composer.new-task-composer .task-compose-columns,dialog.modal.task-composer.new-task-composer form{min-height:0!important}}
+@media(min-width:481px){dialog.modal.task-composer.new-task-composer{height:fit-content!important}}
+@media(min-width:481px){dialog.modal.task-composer.new-task-composer{max-height:90dvh}}
+.task-attach-note{font-size:11px}
+@media(max-width:899px){dialog.modal.task-composer .task-compose-properties{border-top:0!important}}
+@media(min-width:481px){.task-attachments-card{padding:20px!important}}
+@media(max-width:480px){dialog.modal.task-composer .task-composer-title{margin-top:8px!important}}
+
+/* Novo post (aprovação) — medidas da referência: modal padrão de 576 px, título 20/600 com destaque,
+   anexos em blocos de 80 px no topo, campos de 42 px, forma de aprovação segmentada e dicas de 12 px. */
+dialog.modal.task-composer.post-approval-composer{max-height:90dvh}
+dialog.modal.task-composer.post-approval-composer>.modal-head{padding:32px 32px 20px}
+dialog.modal.task-composer.post-approval-composer>.modal-head h2{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.025em;color:var(--text);text-transform:none}
+.post-approval-fields.is-compact{display:flex;flex-direction:column;gap:16px}
+.post-approval-fields.is-compact :is(h3,legend){margin:0 0 6px;padding-left:6px;font-size:13px;font-weight:500;line-height:20px;color:var(--muted)}
+.post-media-field{display:grid;gap:6px}
+.post-media-field>.field-label{padding-left:6px;font-size:13px;font-weight:500;line-height:20px;color:var(--muted)}
+.post-media-tiles{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.post-media-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:80px;height:80px;padding:0;border-radius:16px;background:var(--bg3);border:0;color:var(--muted);font-size:10px;font-weight:600;cursor:pointer}
+.post-media-tile.is-upload{background:repeating-linear-gradient(135deg,var(--bg3) 0 6px,#e8e8ec 6px 7px);border:1px dashed #d1d1d6}
+.post-media-tile>span{display:inline-flex;align-items:center;gap:3px;color:var(--text);font-size:10px;font-weight:600}
+.post-media-tile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.post-media-tile:focus-within,.post-media-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.post-media-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0;padding:4px 6px 4px 12px;border-radius:999px;background:var(--bg3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.post-media-chip .icon-btn{width:24px;height:24px;min-height:24px;flex-shrink:0}
+.post-field-hint{display:block;margin-top:0;font-size:12px;line-height:16px;font-weight:400;color:var(--muted-2);text-indent:0}
+.post-approval-fields.is-compact .post-priority-date{gap:16px}
+.post-approval-fields.is-compact .post-priority-date>label{display:grid;gap:6px;align-content:start}
+.post-approval-fields.is-compact .post-network-summary [role=group]{display:flex;flex-wrap:wrap;gap:6px}
+.post-approval-fields.is-compact .post-network-chip{height:36px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:500;gap:6px}
+.post-approval-fields.is-compact .post-network-summary>small{display:block;margin-top:6px;font-size:12px;color:var(--muted-2)}
+.post-approval-fields.is-compact .post-review-mode{display:grid;gap:6px}
+.post-approval-fields.is-compact .post-review-mode legend{margin-bottom:6px}
+.post-approval-fields.is-compact .approval-decisions{display:inline-flex;width:max-content;max-width:100%;gap:4px;padding:4px;border-radius:999px;background:var(--bg3)}
+.post-approval-fields.is-compact .approval-decisions>label{position:relative;display:flex;align-items:center;justify-content:center;min-width:137px;height:40px;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;box-shadow:none}
+.post-approval-fields.is-compact .approval-decisions>label.selected{background:var(--accent);color:#111}
+.post-approval-fields.is-compact .approval-decisions>label>input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.post-approval-fields.is-compact .post-caption-field{display:grid;gap:6px}
+.post-approval-fields.is-compact .post-caption-field>label{padding-left:6px;font-size:13px;font-weight:500;line-height:20px;color:var(--muted)}
+.post-approval-fields.is-compact .post-caption-field>p.small.muted{margin:0;font-size:12px;line-height:16px;color:var(--muted-2)}
+.post-approval-fields.is-compact .post-caption-template-trigger{justify-self:start;height:28px;min-height:28px;padding:0 12px;font-size:12px;font-weight:600;border-radius:999px;background:var(--bg3);border:0}
+@media(max-width:639px){dialog.modal.task-composer.post-approval-composer>.modal-head{padding:20px 20px 12px}dialog.modal.task-composer.post-approval-composer>.modal-head h2{font-size:18px}.post-approval-fields.is-compact .approval-decisions{display:flex;width:100%}.post-approval-fields.is-compact .approval-decisions>label{flex:1;min-width:0}}
+
+/* Barra do editor e legenda do post — grupos e medidas da referência (botões 28 × 32, divisórias de 16 px),
+   nota de mídia dentro da caixa, "Salvar como padrão", aviso de aprovação e contadores 5000 / Instagram 2200. */
+.rich-tools .rich-sep{flex:0 0 1px;align-self:center;width:1px;height:16px;margin:0 3px;background:#d1d1d6}
+.rich-tools .rich-link-slot{display:contents}
+dialog.modal.task-composer .rich-tools .btn{width:28px;height:32px;min-height:32px;padding:0;display:grid;place-items:center}
+.caption-editor{position:relative}
+.caption-editor.has-media-note textarea{padding-bottom:34px}
+.caption-media-note{position:absolute;left:12px;right:12px;bottom:10px;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:var(--muted-2);pointer-events:none}
+.caption-block{display:grid;gap:10px}
+.caption-save-default{justify-self:start;height:32px;min-height:32px;padding:0 14px;border:0;border-radius:999px;background:var(--bg3);font-size:12px;font-weight:600}
+.caption-foot{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.caption-notice{display:flex;align-items:center;gap:8px;margin:0;padding:6px 14px 6px 6px;border-radius:999px;background:var(--bg3);font-size:11px;font-weight:500;color:var(--muted)}
+.caption-notice>svg{flex-shrink:0;width:18px;height:18px;padding:3px;border-radius:50%;background:var(--accent);color:#111}
+.caption-counters{display:grid;justify-items:end;gap:2px;font-size:11px;color:var(--muted-2);white-space:nowrap}
+.caption-counters .is-over{color:#c9322d;font-weight:600}
+@media(max-width:639px){.caption-foot{flex-direction:column}.caption-counters{justify-items:start;grid-auto-flow:column;gap:12px}}
+/* Painel e anexos do modal de demandas: valores vazios mais claros; Arquivo, Link e Google Drive em 13/600; legenda sem alça */
+dialog.modal.task-composer .task-compose-properties [data-empty],dialog.modal.task-composer .task-compose-properties .priority-value.tone-none{font-weight:500;color:#a5a9b3}
+dialog.modal.task-composer .task-attach-action{font-weight:600}
+dialog.modal.task-composer .task-attach-action.is-drive svg{flex-shrink:0}
+dialog.modal.task-composer .caption-editor textarea{resize:none}
+.caption-notice{flex:1;min-width:0}
+.caption-counters small{font-size:11px}
+dialog.modal.task-composer .task-kind-options :is(label,button):focus:not(:focus-visible),dialog.modal.task-composer .task-kind-options :focus-within:not(:has(:focus-visible)){outline:none;box-shadow:none}

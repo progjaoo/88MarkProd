@@ -53,6 +53,8 @@ CREATE TABLE IF NOT EXISTS attachments(
  id uuid PRIMARY KEY, resource text NOT NULL, record_id uuid NOT NULL, user_id uuid NOT NULL REFERENCES users(id),
  name text NOT NULL, filename text NOT NULL, mime text NOT NULL, size integer NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE attachments ADD COLUMN IF NOT EXISTS role text NOT NULL DEFAULT 'team';
+ALTER TABLE attachments ADD COLUMN IF NOT EXISTS url text;
 CREATE TABLE IF NOT EXISTS drive_folders(
  id uuid PRIMARY KEY, name text NOT NULL CHECK(length(name) BETWEEN 1 AND 180),
  parent_id uuid REFERENCES drive_folders(id) ON DELETE RESTRICT, client_id uuid,

@@ -33,10 +33,10 @@ export default function Home(){
  const groups=Object.entries(open.reduce((out:Record<string,number>,t)=>{out[t.column||'Sem coluna']=(out[t.column||'Sem coluna']||0)+1;return out;},{}));
  const can=(resource:string)=>data.canResource(resource);
  const metrics=[
- {label:'Clientes ativos',value:activeClients.length,note:newClients.length?newClients.length+' novos em '+monthName:'Sem novos clientes neste mês',path:'clientes',icon:Users,show:can('clients')},
- {label:'Equipe',value:people.length,note:people.filter(u=>u.role==='admin').length+' administradores',path:'configuracoes?aba=Equipe',icon:Users,show:data.canCapability('users')},
- {label:'Demandas abertas',value:open.length,note:late.length?late.length+' fora do prazo':'Nenhum prazo vencido',path:'demandas',icon:KanbanSquare,show:can('tasks')},
- {label:'Aprovações pendentes',value:pending.length,note:pending.length?'Aguardando resposta do cliente':'Todas as respostas em dia',path:'aprovacoes',icon:ClipboardCheck,show:data.canCapability('approval')},
+ {label:'Clientes ativos',value:activeClients.length,note:newClients.length?'+'+newClients.length+(newClients.length===1?' novo em ':' novos em ')+monthName:'Sem novos clientes neste mês',path:'clientes',icon:Users,show:can('clients')},
+ {label:'Equipe',value:people.length,note:(n=>n+(n===1?' administrador':' administradores'))(people.filter(u=>u.role==='admin').length),path:'configuracoes?aba=Equipe',icon:Users,show:data.canCapability('users')},
+ {label:'Demandas abertas',value:open.length,note:late.length?late.length+(late.length===1?' atrasada':' atrasadas'):'Nenhuma atrasada',path:'demandas',icon:KanbanSquare,show:can('tasks')},
+ {label:'Aprovações pendentes',value:pending.length,note:pending.length?'Aguardando resposta do cliente':'Nada esperando o cliente',path:'aprovacoes',icon:ClipboardCheck,show:data.canCapability('approval')},
  {label:'Propostas em aberto',value:proposals.length,note:proposals.length?'Acompanhe as negociações':'Sem negociação pendente',path:'propostas',icon:FileText,show:can('proposals')},
  {label:'Contratos ativos',value:contracts.length,note:contracts.length?'Serviços contratados':'Sem contrato ativo',path:'contratos',icon:ScrollText,show:can('contracts')},
  {label:'Resultado de '+monthName,value:money(income-expense),note:'Receitas '+money(income)+' · Despesas '+money(expense),path:'financeiro',icon:Wallet,show:data.canCapability('finance')},

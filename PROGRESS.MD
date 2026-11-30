@@ -24,6 +24,152 @@ Validação: /api/health retornou status ok/database connected; sessão inicial,
 
 Incluído docs/SOCIAL_MEDIA_CONTEXTO_IMPLEMENTACAO.md no pacote, com links no índice e no guia de integrações. Preservado o levantamento original e acrescentada nota sobre a data, o caráter de planejamento e a diferença entre publicação observada na referência e integração efetiva do 88MarkPro. Capturas e mídia citadas continuam fora do pacote público. Validar links locais e atualizar manifesto da entrega; nenhuma integração nova foi implementada nesta alteração documental.
 
+## 2026-11-30 · PAR-13 · Comunicação, QA das Demandas e Nova atividade
+
+**Estado: implementado, medido e retestado; suíte integrada aprovada.** Perfis: UX/UI, Frontend, Backend e QA.
+
+- Comunicação: cabeçalho, abas, busca, filtros e vazios iguais à referência; Nova conversa (Direta/Setor) e Novo grupo (tipo, cor, ícone, pessoas).
+- Demandas: modal com barra do editor em grupos, Legenda com contadores e Salvar como padrão, Google Drive nos anexos, painel sem Quadro e Postagem "Sem data", rodapé "Salvo às"; quadro com barra em uma linha e "+" redondo; cards sem borda, com selo de aprovação e rodapé com prazo.
+- QA com uma demanda normal e um post fictícios no local.
+- Nova atividade: ícone, vários clientes e convidados por e-mail (só registrados).
+- Referência: um clique acidental mudou a prioridade de um card fictício para Média; foi devolvida para vazio em seguida.
+- Validação: build aprovado; `.\scripts\test.ps1` com 219 aprovados e 0 falhas (teste novo de atividade e grupo); `npm run check:package` sem achados; 768 e 390 sem rolagem horizontal.
+- Pendências: contagem de comentários no card; Selecionar e Power-ups do quadro; foto do grupo; card de post comparado com post fictício criado na referência (selo "Post" adicionado).
+
+## 2026-11-28 · PAR-12 · Revisão dos modais, Metas do mês, pastas e lixeira, Social
+
+**Estado: implementado, medido e retestado; suíte integrada aprovada.** Perfis: UX/UI, Frontend, Backend e QA.
+
+- Modais: casca única medida na referência (cabeçalho, campos, rodapé e folha inferior no celular) aplicada a todos; Novo post, Novo pedido de mídia, Lançamento, Contrato já assinado, Nova ideia e Comunicação ajustados; Importar clientes e Personalizar o Meu Dia criados.
+- Financeiro: cartão Metas do mês e meta mensal em campo de valor na categoria.
+- Funil e Mapa Mental: Nova pasta com cor e filtro por pasta; Lixeira do Funil com restaurar e excluir de vez.
+- Social: Contas, Adicionar nova conta, seções Agendamentos/Agendados/Métricas, filtros e Lista/Calendário/Quadro.
+- Servidor (local, aditivo): recurso de pastas, campo `trashedAt` e Threads nas redes do post.
+- Validação: build aprovado; `.\scripts\test.ps1` com 218 aprovados e 0 falhas (teste novo de pastas, lixeira e Threads); `npm run check:package` sem achados; 1440/768/390 medidos.
+- Fonte Geist (`@fontsource-variable/geist` 5.3.0, OFL) instalada com autorização e servida pelo app; larguras dos botões iguais à referência; suíte com 218 aprovados após a troca.
+- Pendências: Nova atividade sem ícone, vários clientes e convidados; Liberar a área do cliente no contrato já assinado.
+
+## 2026-11-28 · PAR-11 · Configurações: Modelos e Integrações
+
+**Estado: implementado, medido e retestado; suíte integrada aprovada.** Perfis: UX/UI, Frontend e QA.
+
+- Modelos: grade de cards igual à referência em Contratos, Propostas e Quadros; "Novo modelo" na linha das abas; aviso de dados da agência incompletos; "Adicionar modelos prontos" no estado vazio; exclusão com confirmação.
+- Integrações: busca, filtro por categoria, grupos com contagem e cards com selo e botão de largura total.
+- Validação: build aprovado; `.\scripts\test.ps1` com 217 aprovados e 0 falhas; `npm run check:package` sem achados; 1440/768/390 medidos sem rolagem horizontal.
+- Pendências: Modelo guiado, filtro Prestador e integrações de IA.
+
+## 2026-11-28 · PAR-10 · Proposta pública, modal de demandas e sidebar
+
+**Estado: implementado, medido e retestado; suíte integrada aprovada.** Perfis: UX/UI, Frontend, Backend e QA.
+
+- Proposta pública refeita conforme a referência (proposta fictícia criada lá com autorização, sem envio).
+- Modal de demandas: rodapé, larguras e alturas idênticas a 1440/768/390; bloco "Arte pronta" com arquivo ou link, também na nova demanda; a aprovação envia só a arte pronta quando houver; foco no título; texto de exemplo na descrição.
+- Sidebar: logo, cartão do usuário, saudação por horário, divisória, itens e trilho de ícones de 768 a 1023 iguais à referência.
+- Banco local: colunas aditivas `attachments.role` e `attachments.url`.
+- Validação: build aprovado; `.\scripts\test.ps1` com 217 aprovados e 0 falhas (teste novo de arte pronta e links); `npm run check:package` sem achados; replica-diff no modal novo: 86,7 (1440), 80,8 (768), 59,0 (390).
+- Pendências: Google Drive no modal, menção com @, Maestro e Tutoriais na sidebar.
+
+## 2026-11-28 · PAR-09 · Lote 5: portal, detalhe do cliente e equipe
+
+**Estado: implementado, medido e retestado; suíte integrada aprovada.** Perfis: UX/UI, Frontend e QA.
+
+- Login do portal refeito conforme a referência (aberta no navegador embutido, com cookies separados do Neo); detalhe do cliente com cards, blocos e grade da referência; Equipe → Usuários com subabas, contadores e colunas Setor e Cargo.
+- Defeito corrigido: na Equipe, a 390 px, o rótulo oculto da coluna Ações alargava a página para 603 px.
+- Validação: build aprovado; `.\scripts\test.ps1` com 216 aprovados e 0 falhas; `npm run check:package` sem achados; 390 e 768 px sem rolagem horizontal nas três telas.
+- Pendências: páginas públicas da referência (sem dados publicados), campos Tempo de casa, Aniversário e Último acesso, "Adicionar outra" mensalidade.
+
+## 2026-11-27 · PAR-08 · Lote 4: Comercial e demais telas da agência
+
+**Estado: implementado, medido no Neo e retestado; suíte integrada aprovada.** Perfis: UX/UI, Frontend e QA.
+
+- Comercial (abas com "Mais", filtros em linha, meta, resumo, colunas) e Nova oportunidade; Início (concordância); Meu Dia; quadro de Demandas (card com cliente, colunas até o pé); Aprovação (abas com ícone, vazio em card); Funil, Mapa Mental e Social (cabeçalho e vazio); Plano de Mídia (três cards); Comunicação (painéis separados); Configurações → Perfil e Empresa (placeholders e dicas).
+- Defeitos corrigidos: filtros empilhados (seletor global com 100% de largura); "1 novos"/"1 administradores"; título do vazio da Comunicação invisível.
+- Validação: build aprovado; `.\scripts\test.ps1` com 216 aprovados e 0 falhas; Neo a 390 px sem rolagem horizontal em dez telas. Dado fictício criado: uma oportunidade de R$ 1.200.
+- Pendências: pastas e lixeira (Funil/Mapa Mental), abas do Social (dependem da integração), páginas públicas e portal na referência (exigem perfil de navegador separado).
+
+## 2026-11-27 · PAR-07 · Lote 3 de paridade visual (Neo reconectado)
+
+**Estado: implementado, medido e retestado no Neo; suíte integrada aprovada.** Perfis: UX/UI, Frontend e QA.
+
+- Print do usuário retestado a 1260: painel dentro dos 288 px, Postagem só em Post. Nova rodada no modal: títulos com ícone em círculo, chips com divisórias, status antes de "Pedir nova aprovação", abas e compositor de comentário da referência, rodapé 14px/600, "Aguardando informação do cliente"; no celular, folha inferior com ações no topo.
+- Contratos (CON-VIS-01) e Novo contrato (CON-VIS-02); Financeiro (ordem dos botões, data, saudação, resultado zero) e Novo lançamento; Novo cliente; Nova atividade (rolagem interna, rodapé fixo, Dia/Início/Fim em linha, Repetir em card); editor de proposta (título, seções numeradas, Título e Número em linha).
+- Padrões globais: cabeçalho das páginas 40px/300 e botão principal de 44 px; modais com rodapé em pílula, rótulos 13px/500, margem 32 e foco automático.
+- Defeitos corrigidos: saudação do Financeiro fixa em "Bom dia"; resultado zero exibido como positivo; foco automático dos modais perdido no `showModal`.
+- Validação: build aprovado; `.\scripts\test.ps1` com 216 aprovados e 0 falhas; Neo a 390/768 sem rolagem horizontal em todas as telas alteradas; dados fictícios criados: um lançamento de R$ 150 e uma atividade semanal.
+- Lacunas: FIN-02, FIN-03, AG-08, além das anteriores. **Próximo ID: COM-VIS-01 (Comercial).**
+
+## 2026-11-27 · PAR-06 · CON-VIS-01 e correções do print do modal
+
+**Estado: corrigido no código, contêiner reconstruído e suíte aprovada (216/216); reteste visual pendente porque o BrowserOS Neo está desconectado (conexão recusada).**
+
+- Contratos: card escuro com o valor assinado e os clientes com contrato, contadores 3 × 2 com ícones, filtros ocultos sem contratos e estado vazio em círculo.
+- Modal de demanda (print do usuário a ~1260 px): o painel escuro transbordava porque o valor da propriedade não quebrava linha. Agora a coluna é limitada (`minmax(0,1fr)`), o valor vira reticências e o conteúdo fica dentro dos 288 px.
+- Modal de demanda: Postagem aparece só em Post; "Aprovar pela agência" vem antes do envio; o rótulo é "Enviar post para aprovação" em Post; o anexo tem ícone separado do nome; o foco usa a cor do sistema.
+- Nova atividade: Repetir, Repetir até e Local ficam visíveis, como na referência.
+- Novo cliente: os grupos de cor e de segmento têm nome acessível.
+- **Próximo passo:** reconectar o Neo, repetir o print a 1260/1440/768/390 e continuar a revisão de todos os modais (Novo cliente, Nova atividade, Nova proposta, Novo contrato, Comercial e Financeiro).
+
+## 2026-11-27 · PAR-05 · PROPFLOW-01 retomado com critério visual
+
+**Estado: lista e editor de Propostas ajustados; fluxo local verificado.** Perfis: UX/UI, Frontend e QA.
+
+- Lista: card escuro com valor em aberto, contadores 3 × 2 com ícones, título da lista fora do card e modelos no fim.
+- Editor: "Modelo e cliente" antes de "Dados da proposta"; o campo de número ganhou nome acessível.
+- Fluxo local: link gerado (Enviada) → página pública → aceite com nome → "Aceita" e contadores atualizados.
+- Lacunas: pagamento embutido, "Enviar sem contrato", atalhos de observações; aceite na referência não exercitado.
+- Validação: build aprovado; `.\scripts\test.ps1` com 216 aprovados e 0 falhas; `check:package` aprovado. **Próximo ID: CON-VIS-01.**
+
+## 2026-11-27 · PAR-04 · Paridade visual global — primeiro lote (prints 1 a 6)
+
+**Estado: implementado, medido e retestado localmente.** Perfis: UX/UI, Frontend, Backend e QA. Critério da tarefa visual: aceite visual registrado separadamente do funcional.
+
+- Modal de demanda/post: cabeçalho compacto, painel escuro com aprovação e cronômetro, cards de anexos/abas/cliente, rodapé à esquerda/direita e menu "…" com Duplicar, Mover para outro quadro, Copiar link, Arquivar e Excluir. Medidas a 1440 iguais à referência (1152 px, título em 109, painel de 288 px).
+- Prioridade: nova variante com pontos de cor; dados antigos preservados (`Normal` = "Média"); demandas novas sem prioridade.
+- Configurações: Empresa em duas colunas; Setores e cargos com cards coloridos, descrição e emoji (campos opcionais no esquema); Mapa com indicadores e painéis; Aprovação de demandas abre em Lista.
+- Defeitos encontrados e corrigidos: setor e cargo não chegavam ao bootstrap; o preenchimento automático de senha deixava o Perfil "alterado".
+- Validação: build aprovado; `.\scripts\test.ps1` com 216 aprovados e 0 falhas (testes ampliados para setor/cargo); Neo em 1440/768/390, com salvar e reabrir.
+- Pendências: VIS-DEM-03 a 06, VIS-CFG-02, ordem do modal no celular e aceite visual dos itens antes marcados como equivalentes. **Retomar em PROPFLOW-01.**
+
+## 2026-11-27 · PAR-03 · Paridade — agenda e reservas públicas (jornada 3)
+
+**Estado: implementado e validado localmente; reserva pública da referência não exercitada.** Perfis: Liderança técnica, UX/UI, Frontend, Backend e QA.
+
+- Comparados no Neo: visões Mês/Semana/Dia/Lista, Nova atividade, Disponibilidade (na referência só observada, sem salvar) e Datas comemorativas.
+- Fluxo local completo: reserva → remarcação → cancelamento, conferido na agenda do gestor e no banco (fuso -03:00, status Cancelada).
+- Corrigido: dias sem horário desabilitados no link público, com `openWeekdays` aditivo na API pública e coberto por teste.
+- Corrigido: maiúscula indevida nas datas do link público; Nova atividade passou a usar a primitiva `DatePicker`.
+- Validação: build aprovado; `.\scripts\test.ps1` com 216 aprovados e 0 falhas; reteste no Neo e a 390 px.
+- Pendências: ícone e convidado da atividade; reserva pública na referência, que exige ativar o link na conta e depende de autorização. Matriz com 67 itens. **Próximo ID: PROPFLOW-01.**
+- Incidente de observação: o link direto do portal encerrou a sessão da agência na referência; o proprietário entrou novamente.
+
+## 2026-11-27 · PAR-02 · Paridade — gestão e uso do portal (jornada 2)
+
+**Estado: implementado e validado localmente; acesso por senha e convite por e-mail pendentes de observação.** Perfis: Liderança técnica, UX/UI, Frontend e QA; Segurança avaliou o limite de não criar senha nem receber e-mail na referência.
+
+- Comparados no BrowserOS Neo: lista de painéis, criação do painel, os cinco métodos de acesso, link direto e portal do cliente (Início, Aprovações, Em andamento, Calendário, Mensagens, Anotações, Métricas, Conta).
+- Corrigido: um painel novo começava sem áreas marcadas (agora todas, como no cadastro e na referência).
+- Corrigido: a lista de painéis ganhou contadores que filtram e selo de situação.
+- Corrigido: o link direto ganhou rótulo acessível e "Copiar mensagem".
+- Corrigido: o portal ganhou "Pular para o conteúdo", e as setas do calendário anunciam o mês.
+- Sem mudança de API ou banco.
+- Validação: build aprovado; `.\scripts\test.ps1` com 216 aprovados e 0 falhas; reteste no Neo com teclado e em 390/768 px, sem rolagem horizontal.
+- Pendências: login por usuário, presença no painel, aba Planejamento, anexos do cliente (dependem da área Arquivos) e POR-08 (senha, convite e pessoas, que exigem autorização para conta de teste na referência). Matriz com 59 itens; pontuação 60,6/100. **Próximo ID: AGRES-01.**
+- Na referência foi criado um painel com link direto para o cliente fictício (login `example.com`, nenhum envio).
+
+## 2026-11-27 · PAR-01 · Paridade frontend/API — jornada de aprovação de demandas
+
+**Estado: jornada 1 implementada e validada localmente; jornadas 2–6 pendentes de observação no Neo.** Perfis: Liderança técnica (condução), UX/UI, Frontend, Backend e QA em cada item; Segurança no novo campo público; Banco avaliou e adiou "Cancelar envio".
+
+- Frontend: o card da demanda ganhou Enviar/Reenviar, "Aprovação solicitada", o diálogo do link (Copiar, Copiar mensagem, WhatsApp) e "Aprovar pela agência".
+- Frontend: a interface bloqueia o envio sem conteúdo; a navegação da aprovação passou a ter "Lotes enviados" e contadores; o detalhe ganhou reenvio com nota e histórico em ordem cronológica.
+- Frontend: o link antigo mostra um aviso para a versão atual, e o rótulo do motivo do cliente ficou acessível.
+- Defeito corrigido no editor de texto rico: a primeira letra digitada ia para o fim do texto.
+- API: `POST /tasks/:id/approval` aceita `{changeNote}` opcional; `GET /public/approval/:token` retorna `latestPath` (respeita revogação e expiração); a listagem expõe `decidedByTeam`. Sem migração.
+- Validação: build aprovado; `.scripts	est.ps1` com 216 aprovados e 0 falhas (inclui um caso novo); `check:package` executado; jornada repetida no BrowserOS Neo nos dois sistemas, em 390/768/1440.
+- Pendências: Cancelar envio (migração 37), e-mail de aprovação/lembretes, regra de conteúdo na API, comentário público, ferramentas do quadro e do editor, modelos prontos, Social e jornadas 2–6. Detalhes em [docs/PARIDADE_FRONT_API.md](docs/PARIDADE_FRONT_API.md) e [replica/features.csv](replica/features.csv). **Próximo ID: PORTAL-01.**
+- Nada foi publicado, enviado por push, migrado no Neon ou enviado a clientes. Na referência foram criados apenas um cliente e uma demanda fictícios, sem e-mail.
+- Responsável: Claude Code, sob instrução do proprietário.
+
 ## Regra de manutenção
 
 **Toda funcionalidade implementada a partir de um planejamento deve ser documentada neste arquivo no mesmo conjunto de alterações.** Atualizar também os guias pertinentes em docs/. Uma tarefa só pode ser marcada como concluída com evidência de implementação e validação correspondente. Registro de planejamento, código existente e funcionamento validado são estados distintos.
@@ -83,3 +229,17 @@ Nunca incluir senhas, chaves, tokens, URLs privadas ou dados reais de clientes. 
 - Evidências e limites em [PUBLICACAO_2026-11-27.md](docs/PUBLICACAO_2026-11-27.md). Toda implementação planejada continua obrigatoriamente registrada aqui.
 - Próximos passos: publicação OAuth, segunda conta/Picker, envio autorizado de e-mail, backup/restore e QA integral de negócio no domínio final.
 - Responsável: Codex, com perfis DevOps, Segurança, Integrações e QA do workspace, sem subagentes.
+
+## 2026-11-27 · Catálogo de agentes do time
+
+Documentação criou 14 perfis no [índice de agentes](agents/README.md), com indicação de uso, procedimento, critério de entrega e guias da especialidade. O índice da documentação e o plano de recuperação de senha agora apontam para os perfis deste repositório.
+
+Conferidos 14 perfis com exatamente uma entrada por perfil e 113 links locais do catálogo, dos índices do pacote e do plano de recuperação. A verificação de pacote passou com 420 arquivos.
+
+## 2026-11-27 · Roteiro de execução de paridade no Claude Code
+
+Documentação acrescentou o [prompt de paridade](docs/PROMPT_CLAUDE_PARIDADE.md) ao índice do pacote. Ele orienta a comparação pelo BrowserOS Neo, a correção no frontend e na API e o registro das evidências por tela, modal e papel. Esta entrada registra a preparação da tarefa.
+
+## 2026-11-30 · Revisão e publicação das melhorias de paridade
+
+Build aprovado e 219 testes passaram no PostgreSQL Docker isolado. Pacote revisado para o PR release/paridade-2026-11-30. Schema exige execução do migrador para colunas de attachments e tabela de pastas de canvas antes do deploy. Conferência visual integral permanece documentada como pendente em docs/PARIDADE_FRONT_API.md. Detalhes em docs/RELEASE_2026-11-30.md. CI remoto, migração e publicação serão acompanhados após o envio.

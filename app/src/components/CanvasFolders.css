@@ -1,0 +1,32 @@
+/* Pastas e lixeira de Funil e Mapa Mental — medidas da referência: Nova pasta 448 px, Lixeira 672 px */
+.canvas-folder-modal.modal{width:min(448px,calc(100vw - 32px))}
+.canvas-trash-modal.modal{width:min(672px,calc(100vw - 32px))}
+.canvas-folder-form{display:grid;gap:12px}
+.canvas-folder-name{display:flex;align-items:flex-end;gap:16px}
+.canvas-folder-name>label{flex:1;min-width:0}
+.canvas-folder-preview{display:grid;place-items:center;width:56px;height:56px;flex-shrink:0;border-radius:18px;background:var(--bg3)}
+.canvas-folder-label{margin:8px 0 0;font-size:13px;font-weight:500;line-height:20px;color:var(--muted)}
+.canvas-folder-system{display:inline-flex;align-items:center;gap:8px;justify-self:start;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg2);color:var(--text);font-size:13px;font-weight:600;cursor:pointer}
+.canvas-folder-system>span{width:14px;height:14px;border-radius:50%;background:var(--accent)}
+.canvas-folder-system.is-on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+.canvas-folder-swatches{display:flex;flex-wrap:wrap;gap:6px}
+.canvas-folder-swatches>button{width:28px;height:28px;padding:0;border:0;border-radius:50%;cursor:pointer}
+.canvas-folder-swatches>button[aria-pressed=true]{outline:2px solid var(--text);outline-offset:2px}
+.canvas-folder-custom{display:flex;align-items:center;gap:8px}
+.canvas-folder-custom input[type=color]{width:28px;height:28px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+.canvas-folder-custom input:not([type=color]){width:88px;height:32px;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg3);font-size:13px}
+.canvas-folder-custom .btn{height:32px;min-height:32px;padding:0 14px;font-size:12px;font-weight:600;border-radius:999px}
+.canvas-trash-empty{display:grid;justify-items:center;gap:6px;padding:72px 0 64px;text-align:center}
+.canvas-trash-empty>p{margin:0;font-size:15px;font-weight:600}
+.canvas-trash-empty>small{max-width:384px;font-size:13px;line-height:20px;color:var(--muted)}
+.canvas-trash-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.canvas-trash-list>li{display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:18px;background:var(--bg3)}
+.canvas-trash-list>li>span{display:grid;flex:1;min-width:0}
+.canvas-trash-list strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.canvas-trash-list small{font-size:12px;color:var(--muted-2)}
+.canvas-trash-list .btn{height:32px;min-height:32px;padding:0 12px;font-size:12px;border-radius:999px}
+.canvas-folders{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.canvas-folders>button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg2);color:var(--text);font-size:13px;font-weight:500;cursor:pointer}
+.canvas-folders>button[aria-pressed=true]{border-color:var(--text);background:var(--text);color:var(--bg2)}
+.canvas-folders>button>small{font-size:11px;color:inherit;opacity:.6}
+@media(max-width:639px){.canvas-trash-list>li{flex-wrap:wrap}.canvas-trash-list>li>span{flex-basis:100%}}

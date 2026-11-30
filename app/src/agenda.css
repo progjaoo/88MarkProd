@@ -41,3 +41,41 @@
 .ag-day-holidays{display:grid;gap:6px;list-style:none;margin:12px 0;padding:0}
 .ag-day-holidays li{display:flex;align-items:center;gap:8px;background:var(--bg3);border-radius:10px;padding:9px 12px;font-size:13px}
 .ag-day-holidays svg{flex:none;color:var(--accent)}
+
+/* Modal de atividade (referência: 576 px, rolagem interna, campos em pílula cinza, Dia/Início/Fim em linha, Repetir em card) */
+dialog.modal.ag-activity-modal{width:min(576px,calc(100vw - 32px));max-height:90dvh;display:flex;flex-direction:column;overflow:hidden}
+dialog.modal.ag-activity-modal>form.ag-activity-form{display:flex;flex-direction:column;flex:1;min-height:0;margin:0!important;padding:0}
+.ag-activity-scroll{flex:1;min-height:0;overflow:auto;padding:4px 32px 24px;scrollbar-width:thin}
+.ag-activity-form .plain-fieldset{display:grid;gap:16px}
+.ag-activity-form .plain-fieldset label,.ag-activity-form .ag-field,.ag-activity-form .ag-repeat-card{display:grid;gap:6px;font-size:13px;font-weight:500;color:#63636b}
+.ag-activity-form .plain-fieldset :is(input:not([type=checkbox]):not([type=radio]),textarea,select){width:100%;min-height:42px;padding:10px 20px;border:1px solid var(--line);border-radius:999px;background:var(--bg3);font-size:14px;font-weight:400;color:var(--text)}
+.ag-activity-form .plain-fieldset textarea{min-height:96px;border-radius:12px;resize:vertical}
+.ag-activity-form .plain-fieldset :is(input,textarea):focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.ag-activity-form .ag-field .ref-trigger,.ag-activity-form .ag-repeat-card .ref-trigger{width:100%;min-height:42px;padding:0 20px;border:1px solid var(--line);border-radius:999px;background:var(--bg3);font-size:14px;font-weight:400;color:var(--text);justify-content:space-between}
+.ag-activity-form .ag-repeat-card{padding:12px;border-radius:16px;background:var(--bg3)}
+.ag-activity-form .ag-repeat-card>span{padding-left:6px}
+.ag-activity-form .ag-repeat-card .ref-trigger,.ag-activity-form .ag-repeat-card input{background:var(--bg2)!important}
+.ag-activity-form .ag-when-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ag-hint{padding-left:6px;font-size:12px;font-weight:400;color:#97979f}
+.ag-activity-error{margin:0 32px 8px}
+dialog.modal.ag-activity-modal .ag-form-actions{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin:0;padding:16px 32px 24px;border-top:1px solid #d1d1d6}
+dialog.modal.ag-activity-modal .ag-form-actions .ag-button{min-height:42px;padding:0 20px;border-radius:999px;font-size:14px;font-weight:600}
+dialog.modal.ag-activity-modal .ag-form-actions .ag-button:not(.ag-primary){background:transparent;border:1px solid #d1d1d6}
+dialog.modal.ag-activity-modal .ag-form-actions .ag-button.ag-primary{min-height:40px}
+@media(max-width:639px){.ag-activity-scroll{padding:4px 20px 16px}.ag-activity-form .ag-when-grid{grid-template-columns:minmax(0,1fr)}.ag-activity-form .ag-when-grid>label:first-child{grid-column:1/-1}dialog.modal.ag-activity-modal .ag-form-actions{padding:16px 20px max(16px,env(safe-area-inset-bottom));flex-direction:column-reverse;align-items:stretch;gap:8px}dialog.modal.ag-activity-modal .ag-form-actions>*{width:100%;justify-content:center}}
+dialog.modal.ag-activity-modal .plain-fieldset label,dialog.modal.ag-activity-modal .plain-fieldset .ag-field{margin:0}
+dialog.modal.ag-activity-modal .plain-fieldset small.ag-hint{font-size:12px;font-weight:400;color:#97979f;padding-left:6px}
+dialog.modal.ag-activity-modal .plain-fieldset label>textarea{border-radius:12px!important;padding:12px 20px!important}
+
+/* Nova atividade — ícone (botões de 36 px em grade), clientes e convidados, como na referência */
+.ag-icon-field{display:grid;gap:6px}
+.ag-icon-field>.field-label{padding-left:6px;font-size:13px;font-weight:500;color:var(--muted)}
+.ag-icon-grid{display:flex;flex-wrap:wrap;gap:6px}
+.ag-icon-grid>button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--bg3);color:var(--muted);cursor:pointer}
+.ag-icon-grid>button[aria-checked=true]{background:var(--accent);color:#111}
+.ag-icon-grid>button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ag-guests{display:grid;gap:6px}
+.ag-guest-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ag-guest-chips>span{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 6px 0 12px;border-radius:999px;background:var(--bg3);font-size:12px}
+.ag-guest-chips button{width:20px;height:20px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}
+.ag-activity-form .ag-field .ref-select-trigger{width:100%;min-height:42px;padding:0 20px;border:1px solid var(--line);border-radius:999px;background:var(--bg3);font-size:14px;font-weight:400}

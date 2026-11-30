@@ -19,7 +19,7 @@
 .workspace .production-toolbar>.ref-select{max-width:100%}
 .workspace .production-toolbar .search-input{min-width:min(180px,100%)}
 .workspace .record-grid{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
-@media(min-width:801px){
+@media(min-width:768px){
  .workspace>.sidebar:has(.production-sidebar){position:sticky;inset:auto;top:var(--sidebar-sticky-top,0px);align-self:flex-start;flex-shrink:0;overflow:visible;min-height:100dvh;max-height:none;width:268px;padding:16px 12px}
  .workspace:has(.production-sidebar)>.workspace-body{margin-left:0}
  .workspace>.sidebar>.production-sidebar{min-height:calc(100dvh - 32px)}
@@ -42,8 +42,8 @@
  .workspace .is-collapsed .more-nav{margin:0;padding:0;border:0;max-width:70px}
  .workspace .is-collapsed .more-nav .nav-link{justify-content:center;font-size:9px;padding:6px 2px;overflow-wrap:anywhere;text-align:center}
 }
-@media(min-width:801px) and (max-width:1023px){.workspace .sidebar-collapse-toggle{display:none!important}}
-@media(max-width:800px){
+@media(min-width:768px) and (max-width:1023px){.workspace .sidebar-collapse-toggle{display:none!important}}
+@media(max-width:767px){
  .workspace>.sidebar:has(.production-sidebar){position:fixed;inset:12px auto 12px 12px;width:min(304px,calc(100vw - 24px));height:calc(100dvh - 24px);min-height:0;max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:28px;overflow:hidden;overscroll-behavior:contain;transform:translateX(calc(-100% - 24px));box-shadow:0 18px 60px #0003;z-index:40}
  .workspace>.sidebar.mobile-open{transform:translateX(0);visibility:visible}
  .workspace>.sidebar>.production-sidebar{height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:16px;gap:12px}
@@ -72,3 +72,24 @@
  .workspace .production-options>label{max-width:100%}
 }
 @media(prefers-reduced-motion:reduce){.workspace>.sidebar{transition:none}}
+
+/* Cabeçalho das páginas (referência: título 40px/300, botão principal 44 px 14px/600) */
+@media(min-width:768px){
+.workspace .production-page:not(.client-detail):not(.proposal-editor)>.production-heading h1{font-size:40px;font-weight:300;letter-spacing:-1px;line-height:1.05}
+.workspace .production-page>.production-heading .btn.primary{min-height:44px;padding:0 24px;font-size:14px;font-weight:600;border-radius:999px}
+.workspace .clients-reference>.production-heading .btn.primary{min-height:40px;padding:0 20px}
+.workspace .contracts-reference>.production-heading .btn:not(.primary){min-height:46px;padding:0 24px;font-size:14px;font-weight:600;border-radius:999px;background:transparent;border-color:#d1d1d6}
+}
+/* Estados vazios: botão principal em pílula 40 px 14px/600 (padrão da referência) */
+.workspace :is(.empty,[class*="-empty"])>.btn.primary,.workspace :is(.empty,[class*="-empty"])>a.btn.primary{min-height:40px;padding:0 20px;border-radius:999px;font-size:14px;font-weight:600}
+/* Cabeçalho das páginas de módulo (mesmo padrão do cabeçalho compartilhado) */
+@media(min-width:768px){
+.workspace .page-head h1{font-size:40px;font-weight:300;letter-spacing:-1px;line-height:1.05;margin:0}
+.workspace .page-head .btn{min-height:40px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:600}
+.workspace .page-head .btn:not(.primary){background:transparent;border-color:transparent}
+.workspace .page-head .btn.primary{min-height:44px;padding:0 24px}
+}
+.workspace .page-head p:empty{display:none}
+.workspace .page-head{align-items:center}
+@media(max-width:767px){.workspace .page-head{align-items:flex-start}}
+.workspace .page-head h1{display:flex;align-items:center;gap:14px}.page-head-icon{color:var(--accent);flex-shrink:0}
