@@ -8,6 +8,7 @@ export function sanitizeRichHtml(value:string){
    if(node.nodeType===Node.COMMENT_NODE){node.remove();continue;}
    if(node.nodeType!==Node.ELEMENT_NODE)continue;
    const element=node as HTMLElement;
+   if(element.tagName==='SPAN'&&/^[0-9a-f-]{36}$/.test(element.getAttribute('data-mention-id')||'')){const id=element.getAttribute('data-mention-id')!;for(const attr of [...element.attributes])element.removeAttribute(attr.name);element.setAttribute('class','mention');element.setAttribute('data-mention-id',id);element.setAttribute('contenteditable','false');element.textContent=element.textContent||'';continue;}
    if(!allowed.has(element.tagName)){if(['SCRIPT','STYLE','IFRAME','OBJECT','SVG','MATH'].includes(element.tagName))element.remove();else{clean(element);element.replaceWith(...element.childNodes);}continue;}
    const href=element.tagName==='A'?element.getAttribute('href'):null;
    for(const attr of [...element.attributes])element.removeAttribute(attr.name);

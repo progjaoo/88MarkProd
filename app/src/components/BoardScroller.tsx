@@ -9,7 +9,7 @@ export default function BoardScroller({selector,deps=[]}:{selector:string;deps?:
  useEffect(()=>{const el=board();if(!el)return;el.classList.add('board-pan');
   const update=()=>setEdges({left:el.scrollLeft>4,right:el.scrollLeft+el.clientWidth<el.scrollWidth-4,top:el.offsetTop+90});
   let drag:{x:number;left:number}|null=null;
-  const down=(e:PointerEvent)=>{if(e.button!==0||(e.target as HTMLElement).closest('button,a,input,textarea,select,label,[draggable=true],.production-ticket,[role=menu],[role=listbox]'))return;drag={x:e.clientX,left:el.scrollLeft};el.setPointerCapture(e.pointerId);};
+  const down=(e:PointerEvent)=>{if(e.button!==0||(e.target as HTMLElement).closest('button,a,input,textarea,select,label,[draggable=true],.production-ticket,[role=menu],[role=listbox],dialog,[role=dialog],[contenteditable=true],[popover]'))return;drag={x:e.clientX,left:el.scrollLeft};el.setPointerCapture(e.pointerId);};
   const move=(e:PointerEvent)=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>3)el.classList.add('is-panning');el.scrollLeft=drag.left-dx;};
   const up=(e:PointerEvent)=>{if(!drag)return;drag=null;el.classList.remove('is-panning');try{el.releasePointerCapture(e.pointerId);}catch{/* já liberado */}};
   const ro=new ResizeObserver(update);ro.observe(el);update();

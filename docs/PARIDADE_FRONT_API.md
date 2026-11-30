@@ -320,6 +320,21 @@ QA feito com uma demanda normal ("Demanda QA normal — peça para campanha") e 
 
 **Mudanças de dados (locais e aditivas):** atividade com `icon`, `clientIds` e `guests`; conversa com `color` e `icon`. Nada foi aplicado no Neon produtivo.
 
+## Aceite visual — plano do designer, lote 1 (prints 11 e 01)
+
+| ID | Tela · viewport | Referência | Antes | Depois | Visual | Funcional |
+|---|---|---|---|---|---|---|
+| DSG-01 | Enviar post para aprovação · 1440 | 672 px; anexos; cliente; como avisar (E-mail / Só gerar o link); projeto; legenda; 6 redes; 3 modos de programação; destino após a resposta; etiquetas; "Aprovar pela agência" verde | Modal de 1080 px só com cliente e aviso; erro em rosa ilegível | Igual (E-mail desativado sem provedor) | igual | rodada 1 → pedido de ajuste pelo cliente → rodada 2; link de Arte pronta aceito (teste novo) |
+| DSG-02 | Nova demanda → Gerenciar tipos | Tipo criado sem fechar a demanda | Página recarregava e o rascunho era perdido | Rascunho preservado; tipo selecionável; modal de tipos 576 px | igual | salvo e conferido após recarregar |
+
+## Aceite visual — plano do designer, lote 2 (checklist, itens entregues, responsáveis, card)
+
+| ID | Tela · viewport | Referência | Antes | Depois | Visual | Funcional |
+|---|---|---|---|---|---|---|
+| DSG-03 | Responsáveis · 1440 | Lista com Ninguém e pessoas marcadas; avatares sobrepostos e "+" | Dois campos (Responsável e Outros responsáveis) | Igual | igual | A+B salvos; remover A mantém B |
+| DSG-04 | Itens entregues + Itens por cliente | Bloco abaixo das Checklists com o texto de ajuda | Não existia | Igual; relatório com total por tipo e planilha | a conferir preenchido | 2+1 e depois 1+1 após recarregar (teste novo) |
+| DSG-05 | Card do kanban | Card inteiro abre a demanda | Só o título abria | Igual | igual | menu, concluir e arraste não abrem a demanda |
+
 ## 3. Roteiro de conferência
 
 Use dados fictícios. Na referência, use a conta autorizada. No 88MarkPro, use `http://127.0.0.1:8089/app` como administrador.

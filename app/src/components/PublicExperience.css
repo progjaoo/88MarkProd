@@ -57,3 +57,7 @@
 @media(max-width:640px){.public-proposal-ref .public-hero{padding:32px 24px}.public-proposal-ref .public-hero h1{font-size:30px}.public-proposal-body{padding:20px 16px;gap:22px}.public-proposal-ref .public-next-steps-ref ol{grid-template-columns:1fr}.public-investment-head{flex-direction:column;align-items:flex-start}.public-proposal-ref .public-investment-grid{grid-template-columns:1fr}.public-proposal-ref .public-investment-grid>div+div{border-left:0;border-top:1px solid #e9e9ec}.public-investment-total{flex-direction:column;align-items:flex-start}.public-proposal-ref>:last-child:not(.public-proposal-body){padding:20px 16px}}
 @media print{.public-proposal-ref.public-proposal-document{box-shadow:none}}
 .public-proposal-ref h2.public-section-title{font-weight:700!important;font-size:20px!important}
+
+.public-media-links{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.public-media-links a{display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:16px;background:var(--bg3);font-size:14px;font-weight:600;color:var(--text);word-break:break-all}
+.public-media-panel:has(.public-media-links){display:block!important;height:auto}

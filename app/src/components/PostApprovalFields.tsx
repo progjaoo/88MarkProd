@@ -7,7 +7,7 @@ import CaptionEditor from './CaptionEditor';
 import Modal from './Modal';
 import Fields from './Fields';
 import {Popover,SelectMenu} from './ReferenceUI';
-import {TaskChoice,PriorityChoice} from './TaskFields';
+import {TaskChoice,PriorityChoice,AssigneePicker} from './TaskFields';
 import {useData,type Field} from '../lib/data';
 import {apiUrl} from '../lib/api';
 import './ApprovalPostEditor.css';
@@ -89,7 +89,7 @@ export default function PostApprovalFields({fields,value,onChange,disabled,media
   {compact&&<details className="post-advanced-scheduling"><summary>Opções de programação</summary>  <section className="post-publishing"><h3>Programação da publicação</h3><Popover label="Programação da publicação" role="menu" open={scheduleOpen} onOpenChange={setScheduleOpen} disabled={disabled} width={350} maxWidth={350} align="end" panelClassName="post-schedule-menu" className="post-schedule-trigger" trigger={<><span className="post-schedule-icon">{currentMode.icon}</span><span className="post-schedule-label"><strong>{mode}</strong><small>{mode==='Não programado'?'Clique para configurar':mode==='Programação manual'?'Agendada manualmente':'Agendada após aprovação'}</small></span><ChevronDown size={14}/></>}>{<><h4>Como deseja programar?</h4><p>Escolha uma opção para esta publicação.</p>{modes.map(option=><button type="button" role="menuitem" key={option.name} className={option.name===mode?'selected':''} onClick={()=>{setScheduleOpen(false);if(option.name==='Não programado'){onChange('publishMode',option.name);onChange('scheduledAt','');}else openSchedule(option.name);}}><span className="post-schedule-option-icon">{option.icon}</span><span><strong>{option.name}</strong><small>{option.description}</small></span>{option.name===mode&&<Check size={14}/>}</button>)}</>}</Popover><p>Escolha se a equipe programa o post antes ou depois da aprovação do cliente.</p></section>
   <label className="post-priority-field">Prioridade<PriorityChoice disabled={disabled} value={value.priority||''} onChange={v=>onChange('priority',v)}/><small className="small muted">Define a ordem na fila de trabalho do cliente.</small></label>
 </details>}
-  <details className="post-briefing"><summary>Briefing e organização do trabalho</summary><Fields resource="tasks" fields={fields.filter(f=>['description','boardId','column','ownerId','assignees','projectId','dueDate','portalVisible'].includes(f.key))} value={value} onChange={onChange} disabled={disabled}/></details>
+  <details className="post-briefing"><summary>Briefing e organização do trabalho</summary><div className="post-briefing-people"><span>Responsáveis</span><AssigneePicker value={value} onChange={onChange} disabled={disabled}/></div><Fields resource="tasks" fields={fields.filter(f=>['description','boardId','column','projectId','dueDate','portalVisible'].includes(f.key))} value={value} onChange={onChange} disabled={disabled}/></details>
   {scheduleDialog&&<ScheduleDialog initial={scheduleDialog} media={media} title={value.title||''} caption={value.caption||''} accountName={selectedClient?.title||'Conta social'} onClose={()=>setScheduleDialog(null)} onSave={saveSchedule}/>}
  </div>;
 }

@@ -20,6 +20,10 @@ Vercel não executa compose.yaml nem Dockerfile: esses arquivos permanecem para 
 10. O cron de /api/cron está configurado a cada minuto em vercel.json e ativo na conta Pro já existente. Recebe Authorization: Bearer CRON_SECRET. Não alterar para plano pago automaticamente. Conferir disponibilidade da frequência ao transferir para outra conta/plano.
 11. Configurar domínio final e PUBLIC_ORIGIN; registrar callback e origens Google; depois configurar Resend. Repetir QA no domínio final antes da liberação pública.
 
+## Socket.IO na Vercel
+
+O adaptador `api/index.js` exporta um servidor HTTP Node.js para que a Function receba o endpoint Socket.IO em `/api/socket.io`. O limite de duração definido para `api/index.js` encerra conexões longas e o cliente reconecta automaticamente. Eventos são locais à instância da Function; atualizações duráveis entre instâncias continuam vindo do estado salvo no PostgreSQL e da consulta periódica da aplicação. Verifique o fluxo em uma implantação Preview antes de depender de eventos instantâneos entre usuários.
+
 ## Banco novo ou migração dos dados locais
 
 Para instalação nova, o migrador cria a estrutura e o administrador é criado pelo comando. Nenhum dado local está no pacote.

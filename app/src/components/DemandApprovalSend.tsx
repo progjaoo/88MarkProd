@@ -6,6 +6,7 @@ import {api,json} from '../lib/api';
 import Modal from './Modal';
 import ConfirmAction from './ConfirmAction';
 import {ClientAvatar} from './ClientEditor';
+import PostSendDialog from './PostSendDialog';
 
 const plainText=(html:string)=>html.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').trim();
 export const hasApprovalContent=(description:string,attachments:number)=>attachments>0||plainText(description||'').length>0;
@@ -20,7 +21,7 @@ export default function DemandApprovalSend({task,dirty,attachments,onChanged}:{
  const pending=rounds.find(a=>a.status==='Pendente'),approved=rounds[0]?.status==='Aprovado';
  const client=data.records.clients.find(c=>c.id===task.clientId);
  const kindLabel=task.kind==='Post'?'o post':'a demanda';
- const content=hasApprovalContent(String(task.description||''),attachments);
+ const isPost=task.kind==='Post',postMedia=attachments>0||/https?:\/\//.test(String(task.description||'')),content=isPost?postMedia:hasApprovalContent(String(task.description||''),attachments);
  const message=link?`Oi, ${client?.title||'tudo bem'}! Separei ${kindLabel} “${task.title}” para você revisar no 88MarkPro. Acesse pelo link: ${link}`:'';
  if(!data.canCapability('approval')||!data.canEditResource('tasks'))return null;
  async function guarded(fn:()=>Promise<void>){
@@ -54,16 +55,17 @@ export default function DemandApprovalSend({task,dirty,attachments,onChanged}:{
    <span className="approval-status-icon" aria-hidden="true"><ExternalLink size={15}/></span><span>Aprovação solicitada<small>Ver aprovação do cliente</small></span><ArrowUpRight className="approval-status-go" size={14} aria-hidden="true"/></button>
    :approved?<><button type="button" className="btn approval-requested is-approved" disabled={busy} onClick={()=>void showLink(rounds[0])}>
    <span className="approval-status-icon" aria-hidden="true"><CircleCheck size={15}/></span><span>{task.kind==='Post'?'Post aprovado':'Demanda aprovada'}<small>Ver aprovação do cliente</small></span><ArrowUpRight className="approval-status-go" size={14} aria-hidden="true"/></button>
-   <button type="button" className="btn" disabled={busy} onClick={()=>{setError('');setDialog('send');}}><RefreshCw size={15}/>Pedir nova aprovação</button></>
-   :<button type="button" className="btn primary" disabled={busy} onClick={()=>{setError('');setDialog('send');}}>
+   <button type="button" className="btn" disabled={busy} onClick={()=>{setError('');if(dirty){setError('Salve as alterações antes de enviar para aprovação.');return;}setDialog('send');}}><RefreshCw size={15}/>Pedir nova aprovação</button></>
+   :<button type="button" className="btn primary" disabled={busy} onClick={()=>{setError('');if(dirty){setError('Salve as alterações antes de enviar para aprovação.');return;}setDialog('send');}}>
    <Send size={15}/>{rounds.length?'Reenviar para aprovação':task.kind==='Post'?'Enviar post para aprovação':'Enviar para aprovação'}</button>}
   {!approved&&<button type="button" className="btn agency-approve" disabled={busy} onClick={()=>{setError('');setDialog('agency');}}><BadgeCheck size={15}/>Aprovar pela agência</button>}
   {error&&!dialog&&<p className="error small" role="alert">{error}</p>}
-  {dialog==='send'&&<Modal title="Enviar para aprovação" className="demand-approval-send-modal" onClose={()=>{if(!busy)setDialog('');}}>
+  {dialog==='send'&&task.kind==='Post'&&<PostSendDialog task={task} attachments={attachments} round={rounds.length+1} onClose={()=>setDialog('')} onAgencyApprove={()=>setDialog('agency')} onSent={url=>{setLink(url);setDialog('link');void onChanged();}}/>}
+  {dialog==='send'&&task.kind!=='Post'&&<Modal title="Enviar para aprovação" className="demand-approval-send-modal" onClose={()=>{if(!busy)setDialog('');}}>
    <div className="ref-modal-body">
     {!task.clientId?<p className="error" role="alert">Escolha o cliente da demanda antes de enviar.</p>:
      <p className="demand-approval-send-client"><span aria-hidden="true">{client&&<ClientAvatar client={client}/>}</span><span><small>Cliente</small><strong>{client?.title||'Cliente'}</strong></span></p>}
-    {!content&&<p className="error" role="alert">Escreva o que o cliente precisa aprovar ou anexe um arquivo.</p>}
+    {!!task.clientId&&!content&&<p className="error" role="alert">{isPost?'Adicione a arte do post (arquivo ou link) em Arte pronta antes de enviar.':'Escreva o que o cliente precisa aprovar ou anexe um arquivo.'}</p>}
     {rounds.length>0&&<label>O que foi ajustado <span className="muted">(opcional)</span><textarea rows={3} maxLength={2000} value={changeNote} onChange={e=>setChangeNote(e.target.value)}/></label>}
     <p className="muted small">Será criada a rodada {rounds.length+1}. O link fica disponível para você copiar ou mandar pelo WhatsApp; nenhum e-mail é enviado por esta ação.</p>
     {error&&<p className="error" role="alert">{error}</p>}

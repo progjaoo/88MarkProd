@@ -12,6 +12,7 @@ Comece por este índice e pelo [PROGRESS.MD](../PROGRESS.MD). Nenhuma funcionali
 | [Agentes de IA do time](../agents/README.md) | Escolher o perfil para a tarefa e consultar seu procedimento, critérios de entrega e referências |
 | [Tarefa de paridade para o Claude Code](PROMPT_CLAUDE_PARIDADE.md) | Executar a revisão de telas, modais e integração com a API usando Replica e o MCP do BrowserOS Neo |
 | [Tarefa de paridade visual global](TAREFA_CLAUDE_PARIDADE_VISUAL_GLOBAL.md) | Corrigir composição, posicionamento, variantes e cores em todas as jornadas e retomar o roteiro em execução |
+| [Ajustes pedidos pelo designer em 30/11](PLANO_AJUSTES_DESIGNER_2026-11-30.md) | Executar no Claude os casos de aprovação, Demandas, quadros, Agenda, Meu Dia, sidebar e Projetos, com os 16 prints e critérios de aceite |
 | [Paridade do frontend e da API](PARIDADE_FRONT_API.md) | Conferir cobertura, mudanças, roteiro e pendências da comparação com a referência (27/11/2026) |
 | [Arquitetura](ARQUITETURA.md) | Entender front/API/shared/banco e execução |
 | [Desenvolvimento](PADROES_DESENVOLVIMENTO.md) | Implementar sem quebrar contratos |

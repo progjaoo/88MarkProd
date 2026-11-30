@@ -39,7 +39,7 @@ export const modules = [
   m('boards', 'quadros', 'Quadros', 'quadro', 'Quadros e etapas da produção.', [title, client, folder,
     f('folderId', 'Pasta de quadros', 'ref', { resource: 'boardFolders' }),
     f('template', 'Modelo de quadro', 'select', { options: ['Kanban padrão', 'Produção de conteúdo', 'Aprovação de cliente', 'Comercial'], default: 'Kanban padrão' }), description,
-    f('columns', 'Colunas', 'lines', { required: true, default: 'A fazer\nFazendo\nFeito' }),
+    f('columns', 'Colunas', 'lines', { required: true, default: 'A fazer\nFazendo\nFeito' }), f('powerUps', 'Power-ups', 'powerUps'),
     f('columnColors', 'Cores das colunas', 'columnColors'),
     f('demandOrder', 'Ordem das demandas', 'select', { options: ['board','client','title','due','scheduled'] }),
     f('routeApproved', 'Etapa quando aprovado'), f('routeChanges', 'Etapa quando houver alterações'),
@@ -52,20 +52,20 @@ export const modules = [
     f('format', 'Formato do post', 'select', { options: ['Automático', 'Feed', 'Story', 'Reels'], default: 'Feed' }),
     f('priority', 'Prioridade', 'select', { options: ['Baixa', 'Normal', 'Alta', 'Urgente'], default: 'Normal' }),
     f('column', 'Coluna', 'column', { default: 'A fazer' }), f('projectId', 'Projeto', 'ref', { resource: 'projects' }),
-    f('assignees', 'Outros responsáveis', 'users'), f('checklists', 'Checklists', 'checklists'), f('approvalComponents', 'Itens para aprovação individual (um por linha)', 'lines'),
+    f('assignees', 'Outros responsáveis', 'users'), f('checklists', 'Checklists', 'checklists'), f('deliveredItems', 'Itens entregues', 'deliveredItems'), f('approvalComponents', 'Itens para aprovação individual (um por linha)', 'lines'),
     f('portalVisible', 'Exibir esta demanda no portal do cliente', 'checkbox'), f('requestInfo', 'Pedido de informação ao cliente', 'textarea'),
     f('description', 'Descrição detalhada', 'richtext'), f('caption', 'Legenda', 'richtext'), tags, f('startDate', 'Início', 'date'), due, f('scheduledAt', 'Postagem', 'datetime-local'),
     f('publishMode', 'Modo de programação', 'select', { options: ['Não programado','Programação manual','Programação automática'], default: 'Não programado' }),
     f('networks', 'Redes da publicação', 'lines'), f('approvalMode', 'Forma de aprovação', 'select', { options: ['Rápida','Detalhada'], default: 'Rápida' }),
     f('approvalDestinationApproved', 'Destino após aprovação', 'text'), f('approvalDestinationChanges', 'Destino após pedido de alteração', 'text'),
     f('approvalDestinationRejected', 'Destino após reprovação', 'text'), f('markApprovalTags', 'Marcar etiquetas após aprovação', 'checkbox'),
-    f('mediaIds', 'Mídias ativas', 'lines')
+    f('mediaIds', 'Mídias ativas', 'lines'), f('boardRank', 'Posição na coluna', 'number'), f('estimatedHours', 'Horas estimadas', 'number', { min: 0 }), f('coverColor', 'Cor da capa', 'color'), f('batchQueued', 'No próximo envio em lote', 'checkbox')
   ], ['Aberta', 'Concluída', 'Arquivada'], { source: 'F05', view: 'board', checklist: true }),
   m('events', 'agenda', 'Agenda', 'atividade', 'Compromissos, prazos e a programação da equipe.', [
     title, description, client, owner, f('startAt', 'Início', 'datetime-local', { required: true }),
     f('endAt', 'Fim', 'datetime-local', { required: true }), f('scope', 'Visibilidade', 'select', { options: ['Equipe', 'Pessoal'], default: 'Equipe' }),
     f('recurrence', 'Repetição', 'select', { options: ['Nenhuma', 'Semanal', 'Mensal'], default: 'Nenhuma' }), f('repeatUntil', 'Repetir até', 'date'), f('location', 'Local'),
-    f('icon', 'Ícone', 'select', { options: activityIconNames }), f('clientIds', 'Clientes', 'refs', { resource: 'clients' }), f('guests', 'Convidados por e-mail', 'lines')
+    f('icon', 'Ícone', 'select', { options: activityIconNames }), f('clientIds', 'Clientes', 'refs', { resource: 'clients' }), f('assignees', 'Equipe', 'users'), f('guests', 'Convidados por e-mail', 'lines')
   ], ['Agendada', 'Concluída', 'Cancelada'], { source: 'F04', view: 'calendar' }),
   m('ideas', 'acervo', 'Acervo de Pauta', 'pauta', 'Capture ideias e transforme boas pautas em produção.', [
     f('title', 'Ideia', 'text', { required: true }), description, client, owner, f('format', 'Formato', 'select', { options: ['Post', 'Vídeo', 'Story', 'Artigo', 'Outro'],default:'Post' }), tags, f('links', 'Links (um por linha)', 'lines'), f('mentions','Pessoas marcadas','users')

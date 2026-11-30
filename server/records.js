@@ -1,3 +1,4 @@
+import {emitToAgency} from './realtime.js';
 import {ensureStoredLocal} from './blobStorage.js';
 import {guardSignedContract} from './contractSigning.js';
 import {awardTask,awardChecks} from './rewards.js';
@@ -12,6 +13,9 @@ import { editable, validate, uuid } from './validation.js';
 import { hasCapability, clientScope, capabilitiesForResource } from '../shared/permissions.js';
 import {onboardingSeed,onboardingStepDeadline} from '../shared/onboardingDefaults.js';
 import {clientOnboardingFacts} from './onboardingFacts.js';
+import {firedRules,applyPowerUps} from '../shared/powerUps.js';
+import {executeEffects} from './powerUps.js';
+import {agendaDay} from '../shared/agenda.js';
 const finance = new Set(['transactions','accounts','categories','cards','cardInvoices','payroll','contracts','proposals','financeContacts']);
 export function authorize(user, resource, write = false) {
   const special = { approvals:'approval' };
@@ -31,7 +35,7 @@ export function visible(user, row, resource, ignoreClientScope = false) {
   }
   const clientId=row.client_id||row.data?.clientId;
   if(!ignoreClientScope&&!scope.all&&clientId&&!scope.clientIds.includes(clientId))return false;
-  if (['events','notes','checklists'].includes(resource) && row.data?.scope === 'Pessoal' && row.created_by !== user.id && row.owner_id !== user.id && !(['notes','checklists'].includes(resource)&&row.data?.sharedWith?.includes(user.id))) return false;
+  if (['events','notes','checklists'].includes(resource) && row.data?.scope === 'Pessoal' && row.created_by !== user.id && row.owner_id !== user.id && !(resource==='events'&&row.data?.assignees?.includes(user.id)) && !(['notes','checklists'].includes(resource)&&row.data?.sharedWith?.includes(user.id))) return false;
   if (resource === 'conversations' && row.created_by !== user.id && !row.data.members?.includes(user.id)) return false;
   return true;
 }
@@ -161,6 +165,8 @@ export async function saveRecord(db, user, resource, input, id, expectedVersion)
     const table=tables[resource];const cleared=(await db.query(`UPDATE ${table} SET data=jsonb_set(data,'{isDefault}','false'::jsonb),version=version+1,updated_at=now() WHERE id<>$1 AND data->>'isDefault'='true' RETURNING id`,[recordId])).rows;
     for(const row of cleared)await audit(db,user,'template_default_cleared',resource,row.id,{});
   }
+  let powerEffects=[];
+  if(resource==='tasks'&&data.boardId){const board=(await db.query('SELECT data FROM m_boards WHERE id=$1',[data.boardId])).rows[0];if(board?.data?.powerUps?.length){const before=old?{...old.data,status:old.status,ownerId:old.owner_id||'',clientId:old.client_id||''}:{};const rules=firedRules(board.data,before,data,!old);if(rules.length)powerEffects=applyPowerUps(rules,data,agendaDay(new Date().toISOString()));}}
   const {title,status='',clientId='',ownerId='', ...payload} = data;
   if(resource==='leads'&&(!old||old.status!==status))payload.stageEnteredAt=new Date().toISOString();
   if(resource==='tasks'&&status==='Concluída'&&old?.status!=='Concluída')payload.completedAt=new Date().toISOString();
@@ -182,11 +188,14 @@ export async function saveRecord(db, user, resource, input, id, expectedVersion)
   if(resource==='clients'&&status!=='Ativo')await db.query('DELETE FROM portal_sessions WHERE account_id IN (SELECT id FROM portal_accounts WHERE client_id=$1)',[recordId]);
   if (ownerId && ownerId !== old?.owner_id) await notify(db,ownerId,`Você é responsável: ${title}`,`/app/${moduleMap[resource].path}?item=${recordId}`);
   for(const id of data.assignees||[])if(id!==ownerId&&!old?.data.assignees?.includes(id))await notify(db,id,`Você é responsável: ${title}`,`/app/${moduleMap[resource].path}?item=${recordId}`);
+  if(powerEffects.length)await executeEffects(db,user,{...unpack(row),id:recordId},powerEffects,saveRecord);
   if(resource==='tasks')await awardTask(db,user,row,old);
   if(['tasks','checklists'].includes(resource))await awardChecks(db,user,resource,row,old);
+  emitToAgency('records:changed',{resource});
   return unpack(row);
 }
 export async function removeRecord(db,user,resource,id,version) {
+  emitToAgency('records:changed',{resource});
   authorize(user,resource,true);
   if(resource==='clients'&&user.role!=='admin')fail(403,'Somente o administrador pode excluir um cliente.');
   const old = await getRecord(db,user,resource,id,true);
@@ -217,8 +226,8 @@ export async function listRecords(user,resource,query={}) {
   const offset=Math.max(0,Number(query.offset)||0);
   const q=String(query.q||'').slice(0,200);
   const {rows}=await pool.query(`SELECT * FROM ${tables[resource]} WHERE ($1='' OR title ILIKE '%' || $1 || '%')
-    AND ($6::boolean=false OR COALESCE(data->>'scope','Equipe')<>'Pessoal' OR created_by=$4::uuid OR owner_id=$4::uuid OR ($7::boolean AND data->'sharedWith' ? $4::text))
+    AND ($6::boolean=false OR COALESCE(data->>'scope','Equipe')<>'Pessoal' OR created_by=$4::uuid OR owner_id=$4::uuid OR ($7::boolean AND data->'sharedWith' ? $4::text) OR ($8::boolean AND data->'assignees' ? $4::text))
     AND ($5::boolean=false OR created_by=$4::uuid OR data->'members' ? $4::text)
-    ORDER BY updated_at DESC LIMIT $2 OFFSET $3`,[q,query.all===true?2147483647:limit,offset,user.id,resource==='conversations',['events','notes','checklists'].includes(resource),['notes','checklists'].includes(resource)]);
+    ORDER BY updated_at DESC LIMIT $2 OFFSET $3`,[q,query.all===true?2147483647:limit,offset,user.id,resource==='conversations',['events','notes','checklists'].includes(resource),['notes','checklists'].includes(resource),resource==='events']);
   return rows.filter(row=>visible(user,row,resource)).map(unpack);
 }

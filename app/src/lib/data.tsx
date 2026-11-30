@@ -1,3 +1,4 @@
+import {io} from 'socket.io-client';
 /* oxlint-disable react/only-export-components -- The context hook, catalog types and provider are one public data module. */
 import {createContext,useContext,useEffect,useState,useCallback} from 'react';
 import {api,json} from './api';
@@ -17,6 +18,8 @@ export function DataProvider({children}:{children:React.ReactNode}){
  const refresh=useCallback(async()=>{const value=await api<State>('/bootstrap');setState(value);setError('');},[]);
  // oxlint-disable-next-line react/set-state-in-effect -- Initial server hydration and subsequent polling are asynchronous.
  useEffect(()=>{refresh().catch(e=>setError(e.message));const id=setInterval(()=>{if(document.visibilityState==='visible')refresh().catch(e=>setError(e.message));},30000);return()=>clearInterval(id);},[refresh]);
+ // Tempo real (Socket.IO): notificações e mudanças de registros chegam na hora; o polling de 30 s continua como reserva.
+ useEffect(()=>{let timer:ReturnType<typeof setTimeout>|undefined;const later=()=>{clearTimeout(timer);timer=setTimeout(()=>{refresh().catch(()=>{});},300);};const socket=io({path:'/api/socket.io',withCredentials:true,transports:['websocket','polling']});socket.on('records:changed',later);socket.on('notification',(n:{title?:string})=>{later();if(n?.title)setNotice(n.title);});socket.on('conversation:message',(m:{conversationId:string})=>window.dispatchEvent(new CustomEvent('m88:conversation-message',{detail:m})));return()=>{clearTimeout(timer);socket.close();};},[refresh]);
  useEffect(()=>{if(notice){const id=setTimeout(()=>setNotice(''),6000);return()=>clearTimeout(id);}},[notice]);
  if(!state)return <main className="connection-screen"><p>{error||'Carregando sua agência…'}</p>{error&&<button className="btn" onClick={()=>refresh().catch(e=>setError(e.message))}>Tentar novamente</button>}</main>;
  const run=async(fn:()=>Promise<any>,message='Salvo com sucesso.')=>{const result=await fn();await refresh();if(message)setNotice(message);return result;};

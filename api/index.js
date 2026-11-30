@@ -1,6 +1,8 @@
 // Vercel Node Function: Vite assets are served by the CDN, /api stays same-origin.
+import {createServer} from 'node:http';
+import {attachRealtime} from '../server/realtime.js';
 let pending;
-export default async function handler(req,res){
+export async function handleVercelRequest(req,res){
   try{
     if(!pending)pending=(async()=>{
       for(const name of ['DATABASE_URL','PUBLIC_ORIGIN','VAULT_MASTER_KEY','LINK_MASTER_KEY'])
@@ -19,3 +21,6 @@ export default async function handler(req,res){
     return res.status(503).json({error:'API indisponível. Confira ambiente e migrações.'});
   }
 }
+const server=createServer(handleVercelRequest);
+attachRealtime(server);
+export default server;

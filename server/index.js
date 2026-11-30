@@ -34,7 +34,8 @@ import {installCRM} from './crm.js';
 import {installAccountSettings,accountProfileSchema} from './accountSettings.js';
 import {installAgenda,installAgendaPublic} from './agenda.js';
 import {installGoogleIntegration} from './googleIntegration.js';
-import {addComment} from './comments.js';
+import {addComment,addMentions} from './comments.js';
+import {attachRealtime,emitToUsers} from './realtime.js';
 import {installTaskChecklists} from './taskChecklists.js';
 import {installDemandApprovalBatches} from './demandApprovalBatches.js';
 import {installWorkspaceFolders} from './workspaceFolders.js';
@@ -228,6 +229,8 @@ export async function buildApp({runMigrations=true}={}) {
   });
   app.get('/api/bootstrap',async(req,res)=>{
     const entries=await Promise.all(modules.map(async m=>{try{return [m.key,await listRecords(req.user,m.key,{all:true})];}catch(e){if(e.status===403)return [m.key,[]];throw e;}}));
+    // Contagem de comentários para o rodapé do card de demanda.
+    const taskList=entries.find(([key])=>key==='tasks')?.[1];if(taskList?.length){const counts=new Map((await pool.query("SELECT record_id::text AS id,count(*)::int AS n FROM comments WHERE resource='tasks' AND record_id=ANY($1::uuid[]) GROUP BY record_id",[taskList.map(t=>t.id)])).rows.map(r=>[r.id,r.n]));for(const t of taskList)t.commentCount=counts.get(t.id)||0;}
     const settings=Object.fromEntries((await pool.query('SELECT key,value FROM settings')).rows.map(x=>[x.key,x.value]));
     const rawUsers=(await pool.query('SELECT u.id,u.name,u.email,u.role,u.active,u.permissions,u.client_scope,u.profile->>\'department\' AS department,u.profile->>\'jobTitle\' AS job_title,EXISTS(SELECT 1 FROM user_invites i WHERE i.user_id=u.id AND i.used_at IS NULL AND i.expires_at>now()) AS invite_pending FROM users u WHERE u.active OR $1 ORDER BY u.name',[req.user.role==='admin'])).rows;
     const users=rawUsers.map(x=>req.user.role==='admin'?{id:x.id,name:x.name,email:x.email,role:x.role,active:x.active,permissions:userCapabilities(x),clientScope:clientScope(x),invitePending:x.invite_pending,department:x.department||'',jobTitle:x.job_title||''}:{id:x.id,name:x.name,active:x.active,department:x.department||'',jobTitle:x.job_title||''});
@@ -318,6 +321,9 @@ export async function buildApp({runMigrations=true}={}) {
   });
   app.post('/api/records/:resource/:id/comments',async(req,res)=>{
     res.status(201).json(await transaction(db=>addComment(db,req.user,req.params.resource,req.params.id,req.body)));
+  });
+  app.post('/api/records/:resource/:id/mentions',async(req,res)=>{
+    res.json(await transaction(db=>addMentions(db,req.user,req.params.resource,req.params.id,req.body)));
   });
   const upload=multer({storage:multer.diskStorage({destination:uploadDir,filename:(_req,_file,cb)=>cb(null,randomUUID())}),limits:{fileSize:20*1024*1024,files:1}});
   app.post('/api/records/:resource/:id/attachments',async(req,_res,next)=>{authorize(req.user,req.params.resource,true);await getRecord(pool,req.user,req.params.resource,req.params.id);next();},upload.single('file'),async(req,res)=>{
@@ -428,7 +434,7 @@ export async function buildApp({runMigrations=true}={}) {
   app.post('/api/conversations/:id/messages',async(req,res)=>{
     authorize(req.user,'conversations',true);await getRecord(pool,req.user,'conversations',req.params.id);
     const body=z.string().trim().min(1).max(20000).parse(req.body.body);
-    await transaction(async db=>{const conversation=await getRecord(db,req.user,'conversations',req.params.id,true);await db.query('INSERT INTO messages(id,conversation_id,user_id,body) VALUES($1,$2,$3,$4)',[randomUUID(),req.params.id,req.user.id,body]);
+    await transaction(async db=>{const conversation=await getRecord(db,req.user,'conversations',req.params.id,true);await db.query('INSERT INTO messages(id,conversation_id,user_id,body) VALUES($1,$2,$3,$4)',[randomUUID(),req.params.id,req.user.id,body]);emitToUsers(conversation.data?.members||conversation.members||[],'conversation:message',{conversationId:req.params.id});
       const recipients=[...new Set([conversation.created_by,...(conversation.data.members||[])])].filter(id=>id!==req.user.id);
       for(const id of recipients){const recipient=(await db.query('SELECT * FROM users WHERE id=$1 AND active',[id])).rows[0];if(!recipient)continue;try{authorize(recipient,'conversations');}catch{continue;}if(visible(recipient,conversation,'conversations'))await sendNotification(db,id,`${req.user.name} enviou uma mensagem`, '/app/comunicacao?item='+req.params.id,{eventKey:'chat.message',body});}
     });res.status(201).json({ok:true});
@@ -519,6 +525,7 @@ export async function buildApp({runMigrations=true}={}) {
 if(process.argv[1] && pathToFileURL(resolve(process.argv[1])).href===import.meta.url) {
   const app=await buildApp();const port=Number(process.env.PORT||4000);
   const server=app.listen(port,'0.0.0.0',()=>console.log(`88MarkPro disponível na porta ${port}`));
+  attachRealtime(server);
   let runningRules=false;
   const rulesInterval=setInterval(async()=>{if(runningRules)return;runningRules=true;try{const admin=(await pool.query("SELECT * FROM users WHERE active AND role='admin' ORDER BY created_at LIMIT 1")).rows[0];if(admin){for(const [name,job] of [['recompensas',()=>closeRewardDay()],['automações',()=>runAutomations(admin)],['cadências',()=>runCadences(admin)],['agenda',()=>generateOpenEndedSeries(admin)]])try{await job();}catch(error){console.error('Falha na execução de '+name+':',error.message);}}}catch(error){console.error('Falha na execução de regras:',error.message);}finally{runningRules=false;}},60000);
   rulesInterval.unref();

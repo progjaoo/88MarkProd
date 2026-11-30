@@ -1,3 +1,4 @@
+import {powerUpEvent} from './powerUps.js';
 import {awardFirstApproval,reconcileRewardTime} from './rewards.js';
 import {publicAgency} from './publicAgency.js';
 import {sealSecret,openSecret} from './secretStore.js';
@@ -39,12 +40,14 @@ export async function createApprovalRound(db,user,taskId,batch,options={}) {
       fail(422,'Este conteúdo não está disponível para este lote.');
     const files=(await db.query("SELECT id,name,role FROM attachments WHERE resource='tasks' AND record_id=$1 AND url IS NULL ORDER BY created_at,id",[taskId])).rows;
     const finalFiles=files.filter(file=>file.role==='final');
+    // Links de Arte pronta (http/https) também valem como peça a revisar e vão para o cliente na rodada.
+    const finalLinks=(await db.query("SELECT id,name,url FROM attachments WHERE resource='tasks' AND record_id=$1 AND url IS NOT NULL AND role='final' ORDER BY created_at,id",[taskId])).rows.filter(link=>/^https?:\/\//i.test(link.url));
     const selectedIds=task.kind==='Post'&&Array.isArray(task.mediaIds)?task.mediaIds:files.map(file=>file.id);
     const selectedFiles=(task.kind==='Post'?files.filter(file=>selectedIds.includes(file.id)):finalFiles.length?finalFiles:files).map(({id,name})=>({id,name}));
     if(task.kind==='Post'&&Array.isArray(task.mediaIds)&&selectedFiles.length!==selectedIds.length) fail(422,'Uma das mídias selecionadas não pertence a este post. Atualize a lista de anexos.');
     if(task.kind==='Post') {
       if(!task.clientId) fail(422,'Post para aprovação precisa de cliente.');
-      if(!selectedFiles.length && !task.description?.match(/https?:\/\//)) fail(422,'Selecione ao menos uma mídia ou inclua o link da mídia na descrição antes de enviar o post.');
+      if(!selectedFiles.length && !finalLinks.length && !task.description?.match(/https?:\/\//)) fail(422,'Selecione ao menos uma mídia ou inclua o link da mídia na descrição antes de enviar o post.');
       const publishMode=task.publishMode||'Não programado';
       if(publishMode!=='Não programado') {
         if(!task.scheduledAt) fail(422,'Escolha a data e o horário da programação.');
@@ -83,10 +86,11 @@ export async function createApprovalRound(db,user,taskId,batch,options={}) {
       : [];
     if(task.kind==='Post'&&task.approvalMode==='Detalhada'&&!components.length) fail(422,'Adicione ao menos um item para a aprovação detalhada.');
     const snapshot={title:task.title,description:task.description||'',caption:task.caption||'',kind:task.kind,format:task.format||'Feed',version:task.version,
-      components,files:selectedFiles,mediaIds:selectedFiles.map(file=>file.id),clientId:task.clientId||'',boardId:task.boardId,column:task.column||'',priority:task.priority||'',
+      components,files:selectedFiles,links:finalLinks.map(({id,name,url})=>({id,name,url})),mediaIds:selectedFiles.map(file=>file.id),clientId:task.clientId||'',boardId:task.boardId,column:task.column||'',priority:task.priority||'',
       startDate:task.startDate||'',dueDate:task.dueDate||'',scheduledAt:task.scheduledAt||'',publishMode:task.publishMode||'Não programado',networks:task.networks||[],
       approvalMode:task.approvalMode||((components.length)?'Detalhada':'Rápida'),...(options.changeNote&&round>1?{changeNote:options.changeNote}:{}),...(task.kind==='Post'?{responseDestinations,markApprovalTags:!!task.markApprovalTags}:{})};
     await db.query('INSERT INTO approvals(id,task_id,round,snapshot,token_hash,expires_at,created_by,token_cipher,batch_id) VALUES($1,$2,$3,$4,$5,now()+interval \'30 days\',$6,$7,$8)',[id,taskId,round,snapshot,digest(raw),user.id,await sealSecret(raw,'approval:'+id),batch?.id||null]);
+    await db.query("UPDATE m_tasks SET data=data-'batchQueued' WHERE id=$1 AND data ? 'batchQueued'",[taskId]);
     if(board.columns?.includes('Aprovação')) await saveRecord(db,user,'tasks',{...editable('tasks',task),column:'Aprovação'},task.id,task.version);
     await audit(db,user,'request_approval','tasks',taskId,{round});
     return {id,round,url:`/public/approval/${raw}`};
@@ -160,6 +164,7 @@ export async function decideApproval({user,approvalId,rawToken,input,portalClien
       patch.tags=tags;
     }
     await saveRecord(db,actor,'tasks',patch,task.id,task.version);
+    await powerUpEvent(db,actor,task.id,'approval',decision,saveRecord,task.column);
     await awardFirstApproval(db,task,approval,decision);
     await notify(db,task.ownerId||approval.created_by,`${decision}: ${task.title}`,`/app/aprovacoes`);
     await audit(db,actor,'approval_decision','tasks',task.id,{approvalId:approval.id,round:approval.round,name:data.name,decision,components,external:!user});

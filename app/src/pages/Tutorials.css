@@ -1,0 +1,46 @@
+/* Tutoriais — medidas da referência: cards de 366 × 200 com título 16/600, descrição 14 px, duração 12 px e "Começar" em pílula de 32 px;
+   curso com tela 16:9 de raio 28, lista lateral branca com progresso e aula ativa em laranja claro. */
+.tutorials-page{display:grid;gap:24px}
+.tutorials-head h1,.tutorial-course>h1{display:flex;align-items:center;gap:14px;margin:0;font-size:40px;font-weight:300;letter-spacing:-1px}
+.tutorials-head h1>svg{color:var(--accent);width:24px;height:24px}
+.tutorials-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.tutorial-card{position:relative;display:grid;align-content:start;gap:8px;min-height:200px;padding:20px;border-radius:28px;background:var(--bg2)}
+.tutorial-card-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--accent-dim);color:var(--accent)}
+.tutorial-card h2{margin:0;font-size:16px;font-weight:600}
+.tutorial-card h2 a{color:var(--text)}
+.tutorial-card p{margin:0;font-size:14px;line-height:20px;color:var(--muted)}
+.tutorial-card small{font-size:12px;color:var(--muted)}
+.tutorial-start{justify-self:start;display:inline-flex;align-items:center;height:32px;margin-top:6px;padding:0 18px;border-radius:999px;background:var(--bg3);font-size:12px;font-weight:600;color:var(--text)}
+.tutorial-start:hover{background:var(--accent);color:#111}
+.tutorial-back{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted)}
+.tutorial-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.tutorial-screen{display:grid;place-items:center;align-content:center;gap:10px;aspect-ratio:16/9;padding:24px;border-radius:28px;background:linear-gradient(160deg,#e9e9ec,#d7d7dc);text-align:center}
+.tutorial-screen>span{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--accent);color:#111}
+.tutorial-screen>strong{font-size:22px;font-weight:600;letter-spacing:-.4px}
+.tutorial-screen>small{font-size:12px;color:var(--muted)}
+.tutorial-lesson-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-top:20px}
+.tutorial-lesson-head small{font-size:14px;color:var(--muted)}
+.tutorial-lesson-head h2{margin:4px 0 0;font-size:20px;font-weight:600;line-height:28px}
+.tutorial-seen{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border:0;border-radius:999px;background:transparent;font-size:12px;font-weight:600;color:var(--text);cursor:pointer;white-space:nowrap}
+.tutorial-seen.is-on{background:#3fb56f1f;color:#2f9155}
+.tutorial-summary{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.tutorial-steps{display:grid;gap:10px;margin:16px 0 0;padding-left:22px;font-size:14px;line-height:22px}
+.tutorial-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:24px}
+.tutorial-next{display:inline-flex;align-items:center;gap:12px;margin-left:auto;padding:10px 16px 10px 20px;border:0;border-radius:24px;background:var(--bg2);text-align:right;color:var(--text);cursor:pointer}
+.tutorial-next span{display:grid}
+.tutorial-next small{font-size:12px;color:var(--muted)}
+.tutorial-list{position:sticky;top:20px;padding:20px 12px 12px;border-radius:28px;background:var(--bg2)}
+.tutorial-list>h2{margin:0 8px 12px;font-size:14px;font-weight:600}
+.tutorial-progress{display:flex;align-items:center;gap:10px;margin:0 8px 12px}
+.tutorial-progress>i{flex:1;height:6px;border-radius:999px;background:var(--bg3);overflow:hidden}
+.tutorial-progress b{display:block;height:100%;background:var(--accent)}
+.tutorial-progress small{font-size:12px;color:var(--muted)}
+.tutorial-list ol{display:grid;gap:2px;margin:0;padding:0;list-style:none;max-height:60dvh;overflow:auto}
+.tutorial-list li>button{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:0;border-radius:16px;background:transparent;text-align:left;color:var(--text);cursor:pointer}
+.tutorial-list li>button.is-active{background:#faa4221f}
+.tutorial-num{display:grid;place-items:center;flex-shrink:0;width:28px;height:28px;border-radius:50%;background:var(--bg3);font-size:12px;color:var(--muted)}
+.tutorial-li-icon{display:grid;place-items:center;flex-shrink:0;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#111}
+.tutorial-li-title{flex:1;font-size:14px;line-height:20px}
+.tutorial-list li small{font-size:12px;color:var(--muted);white-space:nowrap}
+@media(max-width:1000px){.tutorial-layout{grid-template-columns:minmax(0,1fr)}.tutorial-list{position:static}}
+@media(max-width:639px){.tutorials-head h1,.tutorial-course>h1{font-size:32px}.tutorials-grid{grid-template-columns:minmax(0,1fr)}.tutorial-lesson-head{flex-direction:column}}
