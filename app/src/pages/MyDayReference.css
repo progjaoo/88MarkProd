@@ -1,0 +1,67 @@
+/* Meu Dia com as medidas da referência (Neo a 1440 px) e a disposição do print 13. */
+.md-ref .my-day-greeting h1{display:flex;align-items:center;gap:10px}
+.md-wave{display:inline-block;font-size:30px;transform-origin:70% 70%;animation:md-wave 2.4s ease-in-out 1}
+@keyframes md-wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(14deg)}20%,40%{transform:rotate(-8deg)}}
+@media (prefers-reduced-motion:reduce){.md-wave{animation:none}}
+.md-overview{margin:24px 0;padding:24px;border-radius:28px;background:var(--bg2)}
+.md-ref .md-overview .my-day-summary{margin:0;padding:0;border-radius:0;background:none;gap:8px}
+.md-ref .md-overview .my-day-summary>a{min-height:105px;padding:12px;gap:6px;border-radius:16px;background:var(--bg3)}
+.md-ref .md-overview .my-day-summary strong{font-size:20px;font-weight:600;line-height:1}
+.md-ref .md-overview .my-day-summary small{font-size:11px}
+.md-summary-text{margin:16px 0 0;font-size:13px;color:var(--text)}
+.md-progress{display:flex;align-items:center;gap:12px;margin-top:14px}
+.md-progress-bar{flex:1;height:6px;border-radius:999px;background:var(--bg3);overflow:hidden}
+.md-progress-bar i{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .3s}
+.md-progress small{font-size:11px;color:var(--muted);white-space:nowrap}
+.md-ref .my-day-grid>.card{border-radius:28px;padding:20px}
+.md-head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.md-head-icon{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--accentText)}
+.md-head>a{display:inline-flex;align-items:center;gap:4px;color:var(--text);text-decoration:none}
+.md-head>a h2{margin:0;font-size:14px;font-weight:600}
+.md-head>a svg{color:var(--muted)}
+.md-head>a:hover h2{text-decoration:underline;text-underline-offset:3px}
+.md-count{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;margin-left:auto;border-radius:999px;background:var(--bg3);font-size:11px;font-weight:600;color:var(--text)}
+.md-ref .my-day-tasks .tabs{margin:16px 0 12px}
+.md-ref .my-day-tasks .tabs>button{height:32px;padding:0 16px;font-size:13px;font-weight:600}
+.md-ref .my-day-filters .search-input,.md-ref .my-day-filters .ref-select-trigger{min-height:42px;font-size:14px}
+.md-group{margin-top:16px}
+.md-group-head{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:11px;color:var(--muted)}
+.md-day-chip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:var(--bg3);color:var(--text);font-weight:700}
+.md-day-chip.is-today{background:var(--accent);color:var(--accentText)}
+.md-day-chip.is-late{background:#fdecec;color:#d0342c}
+.md-task,.md-event{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border:0;border-radius:16px;background:none;color:var(--text);text-align:left;cursor:pointer}
+.md-task:hover,.md-event:hover{background:var(--bg3)}
+.md-task-thumb{display:grid;place-items:center;flex:none;width:48px;height:48px;overflow:hidden;border-radius:12px;background:var(--bg3);color:var(--muted)}
+.md-task-thumb img{width:100%;height:100%;object-fit:cover}
+.md-task-text{display:grid;flex:1;min-width:0}
+.md-task-text strong{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.md-task-text small{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.md-task.is-done .md-task-text strong{text-decoration:line-through;color:var(--muted)}
+.md-status{flex:none;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600}
+.md-status.is-done{background:#e5f3ea;color:#2f9155}
+.md-status.is-late{background:#fdecec;color:#d0342c}
+.md-status.is-wait{background:#fff3df;color:#a8640a}
+.md-priority{display:inline-flex;flex:none;align-items:center;gap:5px;padding:3px 9px 3px 3px;border-radius:999px;background:var(--bg3);font-size:11px;font-weight:600}
+.md-priority i{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;color:#fff;font-size:9px;font-style:normal;font-weight:700}
+.md-priority.tone-high i{background:#e14b4b}.md-priority.tone-medium i{background:#eab308}.md-priority.tone-low i{background:#3fb56f}.md-priority.tone-urgent i{background:#b91c1c}
+.md-chevron{flex:none;color:var(--muted)}
+.md-time{flex:none;padding:5px 10px;border-radius:999px;background:var(--bg3);font-size:13px;font-weight:600}
+.md-checklist{margin-top:14px}
+.md-checklist-title{display:block;margin:0 0 6px;padding:0;border:0;background:none;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;text-align:left}
+.md-checklist ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.md-checklist label{display:flex;align-items:center;gap:10px;padding:6px 4px;border-radius:10px;font-size:13px;cursor:pointer}
+.md-checklist label:hover{background:var(--bg3)}
+.md-checklist input[type=checkbox]{appearance:none;flex:none;width:20px;height:20px;margin:0;border:1.5px solid #97979f;border-radius:50%;background:var(--bg2);display:grid;place-items:center;cursor:pointer}
+.md-checklist input[type=checkbox]:checked{border-color:#2f9155;background:#2f9155}
+.md-checklist input[type=checkbox]:checked::after{content:"";width:8px;height:4px;margin-top:-2px;border:solid #fff;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.md-checklist label.is-done span{text-decoration:line-through;color:var(--muted)}
+.md-checklist-empty{margin:0;font-size:12px;color:var(--muted)}
+.md-step{display:flex;align-items:center;gap:10px;width:100%;padding:6px 4px;border:0;border-radius:10px;background:none;font-size:13px;color:var(--text);text-align:left;cursor:pointer}
+.md-step small{margin-left:auto;font-size:11px;color:var(--muted)}
+.md-step-dot{width:20px;height:20px;border:1.5px solid #97979f;border-radius:50%;flex:none}
+.md-empty{display:grid;justify-items:center;gap:6px;padding:28px 12px;text-align:center}
+.md-empty-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--accentText);margin-bottom:6px}
+.md-empty strong{font-size:13px;font-weight:600}
+.md-empty p{margin:0;max-width:240px;font-size:12px;line-height:1.5;color:var(--muted)}
+@media(max-width:760px){.md-overview{padding:16px}.md-priority{display:none}.md-task{gap:10px}}
+.md-ref .my-day-grid{align-items:stretch}.md-ref .my-day-grid>.card{min-height:274px;display:flex;flex-direction:column}.md-ref .my-day-grid>.card>.md-empty{flex:1;align-content:center}

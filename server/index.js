@@ -34,6 +34,7 @@ import {installCRM} from './crm.js';
 import {installAccountSettings,accountProfileSchema} from './accountSettings.js';
 import {installAgenda,installAgendaPublic} from './agenda.js';
 import {installGoogleIntegration} from './googleIntegration.js';
+import {installAgencyDrive} from './agencyDrive.js';
 import {addComment,addMentions} from './comments.js';
 import {attachRealtime,emitToUsers} from './realtime.js';
 import {installTaskChecklists} from './taskChecklists.js';
@@ -203,7 +204,7 @@ export async function buildApp({runMigrations=true}={}) {
   });
   app.put('/api/preferences/navigation',async(req,res)=>{
     const path=z.string().max(100).regex(/^[a-z0-9-]*$/);
-    const preferences=z.object({collapsed:z.boolean(),order:z.array(path).max(200),hidden:z.array(path).max(200),quickMenu:z.boolean().optional()}).strict().parse(req.body);
+    const preferences=z.object({collapsed:z.boolean(),order:z.array(path).max(200),hidden:z.array(path).max(200),shown:z.array(path).max(200).optional(),quickMenu:z.boolean().optional(),groupCollapsed:z.boolean().optional()}).strict().parse(req.body);
     await pool.query('INSERT INTO user_navigation(user_id,preferences) VALUES($1,$2) ON CONFLICT(user_id) DO UPDATE SET preferences=$2,updated_at=now()',[req.user.id,preferences]);
     res.json(preferences);
   });
@@ -218,6 +219,7 @@ export async function buildApp({runMigrations=true}={}) {
   installCRM(app);
   installAccountSettings(app);
   installAgenda(app);
+  installAgencyDrive(app,{uploadDir});
   installGoogleIntegration(app);
   app.post('/api/contracts/:id/activate',async(req,res)=>res.json(await activateContract(req.user,req.params.id,req.body)));
   app.post('/api/auth/logout',async(req,res)=>{await pool.query('DELETE FROM sessions WHERE token_hash=$1',[digest(cookie(req))]);res.clearCookie('m88_session',{path:'/'});res.json({ok:true});});
@@ -230,7 +232,12 @@ export async function buildApp({runMigrations=true}={}) {
   app.get('/api/bootstrap',async(req,res)=>{
     const entries=await Promise.all(modules.map(async m=>{try{return [m.key,await listRecords(req.user,m.key,{all:true})];}catch(e){if(e.status===403)return [m.key,[]];throw e;}}));
     // Contagem de comentários para o rodapé do card de demanda.
-    const taskList=entries.find(([key])=>key==='tasks')?.[1];if(taskList?.length){const counts=new Map((await pool.query("SELECT record_id::text AS id,count(*)::int AS n FROM comments WHERE resource='tasks' AND record_id=ANY($1::uuid[]) GROUP BY record_id",[taskList.map(t=>t.id)])).rows.map(r=>[r.id,r.n]));for(const t of taskList)t.commentCount=counts.get(t.id)||0;}
+    const taskList=entries.find(([key])=>key==='tasks')?.[1];if(taskList?.length){const counts=new Map((await pool.query("SELECT record_id::text AS id,count(*)::int AS n FROM comments WHERE resource='tasks' AND record_id=ANY($1::uuid[]) GROUP BY record_id",[taskList.map(t=>t.id)])).rows.map(r=>[r.id,r.n]));for(const t of taskList)t.commentCount=counts.get(t.id)||0;
+      // Prévia do card como na referência: primeiro a Arte pronta; sem ela, a primeira imagem anexada.
+      const ids=taskList.map(t=>t.id);
+      const previews=new Map((await pool.query(`SELECT DISTINCT ON (record_id) record_id::text AS id,id::text AS preview,name FROM attachments WHERE resource='tasks' AND record_id=ANY($1::uuid[]) AND url IS NULL AND mime IN ('image/png','image/jpeg','image/webp','image/gif') ORDER BY record_id,(COALESCE(role,'team')='final') DESC,created_at,id`,[ids])).rows.map(r=>[r.id,r]));
+      const files=new Map((await pool.query("SELECT record_id::text AS id,count(*)::int AS n FROM attachments WHERE resource='tasks' AND record_id=ANY($1::uuid[]) GROUP BY record_id",[ids])).rows.map(r=>[r.id,r.n]));
+      for(const t of taskList){const preview=previews.get(t.id);t.attachmentCount=files.get(t.id)||0;t.previewId=preview?.preview||'';t.previewName=preview?.name||'';}}
     const settings=Object.fromEntries((await pool.query('SELECT key,value FROM settings')).rows.map(x=>[x.key,x.value]));
     const rawUsers=(await pool.query('SELECT u.id,u.name,u.email,u.role,u.active,u.permissions,u.client_scope,u.profile->>\'department\' AS department,u.profile->>\'jobTitle\' AS job_title,EXISTS(SELECT 1 FROM user_invites i WHERE i.user_id=u.id AND i.used_at IS NULL AND i.expires_at>now()) AS invite_pending FROM users u WHERE u.active OR $1 ORDER BY u.name',[req.user.role==='admin'])).rows;
     const users=rawUsers.map(x=>req.user.role==='admin'?{id:x.id,name:x.name,email:x.email,role:x.role,active:x.active,permissions:userCapabilities(x),clientScope:clientScope(x),invitePending:x.invite_pending,department:x.department||'',jobTitle:x.job_title||''}:{id:x.id,name:x.name,active:x.active,department:x.department||'',jobTitle:x.job_title||''});
@@ -272,7 +279,7 @@ export async function buildApp({runMigrations=true}={}) {
     });res.json({created,total:proposalTemplateNames.length});
   });
   app.get('/api/records/:resource',async(req,res)=>res.json(await listRecords(req.user,req.params.resource,req.query)));
-  const savedViewConfig=z.object({query:z.string().max(200).optional(),status:z.string().max(100).optional(),clientId:z.string().max(80).optional(),boardId:z.string().max(80).optional(),view:z.string().max(30).optional(),planType:z.string().max(60).optional(),format:z.string().max(60).optional(),ownerId:z.string().max(80).optional(),priority:z.string().max(30).optional(),compact:z.boolean().optional(),kind:z.enum(['Post','Demanda','']).optional(),sort:z.enum(['board','client','title','due','scheduled']).optional(),workTypeId:z.union([uuid,z.literal('')]).optional()}).strict();
+  const savedViewConfig=z.object({query:z.string().max(200).optional(),status:z.string().max(100).optional(),clientId:z.string().max(80).optional(),boardId:z.string().max(80).optional(),view:z.string().max(30).optional(),planType:z.string().max(60).optional(),format:z.string().max(60).optional(),ownerId:z.string().max(80).optional(),priority:z.string().max(30).optional(),compact:z.boolean().optional(),kind:z.enum(['Post','Demanda','']).optional(),sort:z.enum(['board','client','title','due','scheduled']).optional(),workTypeId:z.union([uuid,z.literal('')]).optional(),datePeriod:z.enum(['','today','tomorrow','week','nextWeek','month','nextMonth','overdue','none','custom']).optional(),dateField:z.enum(['due','start','post','created']).optional(),dateFrom:z.union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/),z.literal('')]).optional(),dateTo:z.union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/),z.literal('')]).optional()}).strict();
   const savedViewResource=z.enum([...modules.map(item=>item.key),'approvals']);
   app.get('/api/views',async(req,res)=>{
     const resource=savedViewResource.parse(req.query.resource);authorize(req.user,resource);
@@ -300,8 +307,10 @@ export async function buildApp({runMigrations=true}={}) {
     res.json(await transaction(db=>saveRecord(db,req.user,req.params.resource,data,req.params.id,version)));
   });
   app.delete('/api/records/:resource/:id',async(req,res)=>{
-    const version=z.number().int().positive().parse(req.body.version);
-    await transaction(db=>removeRecord(db,req.user,req.params.resource,req.params.id,version));res.json({ok:true});
+    const version=z.number().int().positive().parse(req.body?.version);
+    const files=await transaction(db=>removeRecord(db,req.user,req.params.resource,req.params.id,version));
+    for(const name of files)await unlink(resolve(uploadDir,name)).catch(error=>console.error('Arquivo do registro excluído não foi apagado:',error.message));
+    res.json({ok:true});
   });
   app.post('/api/records/:resource/:id/convert',async(req,res)=>res.json(await convertRecord(req.user,req.params.resource,req.params.id,req.body)));
   app.post('/api/records/:resource/:id/share',async(req,res)=>res.json(await createShare(req.user,req.params.resource,req.params.id,req.body||{})));
@@ -313,7 +322,7 @@ export async function buildApp({runMigrations=true}={}) {
   app.get('/api/records/:resource/:id/detail',async(req,res)=>{
     await getRecord(pool,req.user,req.params.resource,req.params.id);
     const comments=(await pool.query('SELECT c.*,u.name AS author FROM comments c JOIN users u ON u.id=c.user_id WHERE resource=$1 AND record_id=$2 ORDER BY created_at',[req.params.resource,req.params.id])).rows;
-    const attachments=(await pool.query('SELECT id,name,size,created_at,role,url FROM attachments WHERE resource=$1 AND record_id=$2',[req.params.resource,req.params.id])).rows;
+    const attachments=(await pool.query('SELECT id,name,size,mime,created_at,role,url FROM attachments WHERE resource=$1 AND record_id=$2 ORDER BY created_at,id',[req.params.resource,req.params.id])).rows;
     const responses=req.params.resource==='forms'?(await pool.query('SELECT * FROM form_responses WHERE form_id=$1 ORDER BY created_at DESC',[req.params.id])).rows:[];
     const history=(await pool.query('SELECT a.action,a.detail,a.created_at,u.name AS author FROM audit_log a LEFT JOIN users u ON u.id=a.user_id WHERE resource=$1 AND record_id=$2 ORDER BY a.created_at DESC LIMIT 100',[req.params.resource,req.params.id])).rows;
     const trackedSeconds=req.params.resource==='tasks'?Number((await pool.query('SELECT COALESCE(sum(seconds),0)::int AS total FROM time_entries WHERE task_id=$1',[req.params.id])).rows[0].total):undefined;
@@ -352,6 +361,63 @@ export async function buildApp({runMigrations=true}={}) {
     if(!file)fail(404,'Arquivo não encontrado.');await getRecord(pool,req.user,file.resource,file.record_id);
     if(file.url)fail(404,'Este anexo é um link; abra o endereço salvo.');
     attachmentResponse(req,res,file,uploadDir);
+  });
+  // Anexo usado numa rodada de aprovação fica no histórico do cliente: não sai da demanda.
+  const attachmentInApproval=async(file)=>(await pool.query("SELECT 1 FROM approvals WHERE task_id=$1 AND snapshot->'files' @> $2::jsonb LIMIT 1",[file.record_id,JSON.stringify([{id:file.id}])])).rowCount>0;
+  const loadAttachment=async(req)=>{
+    const file=(await pool.query('SELECT * FROM attachments WHERE id=$1',[uuid.parse(req.params.id)])).rows[0];
+    if(!file)fail(404,'Anexo não encontrado.');
+    // Logos, PDFs de contrato e áudios do portal têm fluxo próprio; aqui só anexos de demandas.
+    if(file.resource!=='tasks')fail(422,'Este arquivo é gerenciado na tela de origem.');
+    authorize(req.user,file.resource,true);await getRecord(pool,req.user,file.resource,file.record_id);
+    return file;
+  };
+  // Tira o anexo das referências da demanda de origem (capa e mídias escolhidas do post).
+  const detachFromTask=(db,taskId,fileId)=>db.query("UPDATE m_tasks SET data=CASE WHEN data->>'coverId'=$2 THEN data-'coverId' ELSE data END || CASE WHEN jsonb_typeof(data->'mediaIds')='array' THEN jsonb_build_object('mediaIds',COALESCE((SELECT jsonb_agg(v) FROM jsonb_array_elements(data->'mediaIds') v WHERE v<>to_jsonb($2::text)),'[]'::jsonb)) ELSE '{}'::jsonb END,version=version+1,updated_at=now() WHERE id=$1 AND (data->>'coverId'=$2 OR data->'mediaIds' ? $2)",[taskId,fileId]);
+  app.patch('/api/attachments/:id',async(req,res)=>{
+    const body=z.object({name:z.string().trim().min(1).max(250).optional(),role:z.enum(['final','team']).optional(),recordId:uuid.optional()}).strict().parse(req.body||{});
+    const file=await loadAttachment(req);
+    const moving=body.recordId&&body.recordId!==String(file.record_id);
+    if(moving){
+      await getRecord(pool,req.user,'tasks',body.recordId);
+      if(await attachmentInApproval(file))fail(409,'Este arquivo foi enviado para aprovação e fica guardado no histórico da rodada. Baixe e anexe na outra demanda.');
+    }
+    const row=await transaction(async db=>{
+      const updated=(await db.query('UPDATE attachments SET name=COALESCE($2,name),role=COALESCE($3,role),record_id=COALESCE($4,record_id) WHERE id=$1 RETURNING id,name,size,mime,created_at,role,url,record_id',[file.id,body.name||null,body.role||null,moving?body.recordId:null])).rows[0];
+      if(moving){await detachFromTask(db,file.record_id,file.id);await audit(db,req.user,'move_attachment','tasks',file.record_id,{to:body.recordId,name:file.name});await audit(db,req.user,'receive_attachment','tasks',body.recordId,{name:file.name});}
+      else await audit(db,req.user,'update_attachment',file.resource,file.record_id,{name:updated.name});
+      return updated;
+    });
+    res.json(row);
+  });
+  app.delete('/api/attachments/:id',async(req,res)=>{
+    const file=await loadAttachment(req);
+    if(await attachmentInApproval(file))fail(409,'Este arquivo foi enviado para aprovação e fica guardado no histórico da rodada.');
+    await transaction(async db=>{
+      await db.query('DELETE FROM attachments WHERE id=$1',[file.id]);
+      await detachFromTask(db,file.record_id,file.id);
+      await audit(db,req.user,'remove_attachment',file.resource,file.record_id,{name:file.name});
+    });
+    if(file.filename)await unlink(resolve(uploadDir,file.filename)).catch(error=>console.error('Arquivo do anexo não foi apagado:',error.message));
+    res.json({ok:true});
+  });
+  // Armazenamento: onde está o espaço (tipo, origem, clientes e maiores arquivos). Lista nomes de arquivos, então é só para administradores.
+  app.get('/api/storage/usage',async(req,res)=>{
+    if(req.user.role!=='admin')fail(403,'Somente administradores veem o detalhe do armazenamento.');
+    const files=`SELECT a.id::text AS id,a.name,a.size::bigint AS size,a.mime,CASE a.resource WHEN 'tasks' THEN 'tasks' WHEN 'clients' THEN 'clients' ELSE 'other' END AS source,a.record_id::text AS record_id,CASE a.resource WHEN 'tasks' THEN t.client_id WHEN 'clients' THEN a.record_id END AS client_id,'attachment' AS origin
+      FROM attachments a LEFT JOIN m_tasks t ON a.resource='tasks' AND t.id=a.record_id WHERE a.url IS NULL
+      UNION ALL SELECT f.id::text,f.name,f.size,f.mime,CASE WHEN f.client_id IS NULL THEN 'drive' ELSE 'clients' END,f.folder_id::text,f.client_id,'drive' FROM drive_files f`;
+    const kind="CASE WHEN mime LIKE 'video/%' THEN 'video' WHEN mime LIKE 'image/%' THEN 'image' ELSE 'other' END";
+    const [types,sources,clients,largest]=await Promise.all([
+      pool.query(`SELECT ${kind} AS kind,COALESCE(sum(size),0)::bigint AS bytes,count(*)::int AS files FROM (${files}) x GROUP BY 1`),
+      pool.query(`SELECT source,COALESCE(sum(size),0)::bigint AS bytes,count(*)::int AS files FROM (${files}) x GROUP BY 1`),
+      pool.query(`SELECT x.client_id::text AS id,c.title,sum(x.size)::bigint AS bytes,count(*)::int AS files FROM (${files}) x JOIN m_clients c ON c.id=x.client_id GROUP BY 1,2 ORDER BY 3 DESC LIMIT 5`),
+      pool.query(`SELECT id,name,size,mime,source,origin,record_id AS "recordId" FROM (${files}) x ORDER BY size DESC,name LIMIT 10`)
+    ]);
+    const num=r=>({bytes:Number(r?.bytes||0),files:Number(r?.files||0)});
+    const byType=Object.fromEntries(['video','image','other'].map(k=>[k,num(types.rows.find(r=>r.kind===k))]));
+    const bySource=Object.fromEntries(['tasks','clients','drive','other'].map(k=>[k,num(sources.rows.find(r=>r.source===k))]));
+    res.json({total:Object.values(byType).reduce((n,v)=>n+v.bytes,0),byType,bySource,topClients:clients.rows.map(r=>({id:r.id,title:r.title,bytes:Number(r.bytes),files:r.files})),largest:largest.rows.map(r=>({...r,size:Number(r.size)}))});
   });
   app.post('/api/tasks/:id/approval',async(req,res)=>{
     const {changeNote}=z.object({changeNote:z.string().trim().max(2000).optional()}).strict().parse(req.body||{});

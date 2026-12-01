@@ -26,6 +26,13 @@ const secretContext=(id,service)=>`google:${id}:${service}`;
 const settings='/app/configuracoes?aba=Integrações';
 const agenda='/app/agenda?googleAgenda=1';
 const stateHash=(req,state)=>digest(state+':'+cookie(req));
+export {config as googleConfig,configured as googleConfigured,exchange as googleExchange,scopes as googleScopes,stateHash as googleStateHash};
+export const agencyDriveContext='google:agency:drive';
+// Situação do Drive da agência (conta Google única, conectada por um administrador).
+export async function agencyDriveStatus(){
+ const row=(await pool.query('SELECT email,connected_at,needs_reconnect FROM agency_google_drive WHERE id')).rows[0];
+ return {configured:configured(config('drive')),connected:!!row,expired:!!row?.needs_reconnect,email:row?.email||null,rootName:row?'88MarkPro':null,connectedAt:row?.connected_at||null};
+}
 
 async function accessToken(userId,service){
  const row=(await pool.query('SELECT refresh_cipher,google_sub FROM google_connections WHERE user_id=$1 AND service=$2',[userId,service])).rows[0];
@@ -46,9 +53,9 @@ async function accessToken(userId,service){
 export function installGoogleIntegration(app){
  app.get('/api/integrations/google',async(req,res)=>{
   const {rows}=await pool.query('SELECT service,email,connected_at,needs_reconnect,tasks_enabled FROM google_connections WHERE user_id=$1',[req.user.id]);
-  res.json(Object.fromEntries(Object.keys(scopes).map(service=>[service,{
+  res.json({...Object.fromEntries(Object.keys(scopes).map(service=>[service,{
    configured:configured(config(service)),connection:rows.find(row=>row.service===service)||null
-  }])));
+  }])),agencyDrive:await agencyDriveStatus()});
  });
  app.post('/api/integrations/google/:service/start',async(req,res)=>{
   const {service}=req.params;
@@ -74,7 +81,7 @@ export function installGoogleIntegration(app){
   const {state,code}=req.query;
   if(typeof state!=='string'||state.length>128)return res.redirect(settings+'&google=invalid');
   const attempt=(await pool.query(`DELETE FROM google_oauth_attempts
-   WHERE state_hash=$1 AND user_id=$2 AND expires_at>now() RETURNING service,verifier,tasks_requested,return_to_agenda`,[stateHash(req,state),req.user.id])).rows[0];
+   WHERE state_hash=$1 AND user_id=$2 AND expires_at>now() RETURNING service,verifier,tasks_requested,return_to_agenda,for_agency`,[stateHash(req,state),req.user.id])).rows[0];
   if(!attempt)return res.redirect(settings+'&google=invalid');
   const destination=attempt.return_to_agenda?agenda:settings;
   if(typeof code!=='string')return res.redirect(destination+'&google=cancelled');
@@ -91,6 +98,24 @@ export function installGoogleIntegration(app){
    if(!profile.ok)return res.redirect(destination+'&google=failed');
    const identity=await profile.json();
    if(!identity.sub||!identity.email_verified)return res.redirect(destination+'&google=failed');
+   if(attempt.for_agency){
+    // Conta Google da agência: só administrador conclui, e o app cria a própria pasta raiz.
+    if(req.user.role!=='admin')return res.redirect(settings+'&google=failed');
+    const sealed=await sealSecret(token.refresh_token,agencyDriveContext);
+    const previous=(await pool.query('SELECT google_sub,root_folder_id FROM agency_google_drive WHERE id')).rows[0];
+    let rootId=previous?.google_sub===identity.sub?previous.root_folder_id:null;
+    if(!rootId){
+     const created=await fetch('https://www.googleapis.com/drive/v3/files?fields=id&supportsAllDrives=true',{method:'POST',
+      headers:{Authorization:'Bearer '+token.access_token,'Content-Type':'application/json'},body:JSON.stringify({name:'88MarkPro',mimeType:'application/vnd.google-apps.folder'}),signal:AbortSignal.timeout(12000)});
+     if(!created.ok)return res.redirect(settings+'&google=failed');
+     rootId=(await created.json()).id;
+    }
+    await pool.query(`INSERT INTO agency_google_drive(id,google_sub,email,refresh_cipher,root_folder_id,connected_by) VALUES(true,$1,$2,$3,$4,$5)
+     ON CONFLICT(id) DO UPDATE SET google_sub=excluded.google_sub,email=excluded.email,refresh_cipher=excluded.refresh_cipher,root_folder_id=excluded.root_folder_id,
+     connected_by=excluded.connected_by,connected_at=now(),needs_reconnect=false`,[identity.sub,identity.email,sealed,rootId,req.user.id]);
+    await pool.query("INSERT INTO audit_log(user_id,action,resource,detail) VALUES($1,'connected','agency_google_drive',$2)",[req.user.id,{email:identity.email}]);
+    return res.redirect(settings+'&google=agency_connected');
+   }
    const encrypted=await sealSecret(token.refresh_token,secretContext(req.user.id,attempt.service));
    const tasksEnabled=attempt.tasks_requested&&(token.scope||'').split(' ').includes(taskReadScope);
    await pool.query(`INSERT INTO google_connections(user_id,service,google_sub,email,refresh_cipher,tasks_enabled)

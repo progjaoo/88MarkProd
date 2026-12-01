@@ -103,3 +103,59 @@
 .demand-boards-cards>button>span:first-child{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
 .demand-boards-cards>button>span:last-child{display:grid}.demand-boards-cards strong{font-size:13px}.demand-boards-cards small{font-size:11px;color:var(--muted)}
 .demand-boards-cards>button.is-active{background:#18191d;color:#fff}.demand-boards-cards>button.is-active>span:first-child{background:#ffffff1f;color:#fff}.demand-boards-cards>button.is-active small{color:#ffffffa6}
+.demand-board-trigger-wrap{display:contents}
+.demand-board-chevron{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:-4px;border-radius:50%}
+.demand-board-chevron:hover{background:var(--bg3)}
+.demand-board-chevron .rotate{transform:rotate(180deg)}
+.demand-boards-cards{grid-template-columns:repeat(auto-fill,minmax(260px,380px))}
+.demand-boards-cards strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.demand-boards-cards>button>span:last-child{min-width:0}
+
+/* Paridade da barra de Demandas com a referência (medida no Neo a 1440 px). */
+.production-demands .production-toolbar{container:demand-bar/inline-size;align-items:center}
+/* Painel "Quadros": cartão de largura total abaixo da barra (a regra flex:0 0 auto da barra o deixava estreito). */
+.production-demands .production-toolbar>.demand-boards-panel{order:99;flex:1 0 100%;width:100%;gap:16px;padding:16px;border-radius:28px;background:var(--bg2);box-shadow:0 1px 2px #0000000d}
+.demand-boards-panel>header{gap:8px;min-height:36px}
+.demand-boards-panel>header>strong{margin-right:auto;padding:0 4px;font-size:14px;font-weight:600}
+.demand-boards-panel>header .demand-board-search{width:224px;height:36px;padding:0 12px;gap:8px;border:0;border-radius:999px;background:var(--bg3);font-size:12px;color:var(--muted)}
+.demand-boards-panel>header .demand-board-search input{font-size:12px;border:0;background:transparent;min-height:0;padding:0}
+.demand-boards-panel>header .btn{height:36px;min-height:36px;padding:0 14px;gap:6px;border:0;border-radius:999px;font-size:12px;font-weight:600}
+.demand-boards-panel>header .btn.demand-panel-soft{background:var(--bg3);color:var(--muted)}
+.demand-boards-panel>header .btn.demand-panel-soft:hover{color:var(--text)}
+.demand-boards-panel>header .btn.demand-panel-soft:last-child{padding:0 12px}
+.demand-boards-panel .demand-boards-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@container demand-bar (max-width:1000px){.demand-boards-panel .demand-boards-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container demand-bar (max-width:760px){.demand-boards-panel .demand-boards-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.demand-boards-panel>header{flex-wrap:wrap}.demand-boards-panel>header .demand-board-search{order:9;width:100%}}
+@container demand-bar (max-width:480px){.demand-boards-panel .demand-boards-cards{grid-template-columns:1fr}}
+.demand-boards-panel .demand-boards-cards>button{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:12px 44px 12px 12px;border:0;border-radius:16px;background:var(--bg3);color:var(--text);text-align:left;cursor:pointer}
+.demand-boards-panel .demand-boards-cards>button:hover{background:#e9e9ec}
+.demand-boards-panel .demand-boards-cards>button.is-active{background:#18181b;color:#f0f0f2}
+.demand-boards-panel .demand-boards-cards>button>span:first-child{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;background:var(--accent-dim,#faa42226);color:var(--accent)}
+.demand-boards-panel .demand-boards-cards>button.is-active>span:first-child{background:#ffffff26;color:#f0f0f2}
+.demand-boards-panel .demand-boards-cards>button>span:last-child{display:grid;min-width:0}
+.demand-boards-panel .demand-boards-cards strong{font-size:13px;font-weight:600;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.demand-boards-panel .demand-boards-cards small{font-size:11px;line-height:17px;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Seletor de quadro: pílula branca com ícone do quadro em laranja, nome, contagem e seta. */
+.production-demands .production-toolbar .demand-board-trigger{height:40px;min-height:40px;padding:0 14px 0 12px;gap:8px;border:0;border-radius:999px;background:var(--bg2);box-shadow:0 1px 2px #0000000d;font-size:14px;font-weight:600;color:var(--text)}
+.production-demands .production-toolbar .demand-board-trigger:hover .demand-board-selected{color:var(--accent)}
+.production-demands .demand-board-trigger .demand-board-symbol{width:15px;height:15px;background:none;border-radius:0;color:var(--accent)}
+.production-demands .demand-board-trigger .demand-board-count{min-width:0;min-height:0;padding:2px 8px;border-radius:999px;background:var(--bg3);font-size:11px;font-weight:600;color:var(--muted)}
+.production-demands .demand-board-trigger .demand-board-chevron{color:var(--muted);margin-left:auto}
+.production-demands .production-toolbar .demand-board-actions-trigger{border:0;border-radius:999px;box-shadow:0 1px 2px #0000000d}
+/* Busca de 192 px, Selecionar e Nova demanda só com ícone quando a barra é estreita, como na referência. */
+.production-demands .production-toolbar>.search-input{flex:0 1 192px;width:192px;min-width:120px;max-width:192px;height:36px;font-size:13px}
+.production-demands .production-toolbar>.demand-select-toggle{width:40px;height:40px;min-height:40px;padding:0;justify-content:center;border:1px solid #d1d1d6;border-radius:999px;background:transparent;font-size:14px;font-weight:600}
+.production-demands .production-toolbar>.demand-select-toggle:hover{border-color:var(--accent);color:var(--accent)}
+.production-demands .production-toolbar>.demand-select-toggle[aria-pressed=true]{width:auto;padding:0 14px;border-color:#18191d;background:#18191d;color:#fff}
+.demand-select-label{display:none}.demand-select-toggle[aria-pressed=true] .demand-select-label{display:inline}
+.production-demands .production-toolbar>.demand-new-round.primary{margin-left:0;font-size:13px;font-weight:600}
+.demand-new-label{display:none}
+@container demand-bar (min-width:1200px){
+ .production-demands .production-toolbar>.demand-new-round{width:auto;padding:0 16px;display:inline-flex;gap:6px;border-radius:999px;font-size:14px}
+ .demand-new-label{display:inline}
+}
+.production-demands .production-toolbar{gap:8px}
+.demand-boards-panel>header .demand-board-search{min-height:36px;margin:0}
+/* Contagem ao lado do nome, como na referência; some quando a barra fica estreita. */
+.production-demands .demand-board-trigger .demand-board-count{display:inline-grid}
+@container demand-bar (max-width:900px){.production-demands .demand-board-trigger .demand-board-count{display:none}}

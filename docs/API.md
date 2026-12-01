@@ -234,3 +234,14 @@ Erros: 403 para senha/escopo insuficiente; 404 para pessoa alheia/titular; 409 p
 
 Campos editáveis incluem `title` até 160 caracteres, `date` em AAAA-MM-DD, `repeat` com os valores `Nenhuma`, `Semanal`, `Mensal`, `Anual`, `repeatUntil` opcional e `notes` até 2.000 caracteres. O limite final é inclusivo e igual ou posterior ao início. Ocorrências são calculadas a partir do cadastro da série.
 
+## Drive da equipe no Google (01/12/2026)
+
+Rotas em `server/agencyDrive.js`, descritas em [Google Workspace](GOOGLE_WORKSPACE.md). Respostas de erro:
+
+- 403: sem capacidade `drive`, perfil somente leitura numa escrita, ou quem não é administrador tentando conectar ou desconectar.
+- 409: Drive da agência não conectado, ou acesso expirado.
+- 503: credenciais OAuth ou do seletor ausentes.
+- 404: item fora da pasta do app.
+- 422: identificador ou corpo inválido.
+
+`GET /api/integrations/google` passou a trazer `agencyDrive: {configured, connected, expired, email, rootName, connectedAt}`. Em `GET /api/storage/usage`, `largest[]` ganhou `origin` (`attachment` ou `drive`); para o Drive, `recordId` é a pasta, usada no link "Abrir" (`/app/arquivos?pasta=`).

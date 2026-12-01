@@ -215,6 +215,12 @@ export function installDrive(app, { uploadDir }) {
     const file = await getFile(pool, req.user, req.params.id);
     const filePath = resolve(uploadDir, file.filename);
     if (!filePath.startsWith(resolve(uploadDir) + sep)) fail(404, 'Arquivo não encontrado.');
+    // Prévia de imagem e vídeo na própria tela (miniatura e ampliação); o resto só baixa.
+    if (req.query.preview === '1') {
+      if (!/^(image\/(png|jpeg|webp|gif)|video\/(mp4|webm))$/.test(file.mime)) fail(422, 'Este formato está disponível somente para download.');
+      res.set('X-Content-Type-Options', 'nosniff');
+      return res.type(file.mime).sendFile(filePath, error => { if (error && !res.headersSent) next(error); });
+    }
     download(res, filePath, safeName(file.name), next);
   });
 

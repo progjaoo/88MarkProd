@@ -133,7 +133,7 @@ export const modules = [
     f('template', 'Modelo', 'select', { options: ['Em branco', 'Planejamento de campanha', 'Briefing de cliente', 'Pilares de conteúdo'] }), description, trashedAt
   ], [], { source: 'F14', canvas: true }),
   m('funnels', 'funil', 'Funil', 'funil', 'Desenhe jornadas com etapas e conexões.', [title, client, folder,
-    f('template', 'Modelo', 'select', { options: ['Em branco', 'Lançamento', 'Captura de leads', 'Newsletter', 'Jornada completa'] }), description, trashedAt
+    f('template', 'Modelo', 'select', { options: ['Em branco', 'Lançamento de curso', 'Webinar de vendas', 'Captura de leads e oferta de entrada', 'Loja com order bump', 'Mentoria por aplicação', 'Newsletter para produto digital', 'Funil completo', 'Lançamento', 'Captura de leads', 'Newsletter', 'Jornada completa'] }), description, trashedAt
   ], [], { source: 'F15', canvas: true }),
   m('canvasFolders', 'pastas-de-canvas', 'Pastas', 'pasta', 'Pastas de funis e mapas mentais.', [title, f('color', 'Cor', 'color'), f('scope', 'Área', 'select', { options: ['funnels', 'mindMaps'], required: true })], [], { hidden: true, source: 'F15' }),
   m('leads', 'comercial', 'Comercial', 'oportunidade', 'Acompanhe contatos, próximos passos e negociações.', [

@@ -159,6 +159,37 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
   assert.equal((await req('/time-entries/'+entry.id,'PATCH',{...input,note:''})).body.note,'');
  });
  await t.test('cadastro de equipe usa hash e perfis',async()=>{let r=await req('/users','POST',{name:'Membro de teste',email:'member@example.test',password:'Membro-Local-12345',role:'member'});assert.equal(r.status,201);member=r.body;r=await req('/users','POST',{name:'Leitura de teste',email:'viewer@example.test',password:'Leitura-Local-12345',role:'viewer'});assert.equal(r.status,201);viewer=r.body;await req('/auth/login','POST',{email:member.email,password:'Membro-Local-12345'},'member');await req('/auth/login','POST',{email:viewer.email,password:'Leitura-Local-12345'},'viewer');const hashes=await pool.query('SELECT password_hash FROM users');assert.ok(hashes.rows.every(x=>!x.password_hash.includes('Local')));});
+ await t.test('Drive da agência: só administrador conecta e a equipe recebe 409 enquanto não há conta',async()=>{
+  const status=await req('/integrations/google');
+  assert.equal(status.body.agencyDrive.connected,false);
+  assert.equal((await req('/integrations/google/agency-drive/start','POST',{},'member')).status,403);
+  assert.equal((await req('/integrations/google/agency-drive','DELETE',undefined,'member')).status,403);
+  if(!status.body.agencyDrive.configured)assert.equal((await req('/integrations/google/agency-drive/start','POST',{})).status,503);
+  assert.equal((await req('/agency-drive/files')).status,409);
+  assert.equal((await req('/agency-drive/picker','POST',{})).status,503);
+  assert.equal((await req('/agency-drive/folders','POST',{name:'Pasta'},'viewer')).status,403);
+  assert.equal((await req('/agency-drive/upload-session','POST',{name:'a.png',mime:'image/png',size:0})).status,422);
+  assert.equal((await req('/agency-drive/upload-session','POST',{name:'a.png',mime:'image/png',size:10})).status,409);
+  assert.equal((await req('/agency-drive/files/bad id!','DELETE')).status,422);
+  assert.equal((await req('/attachments/'+randomUUID()+'/copy-to-drive','POST',{},'viewer')).status,403);
+  assert.equal((await req('/attachments/'+randomUUID()+'/copy-to-drive','POST',{})).status,404);
+  assert.equal((await req('/integrations/google/agency-drive','DELETE')).status,200);
+  const entries=['GOOGLE_DRIVE_CLIENT_ID','GOOGLE_DRIVE_CLIENT_SECRET','GOOGLE_OAUTH_REDIRECT_URI'];
+  const previous=entries.map(key=>process.env[key]);
+  try{
+   process.env.GOOGLE_DRIVE_CLIENT_ID='drive-test-client';
+   process.env.GOOGLE_DRIVE_CLIENT_SECRET='drive-test-secret';
+   process.env.GOOGLE_OAUTH_REDIRECT_URI='http://127.0.0.1/api/integrations/google/callback';
+   const started=await req('/integrations/google/agency-drive/start','POST',{});
+   assert.equal(started.status,200);
+   const url=new URL(started.body.url);
+   assert.match(url.searchParams.get('scope'),/drive\.file/);
+   const callback=await fetch(base+'/integrations/google/callback?error=access_denied&state='+url.searchParams.get('state'),{headers:{Cookie:jar.admin},redirect:'manual'});
+   assert.match(callback.headers.get('location'),/google=cancelled$/);
+  }finally{
+   entries.forEach((key,index)=>{if(previous[index]===undefined)delete process.env[key];else process.env[key]=previous[index];});
+  }
+ });
  await t.test('assinatura pessoal aceita estilos e imagem privada sem exposição na equipe',async()=>{
   const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a1N8AAAAASUVORK5CYII=';
   const base={name:member.name,email:member.email};
@@ -705,11 +736,19 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
   assert.equal((await req('/preferences/navigation','GET',undefined,'member')).body,null);
   assert.equal((await req('/preferences/navigation','PUT',{...prefs,hidden:['https://externo.test']})).status,422);
   assert.equal((await req('/preferences/navigation','GET',undefined,'anon')).status,401);
+  const extended={...prefs,shown:['notas'],groupCollapsed:true};
+  assert.equal((await req('/preferences/navigation','PUT',extended)).status,200);assert.deepEqual((await req('/preferences/navigation')).body,extended);
+  assert.equal((await req('/preferences/navigation','GET',undefined,'member')).body,null);
+  assert.equal((await req('/preferences/navigation','PUT',{...extended,shown:['../fora']})).status,422);
  });
  await t.test('visualização de demandas preserva filtros, formato e compactação',async()=>{
   const config={ownerId:member.id,priority:'Alta',boardId:board.id,view:'Gantt',compact:true};const saved=await req('/views','POST',{resource:'tasks',name:'Produção urgente',config});assert.equal(saved.status,201,JSON.stringify(saved.body));
   assert.deepEqual((await req('/views?resource=tasks')).body.find(v=>v.id===saved.body.id).config,config);
   assert.ok(!(await req('/views?resource=tasks','GET',undefined,'member')).body.some(v=>v.id===saved.body.id));
+  const dated={boardId:board.id,datePeriod:'custom',dateField:'post',dateFrom:'2026-12-01',dateTo:'2026-12-15'};const withDate=await req('/views','POST',{resource:'tasks',name:'Postagens de dezembro',config:dated});assert.equal(withDate.status,201);assert.deepEqual(withDate.body.config,dated);
+  assert.equal((await req('/views','POST',{resource:'tasks',name:'Inválida',config:{datePeriod:'sempre'}})).status,422);
+  assert.equal((await req('/views','POST',{resource:'tasks',name:'Inválida',config:{dateFrom:'01/12/2026'}})).status,422);
+  assert.equal((await req('/records/tasks/'+randomUUID(),'DELETE')).status,422,'exclusão sem versão é recusada sem erro interno');
  });
  await t.test('fotos de cliente exigem imagem própria e mantêm autorização no download',async()=>{
   const c=await create('clients',{title:'Identidade visual de teste',status:'Ativo',segment:'Tecnologia'});
@@ -1284,6 +1323,73 @@ await t.test('CRM: configurações, contatos e conversão preservam permissões,
   assert.equal(listed.batchId,null);
   assert.equal(listed.status,'Pendente');
   assert.equal((await req(round.url,'GET',undefined,'anon')).body.snapshot.title,single.items[0].title);
+ });
+ await t.test('anexos da demanda: miniatura do card, nome, mover, remover e histórico da aprovação',async()=>{
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jv1sAAAAASUVORK5CYII=','base64');
+  const a=await create('tasks',{title:'Anexos QA origem',status:'Aberta',boardId:board.id,column:'A fazer',clientId:client.id,kind:'Demanda'});
+  const b=await create('tasks',{title:'Anexos QA destino',status:'Aberta',boardId:board.id,column:'A fazer',kind:'Demanda'});
+  const send=async(task,name,type,data,role)=>{const body=new FormData();body.append('file',new Blob([data],{type}),name);const r=await fetch(base+'/records/tasks/'+task.id+'/attachments'+(role?'?role='+role:''),{method:'POST',headers:{Cookie:jar.admin},body});assert.equal(r.status,201);return (await r.json()).id;};
+  const card=async id=>(await req('/bootstrap')).body.records.tasks.find(t=>t.id===id);
+  const team=await send(a,'referencia.png','image/png',png),brief=await send(a,'briefing.txt','text/plain','briefing'),art=await send(a,'arte.png','image/png',png,'final');
+  let row=await card(a.id);assert.equal(row.previewId,art,'Arte pronta tem prioridade na miniatura');assert.equal(row.attachmentCount,3);
+  assert.equal((await req('/records/tasks/'+a.id+'/detail')).body.attachments.find(x=>x.id===brief).mime,'text/plain');
+  const renamed=await req('/attachments/'+art,'PATCH',{name:'Arte do feed'});assert.equal(renamed.status,200);assert.equal(renamed.body.name,'Arte do feed');
+  assert.equal((await req('/attachments/'+art,'PATCH',{name:''})).status,422);
+  assert.equal((await req('/attachments/'+art,'DELETE',undefined,'viewer')).status,403);
+  assert.equal((await req('/attachments/'+art,'DELETE')).status,200);
+  row=await card(a.id);assert.equal(row.previewId,team,'sem arte, a primeira imagem da equipe vira miniatura');assert.equal(row.attachmentCount,2);
+  assert.equal((await fetch(base+'/attachments/'+art,{headers:{Cookie:jar.admin}})).status,404);
+  assert.equal((await req('/attachments/'+team,'PATCH',{recordId:b.id})).status,200);
+  assert.equal((await card(a.id)).previewId,'');assert.equal((await card(b.id)).previewId,team);
+  assert.equal((await req('/attachments/'+team,'PATCH',{recordId:randomUUID()})).status,404);
+  // Capa e mídias escolhidas do post deixam de apontar para o arquivo removido.
+  const post=await create('tasks',{title:'Post mídias QA',status:'Aberta',boardId:board.id,column:'A fazer',clientId:client.id,kind:'Post'});
+  const m1=await send(post,'m1.png','image/png',png,'final'),m2=await send(post,'m2.png','image/png',png,'final');
+  const fresh=(await req('/records/tasks/'+post.id)).body;const chosen=await req('/records/tasks/'+post.id,'PUT',edit('tasks',fresh,{mediaIds:[m1,m2],coverId:m1}));assert.equal(chosen.status,200,JSON.stringify(chosen.body));
+  assert.equal((await req('/attachments/'+m1,'DELETE')).status,200);
+  const after=(await req('/records/tasks/'+post.id)).body;assert.deepEqual(after.mediaIds,[m2]);assert.ok(!after.coverId);assert.ok(after.version>chosen.body.version);
+  // Arquivo enviado numa rodada de aprovação fica no histórico do cliente.
+  const round=await req('/tasks/'+post.id+'/approval','POST');assert.equal(round.status,201,JSON.stringify(round.body));
+  assert.equal((await req('/attachments/'+m2,'DELETE')).status,409);assert.equal((await req('/attachments/'+m2,'PATCH',{recordId:b.id})).status,409);
+  assert.equal((await req('/attachments/'+m2,'PATCH',{name:'Mídia v1'})).status,200,'dar nome continua permitido');
+  // Excluir a demanda leva os anexos junto (o espaço é liberado).
+  const gone=await create('tasks',{title:'Demanda excluída QA',status:'Aberta',boardId:board.id,column:'A fazer',kind:'Demanda'});const goneFile=await send(gone,'some.png','image/png',png);
+  const before=(await req('/storage/usage')).body.bySource.tasks.files;
+  assert.equal((await req('/records/tasks/'+gone.id,'DELETE',{version:gone.version})).status,200);
+  assert.equal((await fetch(base+'/attachments/'+goneFile,{headers:{Cookie:jar.admin}})).status,404);assert.equal((await req('/storage/usage')).body.bySource.tasks.files,before-1);
+  // Anexos de outros registros (logo, PDF, áudio) têm fluxo próprio.
+  const other=await create('clients',{title:'Cliente anexos QA',status:'Ativo'});const form=new FormData();form.append('file',new Blob([png],{type:'image/png'}),'logo.png');
+  const logo=await (await fetch(base+'/records/clients/'+other.id+'/attachments',{method:'POST',headers:{Cookie:jar.admin},body:form})).json();
+  assert.equal((await req('/attachments/'+logo.id,'DELETE')).status,422);
+ });
+ await t.test('Drive mostra prévia só de mídia e Armazenamento detalha o espaço para administradores',async()=>{
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jv1sAAAAASUVORK5CYII=','base64');
+  const up=async(name,type,data)=>{const body=new FormData();body.append('file',new Blob([data],{type}),name);const r=await fetch(base+'/drive/files',{method:'POST',headers:{Cookie:jar.admin},body});assert.equal(r.status,201);return (await r.json()).id;};
+  const image=await up('drive-qa.png','image/png',png),text=await up('drive-qa.txt','text/plain','texto');
+  const preview=await fetch(base+'/drive/files/'+image+'/download?preview=1',{headers:{Cookie:jar.admin}});assert.equal(preview.status,200);assert.match(preview.headers.get('content-type'),/image\/png/);
+  assert.equal((await fetch(base+'/drive/files/'+text+'/download?preview=1',{headers:{Cookie:jar.admin}})).status,422);
+  assert.equal((await fetch(base+'/drive/files/'+text+'/download',{headers:{Cookie:jar.admin}})).status,200);
+  const usage=await req('/storage/usage');assert.equal(usage.status,200);
+  assert.ok(usage.body.byType.image.files>=1&&usage.body.bySource.drive.bytes>0&&usage.body.bySource.tasks.files>0);
+  assert.equal(usage.body.total,usage.body.byType.image.bytes+usage.body.byType.video.bytes+usage.body.byType.other.bytes);
+  assert.ok(usage.body.largest.length<=10&&usage.body.largest.every((f,i,l)=>!i||l[i-1].size>=f.size));
+  assert.equal((await req('/storage/usage','GET',undefined,'viewer')).status,403);
+  assert.equal((await req('/storage/usage','GET',undefined,'anon')).status,401);
+ });
+ await t.test('mapa mental e funil: modelos no servidor, campos novos validados e desenho enviado preservado',async()=>{
+  const map=await create('mindMaps',{title:'Mapa QA modelos',template:'Planejamento de campanha'});
+  assert.equal(map.nodes.length,20);const root=map.nodes.find(n=>!n.parentId);assert.equal(root.text,'Mapa QA modelos');assert.equal(map.nodes.filter(n=>n.parentId===root.id).length,6);
+  const funnel=await create('funnels',{title:'Funil QA modelos',template:'Webinar de vendas'});assert.equal(funnel.nodes.length,8);assert.equal(funnel.edges.length,7);assert.ok(funnel.nodes.every(n=>n.kind));
+  const own=[{id:randomUUID(),text:'Central',parentId:null},{id:randomUUID(),text:'Galho',order:0}];own[1].parentId=own[0].id;
+  const kept=await create('mindMaps',{title:'Mapa QA enviado',template:'Briefing de cliente',nodes:own,edges:[]});assert.deepEqual(kept.nodes.map(n=>n.text),['Central','Galho'],'desenho enviado não é trocado pelo modelo');
+  const styled=map.nodes.map(n=>n.id===root.id?{...n,shape:'cloud',color:'#8b5cf6',textColor:'#ffffff',size:'l',bold:true,italic:true,icon:'goal',link:'https://example.com/briefing',note:'Nota fictícia',collapsed:false}:n);
+  const saved=await req('/records/mindMaps/'+map.id,'PUT',edit('mindMaps',map,{nodes:styled,edges:[{from:map.nodes[1].id,to:map.nodes[2].id,kind:'link'}]}));assert.equal(saved.status,200,JSON.stringify(saved.body));
+  const r=saved.body.nodes.find(n=>n.id===root.id);assert.equal(r.shape,'cloud');assert.equal(r.icon,'goal');assert.equal(saved.body.edges[0].kind,'link');
+  const bad=async patch=>(await req('/records/mindMaps/'+map.id,'PUT',edit('mindMaps',saved.body,{nodes:saved.body.nodes.map(n=>n.id===root.id?{...n,...patch}:n)}))).status;
+  assert.equal(await bad({link:'javascript:alert(1)'}),422);assert.equal(await bad({shape:'estrela'}),422);assert.equal(await bad({icon:'<svg>'}),422);assert.equal(await bad({color:'roxo'}),422);assert.equal(await bad({lineColor:'vermelho'}),422);assert.equal(await bad({borderColor:'#18181b',lineColor:'#ef4444'}),200,'borda e linha do tópico são aceitas');
+  const step=funnel.nodes[2];const updated=await req('/records/funnels/'+funnel.id,'PUT',edit('funnels',funnel,{nodes:funnel.nodes.map(n=>n.id===step.id?{...n,text:'Inscrição',button:'QUERO ME INSCREVER',note:'Anotação fictícia',color:'#c026d3'}:n)}));
+  assert.equal(updated.status,200,JSON.stringify(updated.body));assert.equal(updated.body.nodes.find(n=>n.id===step.id).button,'QUERO ME INSCREVER');
+  const legacy=await create('funnels',{title:'Funil QA nome antigo',template:'Jornada completa'});assert.equal(legacy.nodes.length,12);
  });
  await t.test('desativação revoga sessão existente',async()=>{assert.equal((await req('/users/'+member.id,'PATCH',{active:false})).status,200);assert.equal((await req('/bootstrap','GET',undefined,'member')).status,401);});
  await t.test('logout invalida o cookie no servidor',async()=>{const before=jar.viewer;await req('/auth/logout','POST',undefined,'viewer');jar.viewer=before;assert.equal((await req('/auth/me','GET',undefined,'viewer')).status,401);});

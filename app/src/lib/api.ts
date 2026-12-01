@@ -9,7 +9,10 @@ export async function api<T=any>(path:string, options:RequestInit={}):Promise<T>
     if(prepared)options={...options,body:JSON.stringify(prepared),headers:{...options.headers,'Content-Type':'application/json','X-Direct-Upload':'1'}};
   }
   const multipart=options.body instanceof FormData;
-  const response=await fetch(apiUrl(path),{credentials:'include',...options,headers:{...(!multipart&&options.body?{'Content-Type':'application/json'}:{}),...options.headers}});
+  // Falha de rede (servidor reiniciando, sem conexão) vira mensagem em português em vez do 'Failed to fetch' do navegador.
+  let response:Response;
+  try{response=await fetch(apiUrl(path),{credentials:'include',...options,headers:{...(!multipart&&options.body?{'Content-Type':'application/json'}:{}),...options.headers}});}
+  catch(error){if((error as Error)?.name==='AbortError')throw error;throw new ApiError('Não foi possível falar com o servidor. Confira a conexão e tente de novo.',0);}
   if(!response.headers.get('content-type')?.includes('application/json'))throw new ApiError('O servidor não respondeu com JSON. Confira o endereço da API e os containers.',502);
   const data=await response.json();
   if(!response.ok){if(response.status===401&&!['/auth/','/portal/','/public/'].some(prefix=>path.startsWith(prefix)))window.dispatchEvent(new Event('session-expired'));throw new ApiError(data.error||'Falha na solicitação.',response.status);}

@@ -1,4 +1,5 @@
 import {emitToAgency} from './realtime.js';
+import {buildMindMap,buildFunnel} from '../shared/canvasTemplates.js';
 import {ensureStoredLocal} from './blobStorage.js';
 import {guardSignedContract} from './contractSigning.js';
 import {awardTask,awardChecks} from './rewards.js';
@@ -151,12 +152,10 @@ export async function saveRecord(db, user, resource, input, id, expectedVersion)
   }
 
   if (resource === 'checklists' && !old) data.checkItems = (data.initialItems || []).map(title => ({id:randomUUID(),title,done:false}));
-  if (moduleMap[resource].canvas && !old) {
-    data.nodes = [{id:randomUUID(),text:data.title,x:320,y:180,color:'#faa422'}]; data.edges=[];
-    if(data.template && data.template !== 'Em branco') for(const [i,text] of ['Objetivos','Público','Conteúdo','Canais','Resultados'].entries()) {
-      const node={id:randomUUID(),text,x:80+(i%3)*250,y:40+Math.floor(i/3)*340,color:'#e9e8f6'};
-      data.nodes.push(node); data.edges.push({from:data.nodes[0].id,to:node.id});
-    }
+  // Registro novo sem desenho recebe o modelo escolhido (mesmos modelos do diálogo "Novo"); desenho enviado é mantido.
+  if (moduleMap[resource].canvas && !old && !data.nodes?.length) {
+    const doc = resource === 'mindMaps' ? buildMindMap(data.template, data.title, randomUUID) : buildFunnel(data.template, randomUUID);
+    data.nodes = doc.nodes; data.edges = doc.edges;
   }
   if (data.nodes && data.edges && data.edges.some(e => !data.nodes.some(n=>n.id===e.from) || !data.nodes.some(n=>n.id===e.to) || e.from===e.to)) fail(422,'Conexão inválida.');
   const extra = old ? Object.fromEntries(Object.entries(old.data).filter(([key]) => !Object.hasOwn(editable(resource,old.data),key))) : {};
@@ -217,8 +216,11 @@ export async function removeRecord(db,user,resource,id,version) {
   if(resource==='tasks' && (await db.query('SELECT id FROM approvals WHERE task_id=$1 UNION SELECT id FROM time_entries WHERE task_id=$1',[id])).rowCount) fail(409,'Demanda com aprovação ou horas deve ser arquivada para preservar o histórico.');
   await db.query(`DELETE FROM ${tables[resource]} WHERE id=$1`,[id]);
   await db.query('UPDATE share_links SET revoked_at=now() WHERE resource=$1 AND record_id=$2',[resource,id]);
-  await audit(db,user,'delete',resource,id,{title:old.title});
+  // Os anexos saem junto com o registro; quem chama apaga os arquivos depois que a transação confirmar.
+  const files=(await db.query('DELETE FROM attachments WHERE resource=$1 AND record_id=$2 RETURNING filename',[resource,id])).rows.map(row=>row.filename).filter(Boolean);
+  await audit(db,user,'delete',resource,id,{title:old.title,...(files.length?{files:files.length}:{})});
   if(resource==='clients')await audit(db,user,'client_status',resource,id,{from:old.status,to:'Excluído'});
+  return files;
 }
 export async function listRecords(user,resource,query={}) {
   authorize(user,resource);

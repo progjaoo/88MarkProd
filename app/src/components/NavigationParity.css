@@ -30,3 +30,32 @@
 .workspace .production-sidebar>nav>.more-areas-trigger[aria-expanded=false]>svg:last-child{transform:rotate(-90deg)}
 @media(min-width:768px){.workspace .production-sidebar.is-collapsed{gap:10px!important}.workspace .production-sidebar.is-collapsed>.production-brand{height:64px!important;min-height:64px;padding:0!important;display:flex;align-items:center;justify-content:center}}
 @media(min-width:768px){.workspace>.sidebar:has(.production-sidebar.is-collapsed){padding-top:12px!important}}
+/* Editor único da ordem do menu lateral (Configurações e atalho do perfil). */
+.nav-order-list{list-style:none;margin:12px 0;padding:6px;display:grid;gap:2px;border:1px solid var(--line);border-radius:16px;background:var(--bg2);color:var(--text);max-height:min(60vh,560px);overflow:auto}
+.nav-order-row{display:flex;align-items:center;gap:8px;color:var(--text);min-height:42px;padding:4px 6px 4px 8px;border-radius:12px;cursor:grab}
+.nav-order-row:hover{background:var(--bg3)}.nav-order-row.is-dragging{opacity:.45}
+.nav-order-row>strong{flex:1;min-width:0;font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-order-row.is-hidden>strong,.nav-order-row.is-hidden>svg{opacity:.5}
+.nav-order-grip{color:var(--muted);flex:none}
+.nav-order-row>.icon-btn{width:30px;height:30px;flex:none}
+.nav-order-visible{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap;margin-left:4px}
+.nav-order-separator{display:grid;gap:2px;margin:6px 4px;padding:8px 4px 6px;border-top:1px dashed var(--line);font-size:12px}
+.nav-order-separator>span{font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.nav-order-separator>small{color:var(--muted)}
+@media(max-width:600px){.nav-order-row{gap:4px;padding-left:4px}.nav-order-visible{font-size:0;gap:0}.nav-order-visible>input{margin:0}}
+/* Editor em duas colunas, como Configurações → Perfil → Menu lateral da referência. */
+.nav-settings-title{display:flex;align-items:center;gap:10px}.nav-settings-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:999px;background:var(--accent);color:var(--accentText)}
+.nav-editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0;color:var(--text)}
+.nav-editor-column>header{display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.nav-editor-column>header>b{color:var(--accent);font-weight:700}.nav-editor-column>header>b.is-full{color:#d97706}
+.nav-editor-column>ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.nav-editor-row{display:flex;align-items:center;gap:10px;height:44px;padding:0 6px 0 12px;border-radius:12px;background:var(--bg3);color:var(--text)}
+.nav-editor-row[draggable=true]{cursor:grab}.nav-editor-row.is-dragging{opacity:.45}
+.nav-editor-row>strong{flex:1;min-width:0;font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-editor-grip{display:grid;place-items:center;width:18px;margin-left:-4px;color:var(--muted);flex:none}
+.nav-editor-row>.icon-btn{width:30px;height:30px;flex:none;background:transparent;border:0;color:var(--muted)}.nav-editor-row>.icon-btn:not(:disabled):hover{color:var(--text);background:var(--bg2)}
+.nav-editor-row>.icon-btn:disabled{opacity:.35}
+.nav-editor-pin{display:grid;place-items:center;width:30px;height:30px;color:var(--muted);opacity:.6}
+.nav-settings-footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.nav-settings-footer>p{margin:0 auto 0 0}
+@media(max-width:760px){.nav-editor{grid-template-columns:1fr}}
+.production-sidebar a.storage{color:inherit;text-decoration:none;cursor:pointer}.production-sidebar a.storage:hover{box-shadow:0 0 0 1px var(--line)}

@@ -1,6 +1,6 @@
-import {useState} from 'react';
+import {useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
-import {Check,ChevronDown,Columns3,Copy,Folder,FolderPlus,FolderTree,GripVertical,HelpCircle,Layers,MessageSquare,MoreHorizontal,Package,Pencil,Plus,Search,Settings,Tag,Trash2} from 'lucide-react';
+import {Check,ChevronDown,Columns3,Copy,Folder,FolderPlus,FolderTree,Grid2X2,GripVertical,HelpCircle,Layers,MessageSquare,MoreHorizontal,Package,Pencil,Plus,Search,Settings,Tag,Trash2} from 'lucide-react';
 import {useAuth} from '../lib/session';
 import {byKey,editable,useData,type Item} from '../lib/data';
 import ConfirmAction from './ConfirmAction';
@@ -34,9 +34,10 @@ export default function DemandBoardControls({active,onSelect,organize,onCloseOrg
  const close=()=>{setAction(null);if(organize)onCloseOrganizer();};
  const launch=(type:Action,board=active)=>{setPanel(null);setAction({type,board:['create','organize','items','types','captions'].includes(type)?undefined:board});};
  // Print 04: com dois ou mais quadros em tela larga, o seletor abre o painel "Quadros" abaixo da barra; em tela menor, o popover (print 05).
- const [expanded,setExpanded]=useState(false),wide=()=>typeof window!=='undefined'&&window.innerWidth>=1200;
+ const [expanded,setExpanded]=useState(false),viaName=useRef(false);
  const opened=(name:'picker'|'actions',open:boolean)=>{
-  if(name==='picker'&&open&&boards.length>1&&wide()){setExpanded(e=>!e);setQuery('');return;}
+  if(name==='picker'&&open&&viaName.current){viaName.current=false;setExpanded(e=>!e);setQuery('');return;}
+  viaName.current=false;
   setPanel(current=>open?name:current===name?null:current);
   if(open)setQuery('');
  };
@@ -61,10 +62,11 @@ export default function DemandBoardControls({active,onSelect,organize,onCloseOrg
   ]},
  ] as const;
  return <>
-  {expanded&&<section className="demand-boards-panel" aria-label="Quadros"><header><strong>Quadros</strong><label className="demand-board-search"><Search size={15}/><input type="search" aria-label="Buscar quadro ou cliente" placeholder="Buscar quadro ou cliente" value={query} onChange={e=>setQuery(e.target.value)}/></label>{canEdit&&<button type="button" className="btn primary" onClick={()=>launch('create')}><Plus size={15}/>Novo quadro</button>}<button type="button" className="btn" onClick={()=>launch('organize')}><Settings size={15}/>Organizar</button><button type="button" className="btn" aria-expanded="true" onClick={()=>setExpanded(false)}>Recolher<ChevronDown size={14} className="rotate"/></button></header>
-   <div className="demand-boards-cards">{visible.map(board=><button type="button" key={board.id} className={board.id===active?.id?'is-active':''} aria-current={board.id===active?.id?'true':undefined} onClick={()=>onSelect(board.id)}><span aria-hidden="true"><Columns3 size={16}/></span><span><strong>{board.title}</strong><small>{clientName(board)}{folderName(board)&&` · ${folderName(board)}`}</small></span></button>)}{!visible.length&&<p className="demand-board-empty" role="status">Nenhum quadro encontrado.</p>}</div></section>}
+  {expanded&&<section className="demand-boards-panel" aria-label="Quadros"><header><strong>Quadros</strong><label className="demand-board-search"><Search size={15}/><input type="search" aria-label="Buscar quadro ou cliente" placeholder="Buscar quadro ou cliente" value={query} onChange={e=>setQuery(e.target.value)}/></label>{canEdit&&<button type="button" className="btn primary" onClick={()=>launch('create')}><Plus size={14}/>Novo quadro</button>}<button type="button" className="btn demand-panel-soft" onClick={()=>launch('organize')}><Settings size={14}/>Organizar</button><button type="button" className="btn demand-panel-soft" aria-expanded="true" aria-label="Recolher quadros e pastas" onClick={()=>setExpanded(false)}>Recolher<ChevronDown size={13} className="rotate"/></button></header>
+   <div className="demand-boards-cards">{visible.map(board=><button type="button" key={board.id} className={board.id===active?.id?'is-active':''} aria-current={board.id===active?.id?'true':undefined} onClick={()=>onSelect(board.id)}><span aria-hidden="true"><Grid2X2 size={16}/></span><span><strong>{board.title}</strong><small>{clientName(board)}{folderName(board)&&` · ${folderName(board)}`}</small></span></button>)}{!visible.length&&<p className="demand-board-empty" role="status">Nenhum quadro encontrado.</p>}</div></section>}
+  <span className="demand-board-trigger-wrap" onPointerDownCapture={e=>{viaName.current=!(e.target as Element).closest('.demand-board-chevron');}}>
   <Popover label={active?.title||'Selecionar quadro'} role="dialog" width={364} maxHeight={470} open={panel==='picker'} onOpenChange={v=>opened('picker',v)} className="demand-board-trigger"
-   panelClassName="demand-board-picker" trigger={<><span className="demand-board-symbol"><Columns3 size={16}/></span><span className="demand-board-selected">{active?.title||'Quadros'}</span><span className="demand-board-count">{boards.length}</span><ChevronDown size={14} className={expanded?'rotate':''}/></>}>
+   panelClassName="demand-board-picker" trigger={<><Grid2X2 size={15} className="demand-board-symbol" aria-hidden="true"/><span className="demand-board-selected">{active?.title||'Quadros'}</span><span className="demand-board-count">{boards.length}</span><span className="demand-board-chevron" aria-hidden="true"><ChevronDown size={14} className={panel==='picker'?'rotate':''}/></span></>}>
    <label className="demand-board-search"><Search size={16}/><input autoFocus type="search" aria-label="Buscar quadro ou cliente" placeholder="Buscar quadro ou cliente" value={query} onChange={e=>setQuery(e.target.value)}/></label>
    <div className="demand-board-list">
     {!query&&active&&<><p className="demand-board-section">Último aberto</p><div className="demand-board-row is-active"><button type="button" className="demand-board-choice" aria-current="true" onClick={()=>setPanel(null)}><span><strong>{active.title}</strong><small>{clientName(active)}{folderName(active)&&` · ${folderName(active)}`}</small></span><Check size={16}/></button></div><p className="demand-board-section">Todos os quadros</p></>}
@@ -81,6 +83,7 @@ export default function DemandBoardControls({active,onSelect,organize,onCloseOrg
     <button type="button" className="btn" onClick={()=>launch('organize')}><FolderTree size={15}/>Organizar pastas</button>
    </footer>
   </Popover>
+  </span>
   <Popover label="Mais opções do quadro" role="menu" width={248} maxHeight={540} open={panel==='actions'} onOpenChange={v=>opened('actions',v)}
    trigger={<MoreHorizontal size={19}/>} className="demand-board-actions-trigger" panelClassName="demand-board-actions">
    {groups.map(group=>{
