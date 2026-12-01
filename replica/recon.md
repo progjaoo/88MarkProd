@@ -20,3 +20,18 @@ Matriz de trabalho da skill `replica-recon`/`replica-diff`. O relatório navegá
 - **Próximo:** contagem de comentários no card, Selecionar e Power-ups do quadro; modais restantes das Configurações.
 
 Pontuação (`parity.py replica/features.csv`): 60,6/100; 18 de 23 itens obrigatórios. Ainda não pronto para envio.
+
+## Mapa Mental e Funil (leitura de 30/11/2026)
+
+Inventário completo, decisões e fases em [PLANO_PARIDADE_MAPA_FUNIL_2026-11-30.md](../docs/PLANO_PARIDADE_MAPA_FUNIL_2026-11-30.md).
+
+- **Mapa Mental:**
+  - lista em cards com miniatura;
+  - 4 modelos;
+  - editor radial com estilos por tópico (forma, cor, texto, ícone, link, nota), atalhos Tab/Enter/Del e arrastar para reparentar;
+  - autosave, desfazer/refazer e PNG.
+- **Funil:**
+  - lista em cards e lixeira;
+  - 8 modelos;
+  - editor com paleta de 91 elementos em 6 grupos, páginas como mini telas e conexões com seta;
+  - painel Editar etapa, minimapa, Apresentar, PNG e JSON.

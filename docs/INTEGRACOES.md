@@ -5,6 +5,7 @@
 | Google Agenda | OAuth por usuário, calendários/eventos e exportação de atividade local; não é sync bidirecional completo |
 | Google Tasks | Leitura opcional de tarefas com data/conclusão; tasks.readonly precisa de consentimento |
 | Google Drive/Picker | drive.file e seleção de referências; permissão do cliente é controlada no Google |
+| Drive da agência | Conta Google única da agência (administrador conecta); pasta "88MarkPro" com drive.file; envio, pastas, lixeira e cópia de anexos por cliente/mês/demanda |
 | Anexos/Drive interno | Disco no Docker; upload direto e downloads autorizados no Blob privado na Vercel |
 | Resend | Chave/remetente configurados no servidor; status dinâmico na interface. Entrega em caixa de entrada ainda precisa de teste controlado |
 | WhatsApp | Link para ação manual, não API automática |

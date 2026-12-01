@@ -14,12 +14,12 @@ DEM-SEND-04 Aprovar pela agência,Demandas,should,yes,yes,local Neo + teste api 
 DEM-SEND-05 Como avisar o cliente (e-mail ou só link) e lembretes,Demandas,should,yes,no,API não envia e-mail de aprovação; depende de Resend e decisão
 DEM-SEND-06 Destinos por resposta e etiquetas também para demandas,Demandas,could,yes,no,hoje só posts têm destinos por resposta
 DEM-RT-01 Editor de texto rico mantém o cursor ao digitar,Demandas,must,yes,yes,defeito local reproduzido (texto invertido) e corrigido; ref correto
-DEM-BOARD-01 Modo Selecionar no quadro,Demandas,should,yes,no,
-DEM-BOARD-02 Ordenar e filtrar por coluna,Demandas,should,yes,no,
-DEM-BOARD-03 Power-ups da coluna,Demandas,could,yes,no,
-DEM-BOARD-04 Remover coluna pelo cabeçalho,Demandas,could,yes,partial,não conferido se existe em Mais opções do quadro
+DEM-BOARD-01 Modo Selecionar no quadro,Demandas,should,yes,yes,barra Selecionar com mover/enviar para aprovação em lote
+DEM-BOARD-02 Ordenar e filtrar por coluna,Demandas,should,yes,partial,ordenar por coluna existe; filtros valem para o quadro inteiro
+DEM-BOARD-03 Power-ups da coluna,Demandas,could,yes,yes,15 gatilhos e 32 ações por coluna
+DEM-BOARD-04 Remover coluna pelo cabeçalho,Demandas,could,yes,yes,Remover coluna nas opções do cabeçalho
 DEM-ED-01 Anexar por Link e Google Drive no editor,Demandas,should,yes,no,
-DEM-ED-02 Ferramentas da legenda (iniciais maiúsculas; desabilitar sem seleção; salvar padrão),Demandas,could,yes,no,
+DEM-ED-02 Ferramentas da legenda (iniciais maiúsculas; desabilitar sem seleção; salvar padrão),Demandas,could,yes,yes,maiúsculas/minúsculas/iniciais; Salvar como padrão por cliente
 DEM-ED-03 Seletor de cliente com avatar e favoritos,Demandas,could,yes,no,primitiva já existe em DemandApprovalClientFilter
 CLI-01 Novo cliente: dados cores segmento painel,Clientes,must,yes,yes,ref Neo · local Neo
 CLI-02 Mensalidade com máscara de moeda,Clientes,could,yes,no,
@@ -68,7 +68,7 @@ AGRES-03 Datas do link público sem maiúscula indevida,Agenda,could,no,yes,loca
 VIS-DEM-01 Modal da demanda: cabeçalho compacto título seletores painel e rodapé,Demandas,must,yes,yes,visual medido 1440 (1152 px; etapa 75; título 109; painel 288) + 768/390 sem rolagem horizontal
 VIS-DEM-02 Seletor de prioridade com título pontos de cor e marca,Demandas,must,yes,yes,visual e teclado conferidos; Normal exibido como Média; Urgente preservado só em registros antigos
 VIS-DEM-03 Menu Ações da demanda,Demandas,should,yes,partial,Duplicar Mover para outro quadro Copiar link Arquivar Excluir; faltam Enviar para Conversas Repetir Tempo estimado Organizar seções Mudar de projeto Não esquecer
-VIS-DEM-04 Arte pronta separada dos anexos e anexos por Link e Drive,Demandas,should,yes,no,campo de arte final ainda não existe
+VIS-DEM-04 Arte pronta separada dos anexos e anexos por Link e Drive,Demandas,should,yes,yes,Arte pronta separada; anexos por Link e Google Drive (seletor)
 VIS-DEM-05 Salvamento automático do modal,Demandas,should,yes,no,referência salva sozinha; local exige Salvar
 VIS-DEM-06 Power-ups da demanda e Agendar post no painel,Demandas,could,yes,no,
 VIS-CFG-01 Agência Empresa em duas colunas de cards,Configurações,should,yes,yes,2 × 531 px (ref 533); Telefone e Documento pareados; empilha em 768/390
@@ -84,11 +84,11 @@ VIS-PROP-04 Editor: Enviar sem contrato,Propostas,should,yes,no,
 VIS-PROP-05 Editor: observações com atalhos de texto,Propostas,could,yes,no,
 VIS-PROP-06 Editor: item sem campo de nome separado,Propostas,could,yes,partial,local mantém Nome do item além do serviço
 PROPFLOW-01 Proposta: link aceite e efeitos,Propostas,must,yes,yes,local Neo: link gerado (status Enviada) · aceite pelo destinatário · lista Aceita e contadores; referência não exercitada
-CON-VIS-01 Contratos: resumo cabeçalho e estado vazio,Contratos,must,yes,yes,Neo 1440/768/390: card escuro + 3 × 2; botões 46 px com ícone; "Já assinado"; estado vazio 14px/600 e botão em pílula
+CON-VIS-01 Contratos: resumo cabeçalho e estado vazio,Contratos,must,yes,yes,"Neo 1440/768/390: card escuro + 3 × 2; botões 46 px com ícone; ""Já assinado""; estado vazio 14px/600 e botão em pílula"
 VIS-DEM-07 Modal da demanda: títulos com ícone em círculo chips com divisórias abas segmentadas e compositor de comentário,Demandas,must,yes,yes,Neo 1260/1440: medidas iguais (títulos 14px/600; painel com status antes do botão; rodapé 14px/600 42 px)
 VIS-DEM-08 Modal da demanda no celular: folha inferior e ações no topo,Demandas,should,yes,yes,Neo 390: largura total; Salvar e Fechar abaixo do cabeçalho; chips e barra do editor em uma linha
 CON-VIS-02 Modal Novo contrato,Contratos,must,yes,yes,abas segmentadas; asterisco junto ao rótulo; 16 px entre campos; valor com R$; dicas Opcional
-FIN-VIS-01 Financeiro visão geral: ordem dos botões data e resultado zero,Financeiro,should,yes,yes,Recebimento antes de Despesa; data em minúsculas; "No zero a zero"
+FIN-VIS-01 Financeiro visão geral: ordem dos botões data e resultado zero,Financeiro,should,yes,yes,"Recebimento antes de Despesa; data em minúsculas; ""No zero a zero"""
 FIN-VIS-02 Modal Novo lançamento,Financeiro,must,yes,yes,margem 32; rótulos 13px/500; valor com R$ e foco automático; rodapé em pílula
 FIN-02 Cards Tendência das maiores despesas Metas do mês e Evolução do saldo,Financeiro,should,yes,yes,Tendência; Metas do mês e Evolução do saldo na ordem da referência
 FIN-03 Recebimento abre Lançamentos com o modal,Financeiro,could,yes,no,local abre o modal na visão geral
@@ -122,7 +122,7 @@ PUB-VIS-01 Página pública da proposta: cartão 768 seções em cards investime
 DEM-VIS-09 Modal de demandas: rodapé de borda a borda e medidas da referência,Demandas,must,yes,yes,1440: modal x 144 largura 1152 Excluir x 176; 768: 16/736 Excluir 48; 390 tela cheia; espaço de barra de rolagem liberado com o modal aberto
 DEM-FUN-10 Arte pronta e anexos por link,Demandas,must,yes,yes,campos role e url em attachments (aditivo); aprovação de demanda envia só a arte pronta quando houver; link só http(s); teste integrado novo
 DEM-VIS-10 Nova demanda: bloco Arte pronta e Anexos com arquivos e links guardados até salvar,Demandas,must,yes,yes,replica-diff layout 1440 de 45.0 para 86.7; 768 80.8; 390 59.0 (texto de exemplo e Google Drive)
-GAP-DEM-DRIVE Anexar do Google Drive no modal de demandas,Demandas,should,yes,no,exige seletor do Google Drive
+GAP-DEM-DRIVE Anexar do Google Drive no modal de demandas,Demandas,should,yes,partial,seletor do Google Drive no editor; depende das credenciais do Picker
 GAP-DEM-MENTION Menção com @ e linha com -- na descrição,Demandas,could,yes,no,editor local não tem esses atalhos; texto de exemplo ajustado para não prometer
 NAV-VIS-01 Sidebar: logo 64 cartões 22 saudação por horário divisória em linha e trilho de ícones de 768 a 1023,Global,must,yes,yes,1440 itens em x20 y160; 768 trilho de 104 px item em x28 y94; 390 gaveta de 304 px
 CFG-VIS-07 Configurações · Modelos: grade de cards com ícone data Editar e Excluir em Contratos Propostas e Quadros,Configurações,must,yes,yes,cards de 178 px e raio 28 idênticos; colunas pela largura da área (1/2/3) como a referência; aviso de dados da agência incompletos; Novo modelo na linha das abas
@@ -147,8 +147,8 @@ COM-FUN-02 Nova conversa com Direta e Setor (clique inicia) e Novo grupo com tip
 DEM-VIS-11 Modal de demandas: barra do editor em grupos da referência; Legenda do post com contadores 5000/Instagram 2200; Salvar como padrão; aviso de aprovação; Google Drive em Arte pronta e Anexos; painel sem Quadro e com Postagem Sem data,Demandas,must,yes,yes,título NOVA DEMANDA para Post e Demanda; rodapé Salvo às HH:MM
 DEM-VIS-12 Quadro de demandas: barra em uma linha (quadro; ⋯; clientes com ícone; busca compacta; Filtros; olho; paleta; + redondo),Demandas,must,yes,yes,1440 sem quebra; 768 e 390 sem rolagem horizontal
 DEM-VIS-13 Card do kanban: sem borda; selo de aprovação com ponto e ícone; rodapé com linha; prazo com calendário; contagem da coluna ao lado do título,Demandas,must,yes,yes,demanda normal e post fictícios criados no local para QA
-GAP-DEM-COMMENTS Contagem de comentários no card do kanban,Demandas,could,yes,no,o card local não recebe a contagem de comentários
-GAP-DEM-SELECT Botão Selecionar e Power-ups na barra e nas colunas do quadro,Demandas,could,yes,no,recursos da referência sem equivalente local
+GAP-DEM-COMMENTS Contagem de comentários no card do kanban,Demandas,could,yes,yes,contagem vinda do bootstrap
+GAP-DEM-SELECT Botão Selecionar e Power-ups na barra e nas colunas do quadro,Demandas,could,yes,yes,Selecionar na barra e Power-ups nas colunas
 GAP-COM-PHOTO Foto do grupo na Comunicação,Comunicação,could,yes,no,grupo local usa cor e ícone
 DEM-FUN-11 Colunas do kanban: ordenar por coluna; power-ups; remover; recolher,Demandas,should,yes,yes,power-ups mostram estado vazio (recurso ainda não existe aqui)
 DEM-FUN-12 Quadro arrastável com o mouse e setas nas bordas sem barra de rolagem,Demandas,must,yes,yes,clique anda uma coluna; segurar corre
@@ -165,7 +165,31 @@ DSG-07 Menu do quadro e seletor no desenho da referência (blocos sem títulos; 
 DSG-08 Power-ups da coluna: 15 gatilhos e 32 ações da referência configuráveis; lista com ativar e excluir; prévia Como vai ficar,Demandas,should,yes,yes,gatilhos de tempo e publicação rodam no agendador uma vez por situação; webhook só HTTPS público; publicação = horário agendado do post programado
 DSG-09 Agenda Semana e Dia em grade de horários (GMT-3; Prazos; hora atual; linha do agora; faixa Agora no Dia) com arraste de atividade mantendo a duração,Agenda,must,yes,yes,passo de 15 min; Esc cancela; repetidas e itens de leitura não se movem
 DSG-10 Equipe da atividade em chips removíveis; atividade pessoal aparece para quem está na equipe; colar vários convidados,Agenda,must,yes,yes,nenhum convite por e-mail é enviado pela instalação
-DSG-11 Meu Dia com itens de checklist marcáveis que gravam na lista de origem,Meu Dia,must,yes,yes,lista sem itens mostra "Sem itens ainda" em vez de 0/0
+DSG-11 Meu Dia com itens de checklist marcáveis que gravam na lista de origem,Meu Dia,must,yes,yes,"lista sem itens mostra ""Sem itens ainda"" em vez de 0/0"
 DSG-12 Projetos em 4 cards por linha a 1600 px com menu aberto (3/2/1 conforme a largura),Projetos,should,yes,yes,conferido pela grade; falta conferir com 1 e 5 projetos
-DSG-13 Sidebar personalizável (reordenar itens e alternar largura),Global,should,yes,partial,não revisado neste lote
+DSG-13 Sidebar personalizável (reordenar itens e alternar largura),Global,should,yes,yes,Neo 1440/390 contra a referência: Perfil → Menu lateral em duas colunas (À vista 20 no máximo / Em Mais áreas); Início e Tutoriais fixos; grupo recolhível a partir de Tutoriais; Configurações fora da lista
 DSG-14 Textos de Serviços: Ativo e Mostrar no link da tabela com textos de apoio,Configurações,should,yes,yes,revisão dos demais modais pendente
+CFG-REC Equipe → Recompensas nas Configurações,Configurações,should,yes,yes,sub-aba ligada à tela existente
+CFG-AG Agência: lembrete de pagamento sem cobrança; código por e-mail na assinatura; agendamentos no quadro,Configurações,could,yes,no,dependem de e-mail transacional e do fluxo Novo agendamento
+DEM-FILTER-DATE Filtro de data em Filtros (período e qual data da demanda),Demandas,should,yes,yes,"Hoje/Amanhã/semanas de segunda a domingo/meses/Atrasadas/Sem data/Escolher período; entrega, início, postagem ou criação; salvo nas visualizações"
+DEM-CARD-PREVIEW Miniatura da arte no card do kanban (3:4) e contador de anexos,Demandas,should,yes,yes,"Arte pronta primeiro; sem ela, a primeira imagem; clique amplia"
+"DEM-ATT-ACTIONS Anexo da demanda: prévia, dar nome, mover para outra demanda, baixar e remover",Demandas,should,yes,yes,arquivo de rodada de aprovação fica no histórico; Story (9:16) e copiar ainda não
+DEM-ATT-DRIVE Google Drive no editor de demandas abre o seletor,Demandas,should,yes,partial,abre o seletor quando o Google está configurado; sem configuração cai no campo de link
+"DEM-CARD-STATES Card: prioridade (selo e tingido), concluída (anel, pílula, Arquivar agora), prazo vencido",Demandas,should,yes,yes,cores medidas na referência
+"STO-01 Tela Armazenamento: tipos, origens, clientes e maiores arquivos",Global,could,yes,yes,somente administradores veem o detalhe
+DRV-01 Drive da agência no Google (cópia por cliente/mês/demanda),Configurações,could,yes,partial,conta da agência com drive.file e pasta 88MarkPro; listar/enviar/pastas/lixeira/cópia manual de anexo; cópia automática (D2) e teste com conta Google real pendentes
+"MD-02 Meu Dia: resumo do dia, progresso, grupos por dia, chips de status/prioridade e painéis como no print 13",Meu Dia,should,yes,yes,vazios com os textos da referência
+"MM-LIST Mapa Mental: lista em cards com miniatura, busca, ordenar, favoritar, ordem e pastas",Mapa Mental,must,yes,yes,"cards com miniatura, busca, ordenar, favoritos e ordem por pessoa, pastas"
+"MM-NEW Mapa Mental: novo com título, cliente e 4 modelos com conteúdo",Mapa Mental,must,yes,yes,4 modelos com prévia; servidor usa os mesmos modelos
+"MM-EDITOR Mapa Mental: editor radial com layout automático, cores por galho e zoom",Mapa Mental,must,yes,yes,"layout radial automático, cores por galho, zoom e Ver tudo"
+"MM-TOPIC Mapa Mental: tópico com Tab/Enter/Del, dois cliques, arrastar para reparentar",Mapa Mental,must,yes,yes,"Tab, Enter, Del, F2, dois cliques e arrastar para reparentar; verificado no Neo"
+"MM-STYLE Mapa Mental: estilo, texto, ícone, link, nota, recolher, tópico solto e conectar",Mapa Mental,should,yes,yes,"abas Forma (fundo e formato), Borda e Linha (cor do ramo herdada pelos de dentro), texto, 20 ícones, link, nota, recolher, solto e conectar"
+"MM-SAVE Mapa Mental: autosave, desfazer/refazer, título e cliente, imagem PNG, excluir",Mapa Mental,must,yes,yes,"autosave com versão, desfazer/refazer, título e cliente, PNG, excluir"
+"FUN-LIST Funil: lista em cards com miniatura, busca, ordenar, favoritar, pastas e lixeira",Funil,must,yes,yes,"cards com miniatura, busca, ordenar, favoritos, pastas e lixeira"
+"FUN-NEW Funil: novo com nome, cliente e 8 modelos com etapas",Funil,must,yes,yes,8 modelos com prévia; nomes antigos continuam válidos
+"FUN-PALETTE Funil: paleta de elementos com busca e grupos, clicar ou arrastar para o quadro",Funil,must,yes,yes,"91 elementos em 6 grupos, busca sem acento, clicar ou arrastar"
+"FUN-EDITOR Funil: páginas como mini telas, pílulas, conexões com seta, minimapa e zoom",Funil,must,yes,yes,"páginas como mini telas, pílulas, formas, conexões com seta, minimapa e zoom"
+"FUN-STEP Funil: editar etapa (título, descrição, botão, link, anotação, cor, duplicar, excluir)",Funil,should,yes,yes,"título 40, descrição, botão, link, anotação, 11 cores, duplicar e excluir"
+"FUN-SAVE Funil: autosave, desfazer/refazer, apresentar, imagem, JSON e lixeira",Funil,should,yes,yes,"autosave, desfazer/refazer, Apresentar (tela cheia ou cobrindo a janela; Esc e botão saem), PNG, JSON e lixeira"
+DRV-02 Tela Drive: abas agência/Google; grade ou lista; busca; pastas coloridas; fila de envio com erro e nova tentativa,Global,should,yes,yes,botão abre o seletor pelo campo escondido; arrastar e soltar; 1440/768/390 sem rolagem lateral
+AGD-VIS-01 Agenda: cabeçalho em três linhas e pílula Conectar Google Agenda com logotipo,Agenda,should,yes,yes,título + Mês/Semana/Dia/Lista; escopo + Google Agenda + Disponibilidade; Nova atividade

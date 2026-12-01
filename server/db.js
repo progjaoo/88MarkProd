@@ -35,6 +35,14 @@ export async function migrate() {
     )`);
     await db.query('CREATE INDEX IF NOT EXISTS blob_upload_tickets_expiry ON blob_upload_tickets(expires_at)');
     await db.query('INSERT INTO schema_migrations(version) VALUES(36) ON CONFLICT DO NOTHING');
+    // 37: Drive do Google da agência (conta única, conectada por administrador) e tentativas OAuth marcadas como da agência.
+    await db.query(`CREATE TABLE IF NOT EXISTS agency_google_drive(
+      id boolean PRIMARY KEY DEFAULT true CHECK(id),google_sub text NOT NULL,email text NOT NULL,refresh_cipher text NOT NULL,
+      root_folder_id text,connected_by uuid REFERENCES users(id) ON DELETE SET NULL,
+      connected_at timestamptz NOT NULL DEFAULT now(),needs_reconnect boolean NOT NULL DEFAULT false
+    )`);
+    await db.query('ALTER TABLE google_oauth_attempts ADD COLUMN IF NOT EXISTS for_agency boolean NOT NULL DEFAULT false');
+    await db.query('INSERT INTO schema_migrations(version) VALUES(37) ON CONFLICT DO NOTHING');
     for (const mod of modules) {
       const table = tables[mod.key];
       await db.query(`CREATE TABLE IF NOT EXISTS ${table} (

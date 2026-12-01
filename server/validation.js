@@ -74,8 +74,17 @@ export function validate(resource, input) {
     shape.requestInfo = z.string().max(10000).optional();
   }
   if (mod.canvas) {
-    shape.nodes = z.array(z.object({ id: uuid, text: z.string().min(1).max(1000), x: z.number().min(0).max(10000), y: z.number().min(0).max(10000), color: z.string().regex(/^#[a-fA-F0-9]{6}$/) }).strict()).max(300).optional();
-    shape.edges = z.array(z.object({ from: uuid, to: uuid }).strict()).max(600).optional();
+    // Mapa mental (árvore com estilos) e funil (etapas com tipo, botão, link e anotação). Campos novos são opcionais,
+    // então desenhos antigos ({id,text,x,y,color}) continuam válidos.
+    const hex = z.string().regex(/^#[a-fA-F0-9]{6}$/);
+    const httpLink = z.union([z.literal(''), z.string().trim().max(2000).url().refine(v => /^https?:\/\//i.test(v), 'Use um link que comece com http:// ou https://.')]);
+    shape.nodes = z.array(z.object({ id: uuid, text: z.string().min(1).max(1000), x: z.number().min(-20000).max(20000).optional(), y: z.number().min(-20000).max(20000).optional(), color: hex.optional(),
+      parentId: z.union([uuid, z.null()]).optional(), order: z.number().int().min(0).max(100000).optional(), kind: z.string().regex(/^[a-z0-9-]{1,60}$/).optional(),
+      description: z.string().max(300).optional(), button: z.string().max(60).optional(), link: httpLink.optional(), note: z.string().max(2000).optional(),
+      shape: z.enum(['text', 'underline', 'rect', 'rounded', 'pill', 'cloud']).optional(), textColor: hex.optional(), borderColor: hex.optional(), lineColor: hex.optional(), size: z.enum(['s', 'm', 'l']).optional(),
+      bold: z.boolean().optional(), italic: z.boolean().optional(), icon: z.string().regex(/^[a-z-]{1,40}$/).optional(), collapsed: z.boolean().optional(), free: z.boolean().optional(),
+      width: z.number().min(60).max(800).optional() }).strict()).max(500).optional();
+    shape.edges = z.array(z.object({ from: uuid, to: uuid, label: z.string().max(60).optional(), kind: z.enum(['link']).optional() }).strict()).max(1000).optional();
   }
   const data = z.object(shape).strict().parse(input);
   if (resource === 'specialDates' && (data.title.length > 160 || (data.notes || '').length > 2000))

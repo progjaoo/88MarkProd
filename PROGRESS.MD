@@ -29,6 +29,14 @@ Incluído docs/SOCIAL_MEDIA_CONTEXTO_IMPLEMENTACAO.md no pacote, com links no í
 - Jornada anterior parada após PAR-15 (menções e Socket.IO). Próximos itens dela: contagem de comentários no card, Selecionar e Power-ups do quadro, modais restantes das Configurações.
 - Agora: execução de docs/PLANO_AJUSTES_DESIGNER_2026-11-30.md (lotes 1 a 5 e textos dos modais).
 
+## 2026-11-30 · Seletor de quadros, legendas e Configurações
+
+- Seletor de quadros: clicar no nome abre e fecha o painel Quadros (qualquer número de quadros); clicar na seta abre o popover com Último aberto, Novo quadro e Organizar pastas. Testado com clique real nos dois pontos. Nome longo no card do painel corta com reticências.
+- Legendas padrão: legenda do Cliente Fictício QA criada pelo menu; post novo com esse cliente já veio com a legenda; texto próprio continuou ao trocar o cliente.
+- Configurações (comparação aba a aba com a referência): Equipe ganhou a sub-aba Recompensas (a tela já existia). Modelos já tinha Novo modelo e o aviso de dados da agência.
+- Pendentes por depender de provedor: Lembrete de pagamento sem cobrança e Código por e-mail na assinatura (e-mail transacional); Agendamentos no quadro (fluxo Novo agendamento); Integrações Maestro e MCP ficam fora do escopo.
+- Testes: 225 aprovados.
+
 ## 2026-11-30 · Fechamento do Lote 3 e retomada da jornada
 
 - Lote do cliente: posts marcados pelo power-up já entram selecionados no envio em lote; a marca sai quando a rodada é criada.
@@ -341,3 +349,226 @@ Preparado o [plano para o Claude Code](docs/PLANO_AJUSTES_DESIGNER_2026-11-30.md
 Revisadas as alterações de demandas, checklists, aprovações, agenda, Meu Dia, comunicação, tutoriais, Power-ups, menções e responsividade de projetos. Corrigido o adaptador de produção para exportar o servidor HTTP do Socket.IO em `/api/socket.io`; eventos em memória são limitados à instância, com atualização periódica da API como fallback, então RT-01 segue parcial. Os webhooks de Power-ups agora fixam os endereços DNS validados para bloquear rebinding de DNS e SSRF. O [relatório de paridade](docs/PARIDADE_FRONT_API.md), o [plano](docs/PLANO_AJUSTES_DESIGNER_2026-11-30.md) e o [roteiro de aceite](docs/ROTEIRO_DESIGNER_2026-11-30.md) registram escopo e pendências.
 
 Verificações: build aprovado (com aviso de bundle JavaScript maior que 500 kB), 226 testes passaram no PostgreSQL isolado antes do ajuste final do adaptador, `npm audit --omit=dev` sem vulnerabilidades, pacote verificado com 478 arquivos e `git diff --check` limpo. Após a correção do adaptador, os quatro testes de deployment passaram e o workflow `Validate` passou no commit final `5932541`. O Docker Desktop estava indisponível para repetir localmente a suíte completa. No Preview, `/app` respondeu 200 e `/api/health` retorna 503 JSON seguro porque não há banco de preview; `DATABASE_URL` permanece somente em Production para não compartilhar o banco real. A publicação foi concluída pelo [PR #2](https://github.com/progjaoo/88MarkProd/pull/2), integrado em `ab7cff81038af0a07e33c2fa5c7ead80291e0357`. O deploy [dpl_GYxZGNH1M3bxmHFTmWYM6iFvuMPc](https://vercel.com/mosaicolabs-4518s-projects/marketingprod/GYxZGNH1M3bxmHFTmWYM6iFvuMPc) ficou `READY`; em `marketingprod.vercel.app`, `/api/health` respondeu 200 com banco conectado, `/app` e o bundle JavaScript responderam 200, e o handshake de `/api/socket.io` respondeu 200. Nenhuma migração de banco foi identificada neste lote.
+
+## 2026-11-30 · Sidebar personalizável conferida com a referência
+
+Causa do print 14: havia dois editores do menu. O das Configurações não conhecia Início, Tutoriais e Configurações; ao salvar, essas áreas caíam para o fim. O separador era posicionado pelo primeiro item "de gestão", e por isso subiu quando Comunicação foi movida. A lógica foi unificada em `shared/navigationOrder.js`, seguindo a versão completa da Orkestrya conferida no Neo (Configurações → Perfil → Menu lateral):
+
+- duas colunas, "À vista no menu" (limite de 20) e "Em Mais áreas", com arrastar, subir, descer, "—" e "+";
+- Início fixo no topo; Tutoriais não vai para Mais áreas e abre o grupo recolhível (tudo o que vem depois dele); Configurações fica fora da lista, depois do grupo;
+- rodapé com "Você está com o menu original." e Restaurar desabilitado quando não há mudança;
+- o estado recolhido do grupo agora é salvo por usuário (`groupCollapsed`), e áreas extras podem vir para o menu (`shown`). Preferências antigas são lidas sem perder Início, Tutoriais nem Configurações.
+
+O atalho "Personalizar menu lateral" do perfil leva à seção das Configurações. A referência não tem modal próprio para isso.
+
+Verificado no Neo com cliques reais no 88MarkPro local:
+
+- ordem original igual à da referência, sem Maestro, Ads e Fluxo, que não existem no 88MarkPro;
+- Comunicação movida para acima de Tutoriais, Social enviada a Mais áreas e Projetos trazido ao menu; tudo sobreviveu ao recarregamento;
+- com o grupo recolhido, Configurações continua visível e a rota ativa (Financeiro) continua destacada;
+- restaurar volta ao original;
+- 390 px sem rolagem horizontal.
+
+A referência só foi lida; nada foi salvo nela. Testes: 230 aprovados (4 novos de ordem do menu e extensão do teste de API).
+
+Também foi atualizada a matriz: modo Selecionar, Power-ups, remover coluna, ferramentas da legenda, contagem de comentários e Arte pronta já estavam implementados e constavam como ausentes.
+
+## 2026-11-30 · Barra de Demandas e painel Quadros conferidos com a referência
+
+Comparação no Neo a 1440 px com a versão completa da Orkestrya:
+
+- O painel "Quadros" ficava estreito porque a regra `.production-toolbar>*{flex:0 0 auto}` anulava a largura total. Agora ele ocupa toda a largura abaixo da barra:
+  - cabeçalho com busca de 224 px, Novo quadro, Organizar e Recolher em cinza à direita;
+  - cartões em grade de 4, 3, 2 ou 1 coluna, com 60 px de altura e ícone de quadro.
+- Seletor de quadro em pílula branca:
+  - ícone de quadro em laranja, nome, contagem e seta;
+  - a seta só gira quando o popover está aberto.
+- "Todos os clientes" saiu da barra, que na referência não tem esse filtro, e virou o primeiro item de Filtros.
+- Busca da barra com 192 px.
+- "Selecionar" mostra só o ícone, com o texto completo no title.
+- "Nova demanda" fica logo após Selecionar: só o ícone em barra estreita e com texto quando a barra passa de 1200 px.
+- Posições a 1440 px a até 4 px das da referência; 390 px sem rolagem horizontal.
+
+"Failed to fetch": a carga das visualizações salvas falhava quando a API reiniciava e deixava o erro cru do navegador na tela. Agora a carga tenta de novo antes de avisar, e falhas de rede viram mensagem em português em `lib/api.ts`.
+
+Testes: 230 aprovados. Diferença conhecida: o filtro "Toda data" dos Filtros da referência não existe no 88MarkPro.
+
+## 2026-11-30 · Filtro de data nas Demandas
+
+Implementado em Filtros, como na referência conferida no Neo:
+
+- "Filtrar por data" com as opções Toda data, Hoje, Amanhã, Esta semana, Próxima semana, Este mês, Próximo mês, Atrasadas, Sem data e Escolher período. As semanas vão de segunda a domingo.
+- Com uma data escolhida, aparece "Qual data da demanda": entrega, início, postagem ou criação. Postagem e criação são comparadas pelo dia em São Paulo.
+- "Escolher período" mostra o primeiro e o último dia; aceita só um dos dois e inverte se vierem trocados.
+- "Atrasadas" ignora demandas concluídas.
+- O filtro entra no indicador de Filtros e no "Limpar filtros", e é salvo nas visualizações; a API valida os campos novos.
+- A lógica fica em `shared/demandView.js`.
+
+Correção paralela: `DELETE /api/records/:resource/:id` sem corpo quebrava com 500; agora responde 422.
+
+Verificado no Neo com duas demandas fictícias, apagadas ao final: Atrasadas, Próxima semana, período a partir de 01/12, Hoje por entrega e por criação, e Limpar filtros. Testes: 232 aprovados.
+
+## 2026-11-30 · Anexos, Drive, Armazenamento, cards do kanban e Meu Dia
+
+Comparação no Neo com a Orkestrya. Na referência foram criados dados fictícios, desfeitos ao final: uma imagem anexada e removida da demanda de teste, e uma demanda "QA estados do card" criada e excluída. A demanda de teste foi marcada por engano como concluída e voltou ao estado aberto.
+
+**Anexos de demandas**
+
+- Cada anexo agora é uma linha com miniatura de 32 px, prévia ampliada com Baixar, dar nome, mover para outra demanda, baixar e remover (aparece ao passar o mouse). Há contador por grupo.
+- Envio de vários arquivos na demanda já salva, com progresso, e arrastar e soltar nos grupos.
+- O botão Google Drive abre o seletor do Google. Sem credenciais, explica e abre o campo de link.
+- API nova:
+  - `PATCH` e `DELETE /api/attachments/:id`, só para anexos de demandas;
+  - arquivo enviado numa rodada de aprovação não sai da demanda (409);
+  - remover limpa a capa e as mídias escolhidas do post;
+  - `detail` traz o tipo do arquivo.
+- Defeito antigo corrigido: excluir um registro deixava anexos e arquivos órfãos; agora saem juntos e os arquivos são apagados após a transação.
+
+**Card do kanban**
+
+- Miniatura de 72 × 96 (Arte pronta primeiro; sem ela, a primeira imagem). O clique amplia. Contador de anexos no rodapé.
+- O resumo inicial traz `previewId`, `previewName` e `attachmentCount`.
+- Prioridade: selo de 20 px no topo e fundo tingido (5% de Alta #E14B4B, Média #EAB308, Baixa #3FB56F).
+- Concluída: anel e bolinha #2F9155, título em negrito, pílula "Concluída ×", "Arquivar agora" e prazo em cinza.
+- Prazo vencido em vermelho (#D0342C) e de hoje em laranja.
+- Avatares à esquerda, contadores à direita, linha pontilhada. "Sem cliente" removido. Menu "…" só ao passar o mouse.
+
+**Drive e Armazenamento**
+
+- O Drive local recebeu título "Drive", envio de vários arquivos e arrastar e soltar, miniatura e prévia de imagem e vídeo, e aviso de conexão do Google Drive.
+- Nova tela Armazenamento (`/app/armazenamento`, aberta pelo card da sidebar): total, tipos, origens, clientes que mais usam, 10 maiores arquivos e dicas. O detalhe é só para administradores.
+- Diferença conhecida: na referência a tela Drive navega pelo Google Drive da agência, que recebe cópia automática. Isso exige escopo amplo do Google e fica registrado como ausente.
+
+**Meu Dia**
+
+Refeito com as medidas da referência e a disposição do print 13:
+
+- topo com resumo do dia e barra "X de Y demandas de hoje";
+- Checklist conta itens pendentes;
+- tarefas agrupadas por dia (Atrasadas, Hoje, demais dias), com miniatura, quadro · coluna e chips de status e prioridade; concluídas do dia aparecem riscadas;
+- Agenda com horário em pílula;
+- Checklist com nome da lista e itens em círculo;
+- Aprovações com ajustes e rodadas esperando o cliente;
+- cabeçalhos com seta e contador e vazios com os textos da referência.
+
+**Verificado no Neo**
+
+Envio múltiplo, renomear, prévia, remover, mover, arrastar, demanda nova com arquivo, card com miniatura, Drive com miniatura e prévia, Armazenamento, estados do card (concluir e desmarcar), Meu Dia com dados e marcação de item. Telas de 1440 e 390 px sem rolagem horizontal. Dados de teste locais apagados.
+
+Testes: 234 aprovados (2 novos de API: anexos, Drive e Armazenamento).
+
+## 2026-12-01 · Mapa Mental e Funil em paridade com a referência
+
+Planejamento em [PLANO_PARIDADE_MAPA_FUNIL_2026-11-30.md](docs/PLANO_PARIDADE_MAPA_FUNIL_2026-11-30.md).
+
+A leitura da referência foi feita no Neo. O mapa e o funil fictícios criados para abrir os editores foram excluídos, e a lixeira de funis ficou vazia.
+
+**Listas.** As duas telas saíram da tabela genérica para cards com miniatura do desenho, contagem e "editado há". Também ganharam:
+
+- busca, ordenação e favoritos;
+- ordem manual por pessoa;
+- pastas;
+- menu Abrir, Mover para pasta, Duplicar e Excluir (no Funil, mandar para a lixeira).
+
+**Novo.** Diálogo com título, cliente e modelos com prévia: 4 de mapa e 8 de funil. O servidor usa os mesmos modelos e não troca mais o desenho enviado.
+
+**Editor do Mapa Mental.**
+
+- Layout radial automático, com galhos coloridos equilibrados entre direita e esquerda.
+- Dois cliques editam o texto; Tab, Enter, Del e F2 funcionam; arrastar para dentro de outro tópico reparenta.
+- Por tópico: forma, cor, texto (negrito, itálico, P/M/G e cor), 20 ícones, link, nota e recolher, além de tópico solto e conexão.
+- Zoom e Ver tudo, autosave com versão, desfazer e refazer, título e cliente, PNG e excluir.
+
+**Editor do Funil.**
+
+- Paleta com 91 elementos em 6 grupos, busca sem acento, clicar ou arrastar para o quadro.
+- Páginas desenhadas como mini telas com botão; pílulas e formas.
+- Conexão pela alça, com seta; painel Editar etapa (título 40, descrição, botão, link, anotação, 11 cores, duplicar e excluir).
+- Minimapa, zoom, autosave, desfazer e refazer, Apresentar, PNG, JSON e lixeira.
+
+**Verificação.** No Neo: modelo, atalhos, reparentar, estilo, conectar, mover, excluir e recarregar. Telas de 390 px sem rolagem lateral. Registros locais de teste apagados. Testes: 240 aprovados, com os novos de lógica do mapa e do funil e um de API do schema e dos modelos.
+
+**Diferenças conhecidas.** As abas Borda e Linha do estilo do tópico ainda não existem. O modo Apresentar não foi exercitado em tela cheia.
+
+## 2026-12-01 · Mapa Mental: Borda e Linha · Funil: Apresentar
+
+**Abas do menu Estilo.** As abas Forma, Borda e Linha foram lidas de novo na Orkestrya, num mapa fictício criado e excluído em seguida.
+
+- **Forma:** cor de fundo e formato.
+- **Borda:** cor da borda, com o aviso de que ela aparece só nos formatos com caixa.
+- **Linha:** cor da linha que chega ao tópico; a cor do ramo é o padrão e os tópicos de dentro seguem a mesma cor.
+
+Campos `borderColor` e `lineColor` validados na API. O layout passa a cor da linha para o ramo inteiro.
+
+**Apresentar.** Testado no Neo:
+
+- com tela cheia concedida, ocupa a tela;
+- se o navegador recusa, cobre a janela inteira;
+- Esc e "Sair da apresentação" saem e reajustam o zoom ao quadro normal, o que antes ficava no zoom da apresentação;
+- durante a apresentação não há paleta, alças nem painel de edição.
+
+Testes: 241 aprovados (inclui herança da cor de linha e validação dos campos novos). Dados de teste locais e da referência removidos.
+
+## 2026-12-01 · Planejamento: Drive, Armazenamento e Drive da equipe
+
+Plano em [PLANO_DRIVE_ARMAZENAMENTO_2026-12-01.md](plans/PLANO_DRIVE_ARMAZENAMENTO_2026-12-01.md). Tem fases por perfil de agente (QA, UX/UI, Frontend, Integrações, Arquitetura, Banco, Backend, Segurança, Documentação, DevOps, sob a Liderança técnica) e as decisões D1 a D4.
+
+Recomendação para o "Drive da equipe": uma conta Google da agência, conectada por um administrador, com escopo `drive.file`, como na referência. O app usa a própria pasta, com subpastas por cliente, mês e demanda; arquivos existentes entram pelo seletor do Google. Navegar por todo o Drive do time exigiria escopo restrito e verificação do Google.
+
+Fase 0 adiantada: o seletor de arquivos da tela Drive abriu com clique real no local e em produção, dentro e fora de pasta e no estado vazio. Nenhum arquivo foi enviado à produção; o envio de teste lá depende de autorização. Envio múltiplo, arrastar e soltar, prévia e Armazenamento existem só no código local, ainda não publicado.
+
+## 2026-12-01 · Decisões do Drive e plano de armazenamento em rede
+
+Os planos passam a ficar em `plans/`:
+
+- [plans/PLANO_DRIVE_ARMAZENAMENTO_2026-12-01.md](plans/PLANO_DRIVE_ARMAZENAMENTO_2026-12-01.md), movido de `docs/`. Decisões registradas:
+  - **D1:** conta Google da agência com pasta própria (escopo `drive.file`);
+  - **D4:** botão "Conectar Google Agenda" com o logotipo, no cabeçalho da Agenda como na referência.
+- [plans/PLANO_ARMAZENAMENTO_REDE_2026-12-01.md](plans/PLANO_ARMAZENAMENTO_REDE_2026-12-01.md): envio em Demandas e armazenamento no servidor `192.168.70.2/marketing`.
+  - **Caminho A:** o app no Docker da rede, com a pasta SMB montada; quase sem código.
+  - **Caminho B:** a Vercel com um portão S3 (`rclone serve s3`) pelo Cloudflare Tunnel; exige um driver S3 e uma coluna de origem do arquivo.
+  - **Fases:** 0 a 5 com agentes. Perguntas de infraestrutura para escolher o caminho.
+
+Diagnóstico inicial do envio: os logs de execução da Vercel dos últimos 3 dias não mostram erro nas rotas de envio, só avisos de SSL do banco. O envio de produção vai direto do navegador ao Blob, então uma falha no navegador não chega aos logs. O próximo passo é um envio fictício autorizado com as ferramentas do navegador abertas. Nenhum arquivo foi enviado à produção.
+
+## 2026-12-01 · Execução do plano de Drive, Armazenamento e Drive da equipe
+
+**Estado: implementado e validado localmente; Drive da equipe sem teste com conta Google real.** Plano: plans/PLANO_DRIVE_ARMAZENAMENTO_2026-12-01.md, com o registro da execução na seção 6.
+
+**Agenda (D4).** O cabeçalho segue as três linhas da referência:
+- título com Mês/Semana/Dia/Lista;
+- Minha agenda/Agência, a pílula "Conectar Google Agenda" com o logotipo e Disponibilidade;
+- Nova atividade.
+
+Conectada, a pílula mostra o calendário, Atualizar e Gerenciar. Os avisos do Tasks ficam numa linha própria.
+
+**Drive.** A tela foi reescrita com:
+- abas "Arquivos da agência" e "Google Drive da equipe";
+- grade ou lista (preferência no navegador), busca em pílula, migalhas e pastas coloridas por cliente;
+- menu por item: Ver, Baixar, Compartilhar, Renomear, Mover e Excluir;
+- botão Enviar arquivos que abre um campo escondido;
+- fila de envio com estado por arquivo, erro (vazio, maior que 20 MB) e nova tentativa;
+- arrastar e soltar na área toda, carregamento, erro e vazio;
+- `?pasta=` para link direto.
+
+**Armazenamento.** "Abrir" leva à pasta do Drive, à demanda ou ao cliente: `largest[]` ganhou `origin`.
+
+**Drive da equipe (D1).**
+- `server/agencyDrive.js` e migração 37: tabela `agency_google_drive` e `google_oauth_attempts.for_agency`.
+- O administrador conecta em Integrações; o app cria a pasta "88MarkPro" e confere a cadeia de pastas em cada rota.
+- Rotas para listar, criar pasta, enviar (sessão retomável direta ou pelo servidor), lixeira, miniatura, seletor e cópia de anexo para Clientes/<cliente>/<AAAA-MM>/<demanda>.
+- Nas demandas, o botão Google Drive pergunta "Meu Drive" ou "Drive da equipe" quando os dois existem.
+
+**Validação.**
+- Build TypeScript/Vite limpo; 242 testes aprovados, com o novo teste de autorização (403), sem conexão (409), sem configuração (503), validação (422) e início do OAuth da agência com cancelamento.
+- BrowserOS Neo, local:
+  - Agenda a 1440 e 390 px sem rolagem lateral;
+  - Drive: botão abre o seletor (múltiplo); envio de PNG fictício (miniatura), arquivo vazio recusado na fila, lista, 768 e 390 px sem rolagem lateral;
+  - aba do Google mostra "não configurado";
+  - cartão "Drive da agência" em Integrações;
+  - "Abrir" do Armazenamento aponta para /app/arquivos.
+- O arquivo de teste foi excluído.
+
+Nada foi publicado nem migrado em produção.
+
+**Próximo passo:** credenciais OAuth de teste para o fluxo real do Drive da equipe. Depois, o plano de armazenamento em rede (plans/PLANO_ARMAZENAMENTO_REDE_2026-12-01.md).

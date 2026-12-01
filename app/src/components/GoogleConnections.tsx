@@ -4,6 +4,8 @@ import {Link,useSearchParams} from 'react-router-dom';
 import {api,json} from '../lib/api';
 import ConfirmAction from './ConfirmAction';
 import Modal from './Modal';
+import {AgencyDriveCard} from './AgencyDrivePanel';
+import {useAuth} from '../lib/session';
 import './GoogleConnections.css';
 
 const services={
@@ -19,7 +21,8 @@ const messages:Record<string,string>={
  connected:'Conta Google vinculada.',cancelled:'Autorização cancelada.',
  invalid:'A sessão de autorização expirou. Inicie a conexão novamente.',
  failed:'O Google não confirmou a conexão.',scope:'As permissões necessárias não foram concedidas.',
- tasks_scope:'Google Agenda vinculada. A permissão de leitura do Google Tasks ainda está pendente.'
+ tasks_scope:'Google Agenda vinculada. A permissão de leitura do Google Tasks ainda está pendente.',
+ agency_connected:'Drive da agência conectado. A equipe já pode usar a aba Google Drive da equipe.'
 };
 
 function useGoogleConnections(){
@@ -40,10 +43,12 @@ export default function GoogleConnections({query=''}:{query?:string}){
  const [selected,setSelected]=useState<Service|null>(null);
  const result=messages[params.get('google')||''];
  const term=query.trim().toLocaleLowerCase('pt-BR');
+ const {user}=useAuth();
+ const agencyShown=!term||'drive da agência google drive equipe'.includes(term);
  const ids=(Object.keys(services) as Service[]).filter(id=>!term||(services[id].title+' '+services[id].description).toLocaleLowerCase('pt-BR').includes(term));
- if(!ids.length&&!selected)return null;
+ if(!ids.length&&!selected&&!agencyShown)return null;
  return <section className="integration-group" aria-label="Integrações do Google">
-  <h2><span className="integration-group-icon" aria-hidden="true"><Globe size={14}/></span>Google<small>{ids.length}</small></h2>
+  <h2><span className="integration-group-icon" aria-hidden="true"><Globe size={14}/></span>Google<small>{ids.length+(agencyShown?1:0)}</small></h2>
   {result&&<p role="status" className="integration-note">{result}</p>}
   {state.error&&<p role="alert" className="error">{state.error}</p>}
   <div className="integration-grid">{ids.map(id=>{
@@ -55,7 +60,7 @@ export default function GoogleConnections({query=''}:{query?:string}){
     {(connected||!entry?.configured)&&<small>{connectionLabel(entry,state.error)}</small>}
     <button type="button" className={'integration-action'+(connected?'':' is-primary')} onClick={()=>setSelected(id)}>{connected?'Gerenciar':'Conectar'} <span className="sr-only">{title}</span></button>
    </article>;
-  })}</div>
+  })}{agencyShown&&<AgencyDriveCard admin={user?.role==='admin'}/>}</div>
   {selected&&<GoogleConnectionDialog service={selected} state={state} onClose={()=>setSelected(null)}/>}
  </section>;
 }

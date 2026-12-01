@@ -1,0 +1,30 @@
+.storage-page{display:grid;gap:16px;max-width:1100px}
+.storage-head h1{display:flex;align-items:center;gap:10px;margin:0;font-size:32px;font-weight:300}
+.storage-head h1 svg{color:var(--accent)}
+.storage-head p{margin:4px 0 0}
+.storage-hero{display:grid;gap:2px;padding:22px 24px;border-radius:24px;background:#18181b;color:#f0f0f2}
+.storage-hero strong{font-size:34px;font-weight:600;line-height:1.1}
+.storage-hero small{opacity:.65}
+.storage-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.storage-type{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:16px;border-radius:20px;background:var(--bg2)}
+.storage-type svg{grid-row:span 2;color:var(--accent)}
+.storage-type strong{grid-column:2;font-size:18px}
+.storage-type small{grid-column:2;color:var(--muted)}
+.storage-type span{grid-column:2;font-size:12px;color:var(--muted);order:-1}
+.storage-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+.storage-card{padding:18px 20px;border-radius:24px;background:var(--bg2)}
+.storage-card h2{margin:0 0 4px;font-size:15px;font-weight:600}
+.storage-sources,.storage-clients,.storage-largest,.storage-tips ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.storage-sources li{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px 14px;border-radius:14px;background:var(--bg3)}
+.storage-sources li>svg{color:var(--muted)}
+.storage-sources li span{display:grid}
+.storage-sources li small{color:var(--muted);font-size:11px}
+.storage-sources li i{position:absolute;left:12px;right:12px;bottom:6px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--share),var(--line) var(--share))}
+.storage-clients li,.storage-largest li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;font-size:13px}
+.storage-largest li{grid-template-columns:minmax(0,1fr) auto auto 48px}
+.storage-clients small,.storage-largest small{color:var(--muted);font-size:11px}
+.storage-file-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.storage-largest a{font-size:12px;font-weight:600;color:var(--accent)}
+.storage-tips li{font-size:13px;line-height:1.5;color:var(--muted)}
+.storage-tips li strong{color:var(--text)}
+@media(max-width:760px){.storage-types,.storage-grid{grid-template-columns:1fr}.storage-largest li{grid-template-columns:minmax(0,1fr) auto}.storage-largest small,.storage-largest a{display:none}}

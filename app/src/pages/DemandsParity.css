@@ -118,6 +118,10 @@
 .demand-powerups{display:grid;justify-items:center;gap:8px;padding:40px 32px;text-align:center}
 .demand-powerups>span{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--bg3);color:var(--muted)}
 .demand-powerups>p{max-width:380px;margin:0;font-size:13px;color:var(--muted)}
-.production-demands .production-ticket>footer .people-stack{margin-left:auto}
+.production-demands .production-ticket>footer .people-stack{margin-left:0}
 .production-demands .production-ticket>footer .people-avatar{width:26px;height:26px;background:#ece7f8;color:#7a65aa;font-size:10px}
 .production-demands .production-ticket{cursor:pointer}
+/* Período escolhido no filtro de data. */
+.demand-date-range{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.demand-date-range>label{display:grid;gap:4px;font-size:11px;font-weight:600;color:var(--muted)}
+.demand-date-range input{min-height:42px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg3);font-size:13px;color:var(--text)}

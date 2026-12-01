@@ -14,10 +14,31 @@ server/googleIntegration.js implementa OAuth, conexão, desconexão, exportaçã
 | POST /api/integrations/google/calendar/events/:id | Exportar atividade local para o Google |
 | POST /api/integrations/google/drive/picker | Autorizar abertura do Picker |
 | POST /api/integrations/google/drive/file | Conferir arquivo selecionado e criar vínculo |
+| POST /api/integrations/google/agency-drive/start | Administrador inicia a conexão do Drive da agência |
+| DELETE /api/integrations/google/agency-drive | Administrador desconecta o Drive da agência (revoga o token) |
+| GET /api/agency-drive/files | Lista uma pasta do Drive da equipe (`folderId`, `q`, `pageToken`) com migalhas |
+| POST /api/agency-drive/folders | Cria pasta dentro da pasta do app |
+| POST /api/agency-drive/upload-session | Abre envio retomável para o navegador mandar o arquivo direto ao Google |
+| POST /api/agency-drive/files | Envio pelo servidor (até 20 MB; usado como alternativa para arquivos de até 4 MB) |
+| DELETE /api/agency-drive/files/:id | Move o item para a lixeira do Google |
+| GET /api/agency-drive/files/:id/thumbnail | Miniatura pelo servidor, sem expor o token |
+| POST /api/agency-drive/picker e /file | Seletor com a conta da agência e conferência do arquivo escolhido |
+| POST /api/attachments/:id/copy-to-drive | Copia um anexo da demanda para Clientes/<cliente>/<AAAA-MM>/<demanda> |
 
 ## Modelo de conexão
 
 O projeto Google Cloud pertence ao operador do 88MarkPro, mas cada usuário autoriza a sua própria conta no OAuth. Não conectar automaticamente todas as pessoas ao e-mail do operador. Conferir o isolamento de usuário/conexão e capacidade no servidor; o portal não herda acesso irrestrito aos arquivos de uma agência.
+
+### Drive da agência (decisão D1, 01/12/2026)
+
+Além das conexões pessoais, existe **uma** conta Google da agência para o Drive da equipe (`server/agencyDrive.js`, tabela `agency_google_drive`, migração 37):
+
+- Só administrador conecta, reconecta e desconecta, em Configurações → Integrações → "Drive da agência". O retorno usa o mesmo callback OAuth; a tentativa fica marcada com `for_agency`.
+- Escopo `drive.file`: ao conectar, o app cria a pasta "88MarkPro" e só enxerga o que está dentro dela (todas as rotas conferem a cadeia de pastas até a raiz) e o que for escolhido pelo seletor.
+- Quem tem a capacidade `drive` usa a aba "Google Drive da equipe" na tela Drive e o botão Google Drive das demandas ("Meu Drive" ou "Drive da equipe") sem conectar a própria conta. Perfil somente leitura não envia nem apaga. O portal do cliente não tem acesso.
+- O token fica cifrado com o contexto `google:agency:drive`. `invalid_grant` marca a conexão como expirada e a tela pede reconexão.
+- Envio grande vai do navegador direto ao Google pela sessão retomável aberta no servidor com o `Origin` do app. Se o navegador bloquear, arquivos de até 4 MB passam pelo servidor.
+- A migração 37 é aditiva (tabela nova e coluna com padrão). No Neon produtivo, só roda com autorização.
 
 ## Configuração no Google Cloud
 

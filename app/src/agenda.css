@@ -87,3 +87,18 @@ dialog.modal.ag-activity-modal .plain-fieldset label>textarea{border-radius:12px
 .ag-team-box>span button{border:0;background:none;color:var(--muted);cursor:pointer}
 .ag-team-box .ref-trigger{min-height:30px;border:0;background:transparent}
 .ag-guest-note{margin:4px 0 0;padding:10px 14px;border-radius:14px;background:var(--bg3);font-size:12px;line-height:17px;color:var(--muted)}
+/* Cabeçalho na ordem da referência: título + visualizações; escopo, Google Agenda e Disponibilidade; Nova atividade. */
+.ag-header-ref{justify-content:flex-start;flex-wrap:wrap;gap:14px 24px;margin-bottom:16px}
+.ag-controls-row,.ag-actions-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.ag-actions-row .ref-action-trigger{margin-left:auto}
+.ag-google-pill{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:6px 16px 6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg2);color:var(--text);font-size:12px;font-weight:550;white-space:nowrap;cursor:pointer;box-shadow:0 1px 3px #0000000a}
+button.ag-google-pill:hover{border-color:color-mix(in srgb,#4285F4 45%,var(--line))}
+.ag-google-pill.is-loading{cursor:default;color:var(--muted)}
+.ag-google-pill.is-connected{cursor:default;padding-right:6px}
+.ag-google-pill select{border:0;background:transparent;color:inherit;font:inherit;max-width:200px;min-width:0;padding:2px}
+.ag-google-icon{display:inline-grid;place-items:center;width:26px;height:26px;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer}
+.ag-google-icon:hover{background:var(--bg3);color:var(--text)}
+.google-calendar-logo{flex:none}
+.ag-google-notices{margin:-4px 0 12px;font-size:13px;color:var(--muted)}
+.ag-google-notices p{margin:0 0 4px}
+@media(max-width:700px){.ag-header-ref .ag-segments{max-width:100%;overflow-x:auto}.ag-controls-row>.ag-segments{width:100%}.ag-google-pill{max-width:100%}.ag-google-pill select{max-width:130px}}

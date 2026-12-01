@@ -1,0 +1,79 @@
+/* Linhas de anexo da demanda, como na referência: miniatura de 32 px, nome e ações em pílulas. */
+.task-attach-list:has(.task-file-row){display:grid;gap:2px}
+.task-file-row{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 6px;border-radius:12px}
+.task-file-row:hover{background:var(--bg3)}
+.task-file-open{display:flex;align-items:center;gap:8px;flex:1;min-width:0;padding:0;border:0;background:none;color:var(--text);font-size:12px;font-weight:500;text-align:left;text-decoration:none;cursor:pointer}
+.task-file-open>span:not(.task-file-thumb){min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.task-file-open:hover>span:not(.task-file-thumb){text-decoration:underline;text-underline-offset:2px}
+.task-file-open>svg{flex:none;color:var(--muted)}
+.task-file-thumb{display:grid;place-items:center;flex:none;width:32px;height:32px;overflow:hidden;border-radius:8px;background:var(--bg3);color:var(--muted)}
+.task-file-row:hover .task-file-thumb{background:var(--bg2)}
+.task-file-thumb img{width:100%;height:100%;object-fit:cover}
+.task-file-actions{display:flex;align-items:center;gap:4px;flex:none}
+.task-file-btn{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:999px;background:var(--bg3);color:var(--muted);cursor:pointer}
+.task-file-row:hover .task-file-btn{background:var(--bg2)}
+.task-file-btn:hover:not(:disabled){color:var(--text)}
+.task-file-btn:disabled{opacity:.4;cursor:not-allowed}
+.task-file-remove{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:999px;background:none;color:var(--muted);opacity:0;cursor:pointer;transition:opacity .15s}
+.task-file-row:hover .task-file-remove,.task-file-remove:focus-visible{opacity:1}
+.task-file-remove:hover:not(:disabled){color:#dc2626}
+@media (hover:none){.task-file-remove{opacity:1;width:36px;height:36px}.task-file-btn{width:36px;height:36px}}
+.task-file-rename{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.task-file-rename input{flex:1;min-width:0;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:999px;font-size:12px}
+.task-file-rename .btn{min-height:32px;padding:0 12px;font-size:12px}
+.task-file-move{display:grid;gap:12px}
+/* Contador ao lado do título do grupo e área de soltar arquivos. */
+.task-attach-count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--bg3);font-size:11px;font-weight:600;color:var(--muted)}
+.task-attach-group.is-drop-target{outline:2px dashed var(--accent);outline-offset:4px;border-radius:14px;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.task-attach-progress{margin:4px 0 0;font-size:12px;color:var(--muted)}
+/* Prévia ampliada. */
+.media-preview-modal .media-preview-stage{display:grid;place-items:center;min-height:200px;background:var(--bg3);border-radius:16px;overflow:hidden}
+.media-preview-stage img,.media-preview-stage video{display:block;max-width:100%;max-height:72vh;object-fit:contain}
+/* Miniatura no card do kanban (72 × 96, 3:4), à esquerda do título. */
+.production-ticket .ticket-preview-row{display:flex;align-items:center;gap:12px}
+.ticket-preview{flex:none;width:72px;aspect-ratio:3/4;padding:0;border:0;border-radius:16px;overflow:hidden;background:var(--bg3);cursor:zoom-in}
+.ticket-preview img{display:block;width:100%;height:100%;object-fit:cover}
+.production-ticket.compact .ticket-preview{width:44px;border-radius:10px}
+.ticket-files{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--muted)}
+/* Drive: miniatura na lista, prévia, área de soltar e aviso do Google Drive. */
+button.drive-name{padding:0;border:0;background:none;font:inherit;text-align:left;cursor:zoom-in}
+.drive-name>span:last-child{display:grid;min-width:0}
+.drive-card.is-drop-target{outline:2px dashed var(--accent);outline-offset:-6px;background:color-mix(in srgb,var(--accent) 5%,var(--bg2))}
+.drive-google-note{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:12px 16px;border-radius:18px;background:var(--bg2);font-size:13px;color:var(--muted)}
+.drive-google-note>svg{color:var(--accent);flex:none}
+.drive-google-note>span{flex:1;min-width:220px}
+.drive-google-note .btn{min-height:34px;border-radius:999px;font-size:12px}
+/* Miniatura da arte nas tarefas do Meu Dia, como no print 13. */.task-row>.myday-task-thumb{flex:none;width:48px;height:48px;border-radius:12px;object-fit:cover;background:var(--bg3)}
+/* Estados do card do kanban medidos na referência (cores de prioridade, concluída e prazos). */
+.production-demands .production-ticket{position:relative;box-shadow:0 1px 3px #0000000d,0 1px 2px -1px #0000000d;transition:box-shadow .2s,transform .2s}
+.production-demands .production-ticket:hover{box-shadow:0 4px 6px -1px #0000001a,0 2px 4px -2px #0000001a;transform:translateY(-2px)}
+.production-demands .production-ticket[data-priority=high]:not(.is-done){background:color-mix(in srgb,#e14b4b 5%,var(--bg2))}
+.production-demands .production-ticket[data-priority=medium]:not(.is-done){background:color-mix(in srgb,#eab308 5%,var(--bg2))}
+.production-demands .production-ticket[data-priority=low]:not(.is-done){background:color-mix(in srgb,#3fb56f 5%,var(--bg2))}
+.production-demands .production-ticket[data-priority=urgent]:not(.is-done){background:color-mix(in srgb,#b91c1c 7%,var(--bg2))}
+.ticket-priority{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff}
+.ticket-priority.tone-high{background:#e14b4b}.ticket-priority.tone-medium{background:#eab308}.ticket-priority.tone-low{background:#3fb56f}.ticket-priority.tone-urgent{background:#b91c1c}
+.production-demands .production-ticket.is-done{box-shadow:0 0 0 1px #2f915580,0 1px 3px #0000000d}
+.production-demands .production-ticket.is-done .production-ticket-title{font-weight:700}
+.production-demands .production-check{width:20px;height:20px;border:1.5px solid #97979f!important;background:transparent;color:transparent;transition:background .15s,border-color .15s,color .15s}
+.production-demands .production-check:hover:not(:disabled){border-color:#2f9155!important;background:#2f9155;color:#fff}
+.production-demands .production-check.checked{border-color:#2f9155!important;background:#2f9155;color:#fff}
+.ticket-done-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ticket-done-pill{display:inline-flex;align-items:center;gap:6px;height:25px;padding:0 4px 0 10px;border-radius:999px;background:#2f9155;color:#fff;font-size:11px;font-weight:700}
+.ticket-done-pill button{display:grid;place-items:center;width:16px;height:16px;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer}
+.ticket-done-pill button:hover{background:#ffffff40}
+.ticket-archive-now{display:inline-flex;align-items:center;gap:4px;height:25px;padding:0 10px;border:0;border-radius:999px;background:var(--bg3);color:var(--muted);font-size:11px;font-weight:600;cursor:pointer}
+.ticket-archive-now:hover:not(:disabled){color:var(--text)}
+.production-demands .production-ticket>footer{border-top:1px dotted #d1d1d6;padding-top:10px;gap:8px}
+.production-demands .demand-card-date.overdue{color:#d0342c;font-weight:700}
+.production-demands .demand-card-date.is-today{color:var(--accent);font-weight:700}
+.ticket-counters{display:inline-flex;align-items:center;gap:10px;margin-left:auto;color:#97979f}
+.production-demands .production-ticket>footer>.people-stack{margin-left:0}
+.production-demands .production-ticket>.ticket-priority{margin-bottom:12px}
+.production-demands .production-ticket>.ticket-done-row{margin-top:10px}
+/* Menu "…" só aparece ao passar o mouse ou com foco, como na referência; em telas de toque fica visível. */
+.production-demands .production-ticket .production-ticket-top>.ref-action-trigger{opacity:0;transition:opacity .15s}
+.production-demands .production-ticket:hover .production-ticket-top>.ref-action-trigger,.production-demands .production-ticket .production-ticket-top>.ref-action-trigger:focus-visible,.production-demands .production-ticket .production-ticket-top>.ref-action-trigger[aria-expanded=true]{opacity:1}
+@media (hover:none){.production-demands .production-ticket .production-ticket-top>.ref-action-trigger{opacity:1}}
+.task-drive-choice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);font-size:12px}
+.task-drive-choice .btn{min-height:32px;border-radius:999px;font-size:12px}
