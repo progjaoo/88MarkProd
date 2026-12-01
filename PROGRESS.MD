@@ -572,3 +572,12 @@ Conectada, a pílula mostra o calendário, Atualizar e Gerenciar. Os avisos do T
 Nada foi publicado nem migrado em produção.
 
 **Próximo passo:** credenciais OAuth de teste para o fluxo real do Drive da equipe. Depois, o plano de armazenamento em rede (plans/PLANO_ARMAZENAMENTO_REDE_2026-12-01.md).
+
+## 2026-12-01 · Publicação de Drive, Agenda, Demandas, Mapa Mental e Funil
+
+- PR #4 integrado à `main`: https://github.com/progjaoo/88MarkProd/pull/4; commit de produção `6661281969f2999972223174c62bc2ac5ee1091d`.
+- Vercel `marketingprod`: deploy `dpl_6HAVymcXNFbiw8QHPLed4UhfKMgB`, estado `READY`, alias `marketingprod.vercel.app`.
+- Neon `88MarkPro/production`: migração 37 aplicada e conferida (`schema_migrations=37`, `agency_google_drive` presente, `google_oauth_attempts.for_agency` presente). Antes da migração foi criada a branch de recuperação `pr4-pre-migration-2026-12-01`, com exclusão automática em 02/12/2026 às 10:15 BRT.
+- Pós-deploy: `/api/health` respondeu 200 com banco conectado; `/app` respondeu 200 e entregou o bundle `index-BzrRV_Vq.js` também produzido no build local.
+- Validação do lote: build, verificação de pacote, `git diff --check`, 242 testes e checks do GitHub aprovados. BrowserOS Neo conferiu o container correto `markpro88-release` na porta 8089 e as telas principais.
+- Pendente: teste OAuth real do Drive da agência e teste com segunda conta Google; o Preview da Vercel permanece sem `DATABASE_URL` e, por isso, sua API retorna 503 de forma esperada.
