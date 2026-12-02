@@ -31,14 +31,17 @@ async function exchangeCode(c,code){
 /** Login unificado: guarda as contas do Instagram que o cliente compartilhou; a equipe confirma no seletor quais ficam. */
 async function finishUnified(req,attempt,code){
  const c=unifiedConfig();
- const {access_token:token}=await graphGet(c,'/oauth/access_token',{client_id:c.appId,client_secret:c.appSecret,code});
+ // A etapa vai para o log; a mensagem da Meta vai sem segredo nem token.
+ const step=async(name,fn)=>{try{return await fn();}catch(e){if(e instanceof GraphError)e.step=name;throw e;}};
+ // O redirect_uri precisa ser o mesmo do diálogo: sem ele a Meta recusou o código (100).
+ const {access_token:token}=await step('troca do código',()=>graphGet(c,'/oauth/access_token',{client_id:c.appId,client_secret:c.appSecret,redirect_uri:c.redirectUri,code}));
  if(!token)throw new GraphError(502,0,'A Meta não devolveu o acesso.');
- const debug=(await graphGet(c,'/debug_token',{input_token:token,access_token:c.appId+'|'+c.appSecret})).data||{},scopes=(debug.scopes||[]).map(String);
+ const debug=(await step('permissões',()=>graphGet(c,'/debug_token',{input_token:token,access_token:c.appId+'|'+c.appSecret}))).data||{},scopes=(debug.scopes||[]).map(String);
  if(!scopes.includes('instagram_basic'))return back+'scope';
- const me=await graphGet(c,'/me',{fields:'client_business_id'},token);
+ const me=await step('portfólio',()=>graphGet(c,'/me',{fields:'client_business_id'},token));
  const accounts=[];let after='';
  for(let i=0;i<5;i++){
-  const page=await graphGet(c,'/me/assigned_instagram_accounts',{fields:'id,username',limit:100,...(after?{after}:{})},token);
+  const page=await step('contas',()=>graphGet(c,'/me/assigned_instagram_accounts',{fields:'id,username',limit:100,...(after?{after}:{})},token));
   accounts.push(...(page.data||[]));after=page.paging?.next?page.paging.cursors?.after||'':'';if(!after)break;
  }
  // Cada Instagram entra como um ativo próprio: o token vale para a conta, sem Página.
@@ -128,6 +131,6 @@ export function installSocialInstagram(app){
     return false;
    });
    return res.redirect(back+(taken?'taken':'instagram'));
-  }catch(e){console.error('Login do Instagram:',e instanceof GraphError?e.code+' '+e.status:e.name);return res.redirect(back+'failed');}
+  }catch(e){console.error('Login do Instagram:',e instanceof GraphError?[e.step||'',e.code,e.status,e.message.replace(/[A-Za-z0-9_|.-]{25,}/g,'[oculto]')].join(' '):e.name);return res.redirect(back+'failed');}
  });
 }
