@@ -141,3 +141,25 @@
 }
 /* 390 px: as seções e os trilhos quebram dentro da tela em vez de vazar */
 @media(max-width:639px){.social-toolbar .social-seg:first-child{width:100%}.social-toolbar .social-seg:first-child>button{flex:1 1 auto;justify-content:center;min-width:0;padding:0 6px!important;min-height:40px}.social-insights-filters .social-seg{max-width:100%;flex-wrap:wrap;border-radius:20px}.social-insights-filters .social-seg>button{min-height:40px}}
+/* Métricas por abas: grupos, tabela de postagens e público */
+.social-insights-tabs{width:fit-content;max-width:100%;flex-wrap:wrap;border-radius:20px}
+.social-metric-group{display:grid;gap:8px}
+.social-metric-group h2{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
+.social-posts-table th,.social-posts-table td{white-space:nowrap}
+.social-posts-table th:not(:first-child),.social-posts-table td:not(:first-child){text-align:right}
+.social-post-cell{display:flex;align-items:center;gap:10px;width:300px;max-width:60vw;padding:0;border:0;background:none;color:var(--text);text-align:left;cursor:pointer}
+.social-post-cell>span:last-child{display:grid;min-width:0}
+.social-post-cell strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.social-post-cell small{font-size:12px;color:var(--muted)}
+.social-post-cell .social-thumb{display:grid;place-items:center;width:44px;height:44px;color:var(--muted)}
+.social-audience{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.social-audience .card{display:grid;gap:10px;align-content:start;border:0;border-radius:24px;min-width:0}
+.social-bars{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13px}
+.social-bars li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) auto;gap:10px;align-items:center}
+.social-bars span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.social-bars i{height:10px;border-radius:4px;background:var(--bg3)}
+.social-bars b{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--accent-ink)}
+.social-post-modal .social-metric-cards{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.social-post-modal .social-metric-cards>button{background:var(--bg3);padding:12px 14px}
+.social-post-modal .social-metric-cards strong{font-size:18px}
+@media(max-width:639px){.social-insights-tabs{width:100%}.social-insights-tabs>button{min-height:40px;flex:1 1 auto;justify-content:center;padding:0 8px}}

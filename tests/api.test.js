@@ -267,7 +267,7 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
   const env={META_APP_ID:'111',META_APP_SECRET:'app-secret-test',META_CONFIG_ID:'222',META_REDIRECT_URI:'http://127.0.0.1/api/social/oauth/meta/callback',PUBLIC_ORIGIN:'https://social.example.test',META_WEBHOOK_VERIFY_TOKEN:'verificacao-teste'};
   const previous=Object.fromEntries(Object.keys(env).map(k=>[k,process.env[k]])),realFetch=globalThis.fetch;
   const json=(b,status=200)=>new Response(JSON.stringify(b),{status,headers:{'content-type':'application/json'}});
-  let calls=[],publish=()=>json({id:'17999'}),statusCode='FINISHED',feed=()=>json({id:'1001_55'}),mediaCreate=n=>json({id:'90'+n});
+  let limited=false,calls=[],publish=()=>json({id:'17999'}),statusCode='FINISHED',feed=()=>json({id:'1001_55'}),mediaCreate=n=>json({id:'90'+n});
   globalThis.fetch=async(input,init={})=>{
    const url=String(input instanceof URL?input.href:input?.url||input);
    if(!url.startsWith('https://graph.facebook.com/'))return realFetch(input,init);
@@ -285,7 +285,21 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
    if(path==='/17999/comments')return json({data:[{id:'400',text:'Comentário de teste',username:'pessoa.teste',timestamp:'2026-12-02T10:00:00+0000',hidden:false,like_count:0,replies:{data:[{id:'401',text:'Resposta',username:'qa.instagram',timestamp:'2026-12-02T10:05:00+0000'}]}}]});
    if(path==='/400/replies'||path==='/400')return json({success:true});
    if(path==='/17841')return json({followers_count:15,media_count:3});
-   if(path.endsWith('/insights'))return params.metric==='reach'?json({data:[{total_value:{value:0}}]}):params.metric==='saved'?json({error:{message:'sem permissão',code:10}},400):json({data:[]});
+   if(path==='/17841/stories')return json({data:[{id:'6001',media_type:'IMAGE',permalink:'https://www.instagram.com/stories/x/',timestamp:new Date(Date.now()-3600000).toISOString()}]});
+   if(path==='/17841/media')return json({data:[{id:'5001',caption:'Feita fora do sistema',media_type:'VIDEO',media_product_type:'REELS',permalink:'https://www.instagram.com/reel/fora/',timestamp:new Date(Date.now()-2*86400000).toISOString(),like_count:7,comments_count:0},{id:'17999',caption:'Do sistema',media_type:'IMAGE',media_product_type:'FEED',timestamp:new Date(Date.now()-86400000).toISOString()}]});
+   if(path==='/1001/published_posts')return json({data:[{id:'1001_55',message:'Postagem da Página',created_time:new Date(Date.now()-86400000).toISOString(),permalink_url:'https://www.facebook.com/1001/posts/55',reactions:{summary:{total_count:3}},comments:{summary:{total_count:0}}}]});
+   if(path==='/1001')return json({followers_count:40});
+   if(path==='/5001/comments')return json({data:[{id:'450',text:'Em postagem de fora',username:'pessoa.teste',timestamp:'2026-12-02T10:00:00+0000'}]});
+   if(path.endsWith('/insights')){
+    if(limited)return json({error:{message:'limite',code:4}},400);
+    if(params.metric.includes(','))return json({error:{message:'conjunto inválido',code:100}},400);
+    if(params.breakdown==='follow_type'&&params.metric==='follows_and_unfollows')return json({data:[{name:params.metric,total_value:{breakdowns:[{results:[{dimension_values:['FOLLOWER'],value:4},{dimension_values:['NON_FOLLOWER'],value:1}]}]}}]});
+    if(params.breakdown==='age')return json({data:[{name:params.metric,total_value:{breakdowns:[{results:[{dimension_values:['25-34'],value:9}]}]}}]});
+    if(params.metric==='reach')return json({data:[{name:'reach',total_value:{value:0}}]});
+    if(params.metric==='post_media_view')return json({data:[{name:'post_media_view',values:[{value:12}]}]});
+    if(params.metric==='saved')return json({error:{message:'sem permissão',code:10}},400);
+    return json({data:[]});
+   }
    return json({error:{message:'não simulado '+path,code:100}},400);
   };
   const scopes=['instagram_content_publish','pages_manage_posts','instagram_manage_comments','instagram_manage_insights','pages_manage_metadata'];
@@ -393,9 +407,24 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
    // Métricas: zero é zero, indisponível é nulo.
    await pool.query("UPDATE social_accounts SET metrics_tried_at=now() WHERE id<>$1",[ig]);
    assert.equal((await runSocialMetrics()).collected,1);assert.equal((await runSocialMetrics()).collected,0);
-   const metrics=(await req('/social/metrics?accountId='+ig)).body;
-   assert.equal(metrics.series.length,1);assert.equal(metrics.series[0].metrics.followers,15);assert.equal(metrics.series[0].metrics.reach,0);assert.equal(metrics.series[0].metrics.views,null);assert.equal(metrics.insightsGranted,true);
-   assert.ok(metrics.posts.length>0);assert.equal(metrics.posts[0].metrics.saved,null);
+   const metrics=(await req('/social/metrics?accountId='+ig)).body,latest=metrics.series.at(-1).metrics;
+   assert.ok(metrics.series.length>=4);assert.equal(latest.followers,15);assert.equal(latest.reach,0);assert.equal(latest.views,null);assert.equal(latest.follows,4);assert.equal(latest.unfollows,1);assert.equal(metrics.insightsGranted,true);
+   // Biblioteca: postagem de fora entra uma vez, a do sistema fica ligada, story medido, público por idade.
+   const library=(await req('/social/library?accountId='+ig)).body,outside=library.items.find(x=>x.permalink.includes('/reel/fora/'));
+   assert.equal(library.items.length,3);assert.equal(outside.kind,'REELS');assert.equal(outside.fromSystem,false);assert.equal(outside.metrics.reach,0);assert.equal(outside.metrics.saved,null);assert.equal(outside.metrics.likes,7);
+   assert.equal(library.items.filter(x=>x.fromSystem).length,1);assert.equal(library.items.find(x=>x.kind==='STORY').metrics.reach,0);
+   assert.equal(library.audience.data.follower_demographics.age['25-34'],9);assert.equal(library.audience.data.follower_demographics.city,null);assert.equal(library.lastRun.status,'ok');
+   assert.equal((await req('/social/items/'+outside.id)).body.series.length,1);assert.equal((await req('/social/items/'+randomUUID())).status,404);
+   assert.equal((await req('/social/items/'+outside.id+'/comments')).body.comments[0].text,'Em postagem de fora');
+   assert.equal((await req('/social/items/'+outside.id+'/comments/400/delete','POST',{})).status,404);
+   const fbSync=await req('/social/accounts/'+fb+'/sync','POST',{});assert.equal(fbSync.status,429);
+   await pool.query('UPDATE social_accounts SET metrics_tried_at=NULL WHERE id=$1',[fb]);
+   assert.equal((await req('/social/accounts/'+fb+'/sync','POST',{})).status,200);
+   const page=(await req('/social/library?accountId='+fb)).body.items[0];assert.equal(page.kind,'PAGE');assert.equal(page.metrics.reactions,3);assert.equal(page.metrics.post_media_view,12);assert.equal(page.metrics.shares,null);
+   // Limite de chamadas interrompe sem apagar o que existe.
+   limited=true;await pool.query('UPDATE social_accounts SET metrics_tried_at=NULL WHERE id=$1',[ig]);
+   assert.equal((await req('/social/accounts/'+ig+'/sync','POST',{})).status,502);limited=false;
+   assert.equal((await req('/social/library?accountId='+ig)).body.items.length,3);assert.equal((await req('/social/library?accountId='+ig)).body.lastRun.status,'erro');
    assert.equal((await req('/social/accounts/'+ig+'/sync','POST',{})).status,429);
    assert.equal((await req('/social/accounts/'+ig+'/sync','POST',{},'viewer')).status,403);
    // Webhook: verificação, assinatura e repetição.

@@ -23,3 +23,7 @@ Os testes de API apagam o schema somente de banco cujo nome termina em _test. Es
 ## Social · migração 39 (02/12/2026)
 
 Em `server/social-schema.sql`: `social_targets` ganha etapa, trava, tentativas e erro, com um destino por conta (`post_id`, `account_id`); `social_media_tokens` (links temporários da mídia), `social_metrics` (números por dia) e `social_events` (avisos de comentários, sem texto). O schema é idempotente e ainda não foi aplicado no Neon.
+
+## Social · migração 40 (02/12/2026)
+
+Aditiva: `social_media_items`, `social_item_metrics`, `social_audience`, `social_sync_runs` e `social_accounts.stories_tried_at`. Tudo é apagado com a conta. Aplicar antes do deploy.

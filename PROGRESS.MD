@@ -802,3 +802,13 @@ Detalhes e pendências do titular (variáveis na Vercel, deploy da fase 1, teste
 - QA do designer (vídeo): a publicação abria o formulário genérico do registro, com campos crus e o ID da mídia. Agora a Agenda, o quadro do Social e os links `?item=` abrem o modal de publicação; pela Agenda ele abre por cima e fechar volta para ela. Rascunho continua no formulário, sem o campo de IDs.
 - Achado no teste: em Semana e Dia, clicar com o mouse em item que não se arrasta (publicação, demanda, negócio) não abria. Corrigido.
 - Neo, banco descartável e Meta simulada: Mês, Semana, Dia e Lista abrem; imagem carrega; fechar mantém a Agenda; 768 e 390 px sem rolagem lateral. 249 testes. Não publicado.
+
+## 2026-12-02 · Métricas por postagem e biblioteca do Social
+
+- Métricas em abas: Visão geral, Postagens, Reels, Stories e Público (Instagram); Visão geral e Postagens (Página). Inclui postagens feitas fora do sistema, evolução por dia e comentários em qualquer uma. Migração 40; `server/socialLibrary.js`, `shared/socialMetrics.js`.
+- 249 testes com a API simulada. Neo com banco descartável: todas as abas, detalhe, comentários e Página; 768 e 390 px sem rolagem lateral. Nenhum dado real coletado ainda; não publicado.
+- O Docker reiniciou durante o trabalho e o banco local se recuperou sozinho; o disco C: da máquina está quase cheio.
+- Deploy: docs/PROMPT_CODEX_DEPLOY_METRICAS_2026-12-02.md. A migração vem antes do código.
+
+
+- CI: o commit de reenvio foi criado, mas o GitHub Actions não iniciou Validate; nenhuma migração de produção foi aplicada.

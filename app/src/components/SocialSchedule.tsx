@@ -74,7 +74,7 @@ export function SocialPostModal({post,canEdit,onChange,onClose}:{post:SocialPost
     </div>
     {canEdit&&t.status==='Resultado incerto'&&<div className="social-target-resolve"><p className="small">Abra a conta na rede e confira se a publicação saiu. O sistema não repete o envio sozinho, para não duplicar.</p><div className="row"><button type="button" className="btn" disabled={!!busy} onClick={()=>void call(t,'resolve',{outcome:'published'},'Marcado como publicado.')}>Saiu na rede</button><button type="button" className="btn" disabled={!!busy} onClick={()=>void call(t,'resolve',{outcome:'failed'},'Marcado como não publicado.')}>Não saiu</button></div></div>}
     {moving?.id===t.id&&<div className="social-target-move"><PostingDate value={moving.value} onChange={value=>setMoving({id:t.id,value})} disabled={!!busy} dateLabel="Nova data" timeLabel="Horário de Brasília"/><button type="button" className="btn primary" disabled={!!busy||!moving.value||Date.parse(moving.value)<Date.now()+30000} onClick={()=>{void call(t,'reschedule',{scheduledAt:moving.value},'Reagendado.').then(()=>setMoving(null));}}>Salvar horário</button></div>}
-    {comments===t.id&&<Comments target={t} canEdit={canEdit} onSeen={()=>onChange({...post,targets:post.targets.map(x=>x.id===t.id?{...x,unread:0}:x)})}/>}
+    {comments===t.id&&<Comments path={'/social/targets/'+t.id} canEdit={canEdit} onSeen={()=>onChange({...post,targets:post.targets.map(x=>x.id===t.id?{...x,unread:0}:x)})}/>}
    </li>)}</ul>
   </div>
   <footer className="ref-modal-footer">{canEdit&&open.length>1&&<button type="button" className="btn danger" disabled={!!busy} onClick={()=>setAction({kind:'all'})}>Cancelar todos os agendamentos</button>}{canEdit&&canEditPost(post)&&<Link className="btn" to={'/app/social/novo?post='+post.id}>Editar</Link>}<button type="button" className="btn primary" disabled={!!busy} onClick={onClose}>Fechar</button></footer>
@@ -84,12 +84,12 @@ export function SocialPostModal({post,canEdit,onChange,onClose}:{post:SocialPost
 
 type Reply={id:string;text:string;author:string;at:string|null};
 type Comment=Reply&{hidden:boolean;likes:number|null;replies:Reply[]};
-function Comments({target,canEdit,onSeen}:{target:SocialTarget;canEdit:boolean;onSeen:()=>void}){
+export function Comments({path,canEdit,onSeen}:{path:string;canEdit:boolean;onSeen:()=>void}){
  const [list,setList]=useState<Comment[]|null>(null),[canManage,setCanManage]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(''),[replying,setReplying]=useState<{id:string;text:string}|null>(null),[removing,setRemoving]=useState<Reply|null>(null);
- const load=useCallback(async()=>{try{const out=await api<{canManage:boolean;comments:Comment[]}>(`/social/targets/${target.id}/comments`);setList(out.comments);setCanManage(out.canManage);setError('');}catch(e){setError((e as Error).message);setList(l=>l||[]);}},[target.id]);
+ const load=useCallback(async()=>{try{const out=await api<{canManage:boolean;comments:Comment[]}>(`${path}/comments`);setList(out.comments);setCanManage(out.canManage);setError('');}catch(e){setError((e as Error).message);setList(l=>l||[]);}},[path]);
  // oxlint-disable-next-line react/set-state-in-effect, react/exhaustive-deps -- lê os comentários na Meta ao abrir; onSeen só limpa o contador.
  useEffect(()=>{void load().then(onSeen);},[load]);
- const act=async(id:string,action:string,body:object={})=>{setBusy(id);setError('');try{await api(`/social/targets/${target.id}/comments/${id}/${action}`,json('POST',body));setReplying(null);await load();}catch(e){setError((e as Error).message);}finally{setBusy('');}};
+ const act=async(id:string,action:string,body:object={})=>{setBusy(id);setError('');try{await api(`${path}/comments/${id}/${action}`,json('POST',body));setReplying(null);await load();}catch(e){setError((e as Error).message);}finally{setBusy('');}};
  const manage=canEdit&&canManage;
  const tools=(c:Reply,hidden?:boolean)=>manage&&<span className="social-comment-tools">{hidden!==undefined&&<><button type="button" className="icon-btn" title="Responder" aria-label={'Responder a '+(c.author||'comentário')} disabled={!!busy} onClick={()=>setReplying(r=>r?.id===c.id?null:{id:c.id,text:''})}><CornerDownRight size={14}/></button><button type="button" className="icon-btn" title={hidden?'Mostrar':'Ocultar'} aria-label={(hidden?'Mostrar':'Ocultar')+' comentário'} disabled={!!busy} onClick={()=>void act(c.id,hidden?'show':'hide')}>{hidden?<Eye size={14}/>:<EyeOff size={14}/>}</button></>}<button type="button" className="icon-btn danger" title="Excluir" aria-label="Excluir comentário" disabled={!!busy} onClick={()=>setRemoving(c)}><Trash2 size={14}/></button></span>;
  return <section className="social-comments" aria-label="Comentários">
