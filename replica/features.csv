@@ -31,7 +31,7 @@ PUB-05 Alterar a decisão depois de responder,Link público,should,yes,partial,e
 MD-01 Meu Dia: personalizar,Meu Dia,could,yes,no,comparação de tela
 AG-01 Agenda: visões e cabeçalho,Agenda,must,yes,yes,comparação de tela; reservas públicas pendentes
 ACV-01 Acervo de Pauta: filtros e criação rápida,Acervo,should,yes,yes,comparação de tela
-SOC-01 Social: contas agendamentos métricas,Social,should,yes,no,depende de integração com provedores
+SOC-01 Social: contas agendamentos métricas,Social,should,yes,partial,"02/12: fases 1 a 4 implementadas e testadas com a Graph API simulada; falta deploy; variáveis META_* e uma resposta real da Meta"
 PROP-01 Propostas: cabeçalho filtros e contadores,Propostas,must,yes,yes,comparação de tela
 PROP-02 Modelos de proposta prontos,Propostas,should,yes,no,ref 11 modelos; local 0
 CON-01 Contratos: cabeçalho filtros e contadores,Contratos,must,yes,yes,comparação de tela
@@ -67,7 +67,7 @@ AGRES-02 Dias sem horário desabilitados no link público,Agenda,should,no,yes,m
 AGRES-03 Datas do link público sem maiúscula indevida,Agenda,could,no,yes,local antes Sábado 28 De Novembro · depois correto
 VIS-DEM-01 Modal da demanda: cabeçalho compacto título seletores painel e rodapé,Demandas,must,yes,yes,visual medido 1440 (1152 px; etapa 75; título 109; painel 288) + 768/390 sem rolagem horizontal
 VIS-DEM-02 Seletor de prioridade com título pontos de cor e marca,Demandas,must,yes,yes,visual e teclado conferidos; Normal exibido como Média; Urgente preservado só em registros antigos
-VIS-DEM-03 Menu Ações da demanda,Demandas,should,yes,partial,Duplicar Mover para outro quadro Copiar link Arquivar Excluir; faltam Enviar para Conversas Repetir Tempo estimado Organizar seções Mudar de projeto Não esquecer
+VIS-DEM-03 Menu Ações da demanda no card,Demandas,should,yes,yes,"01/12: Agendar publicação (posts), Duplicar, Mover para outro quadro, Copiar link, Power-ups do card, Arquivar e Excluir; Mover para coluna mantido como atalho"
 VIS-DEM-04 Arte pronta separada dos anexos e anexos por Link e Drive,Demandas,should,yes,yes,Arte pronta separada; anexos por Link e Google Drive (seletor)
 VIS-DEM-05 Salvamento automático do modal,Demandas,should,yes,no,referência salva sozinha; local exige Salvar
 VIS-DEM-06 Power-ups da demanda e Agendar post no painel,Demandas,could,yes,no,
@@ -193,3 +193,17 @@ DRV-01 Drive da agência no Google (cópia por cliente/mês/demanda),Configuraç
 "FUN-SAVE Funil: autosave, desfazer/refazer, apresentar, imagem, JSON e lixeira",Funil,should,yes,yes,"autosave, desfazer/refazer, Apresentar (tela cheia ou cobrindo a janela; Esc e botão saem), PNG, JSON e lixeira"
 DRV-02 Tela Drive: abas agência/Google; grade ou lista; busca; pastas coloridas; fila de envio com erro e nova tentativa,Global,should,yes,yes,botão abre o seletor pelo campo escondido; arrastar e soltar; 1440/768/390 sem rolagem lateral
 AGD-VIS-01 Agenda: cabeçalho em três linhas e pílula Conectar Google Agenda com logotipo,Agenda,should,yes,yes,título + Mês/Semana/Dia/Lista; escopo + Google Agenda + Disponibilidade; Nova atividade
+DEM-BUSCA Busca do quadro com lista Demandas encontradas (quadro e coluna) e Limpar,Demandas,should,yes,yes,01/12: todos os quadros; sem diferenciar acento; teclado (setas/Enter/Esc); filtra o quadro aberto como na referência
+DEM-IMG Visualizações: Imagem nos cards (Miniatura Capa Sem imagem),Demandas,could,yes,yes,01/12: preferência por quadro e pessoa no navegador
+DEM-COL-FILTRO Ordenar e filtrar da coluna com filtros de Cliente e Responsável,Demandas,could,yes,yes,01/12: filtro só daquela coluna; responsável inclui corresponsáveis
+ADS-01 Área Ads,Plataforma,could,yes,no,QA 01/12 PAR-08: área nova na referência; escopo a decidir
+FLX-01 Área Fluxo,Plataforma,could,yes,no,QA 01/12 PAR-08: escopo a decidir
+UI-DARK Tema escuro legível em navegação e modais,Global,should,yes,yes,"QA 01/12: cores fixas trocadas por variáveis do tema; 40 telas e 5 modais sem texto abaixo de 3:1"
+DEM-PWR-CARD Power-ups deste card (regras que valem só para um card),Demandas,could,yes,yes,01/12: regra com taskId vale em qualquer coluna; testado na API
+SOC-CONN Conectar uma conta: cliente e depois a rede (Instagram e Facebook / Só Facebook / Só Instagram),Social,must,yes,partial,"02/12: app da Meta criado e fluxo pronto; falta o login real; Só Instagram (Login do Instagram) fica para depois"
+SOC-ACC Aba Contas: contas por cliente com estado; verificar; reconectar e desconectar,Social,should,yes,yes,01/12: verificado no Neo com conexão fictícia
+SOC-PRIV Política de privacidade e exclusão de dados exigidas pela Meta,Social,must,no,yes,01/12: /privacidade e callbacks signed_request; texto para a agência revisar
+SOC-NOVO Novo agendamento: cliente e contas; legenda com contador e legendas padrão; mídia com texto alternativo; formato; data e atalhos; prévia e resumo,Social,must,yes,yes,"02/12: verificado no Neo com dados fictícios; localização e marcações e enquete e selos ficam de fora"
+SOC-PUB Publicar por conta: Publicar agora; Cancelar nesta rede; reagendar; resultado incerto sem repetir envio,Social,must,yes,partial,02/12: testado com a Graph API simulada; falta a primeira publicação real confirmada pela Meta
+SOC-MET Métricas por conta: períodos e comparação; gráfico e tabela; zero diferente de indisponível,Social,should,yes,partial,02/12: testado com respostas simuladas; períodos livres e exportação ficam de fora
+SOC-COM Comentários: ler; responder; ocultar; excluir e avisos por webhook,Social,should,no,yes,02/12: não observado na referência; testado com respostas simuladas

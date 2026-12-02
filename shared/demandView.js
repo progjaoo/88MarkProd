@@ -1,6 +1,8 @@
 import {agendaDay,addDays} from './agenda.js';
-export const defaultDemandVisual={intensity:14,width:310,gap:18};
-export function demandVisual(input={}){return {intensity:[0,8,14,24].includes(input.intensity)?input.intensity:14,width:[270,310,360].includes(input.width)?input.width:310,gap:[10,18,28].includes(input.gap)?input.gap:18};}
+export const defaultDemandVisual={intensity:14,width:310,gap:18,image:'thumb'};
+// Imagem nos cards (Visualizações): miniatura ao lado do título, capa no topo do card ou sem imagem.
+export const demandCardImages=[['thumb','Miniatura'],['cover','Capa'],['none','Sem imagem']];
+export function demandVisual(input={}){return {intensity:[0,8,14,24].includes(input.intensity)?input.intensity:14,width:[270,310,360].includes(input.width)?input.width:310,gap:[10,18,28].includes(input.gap)?input.gap:18,image:demandCardImages.some(([key])=>key===input.image)?input.image:'thumb'};}
 // Filtro de data como na referência: período (hoje, semana de segunda a domingo, mês, atrasadas, sem data
 // ou intervalo escolhido) aplicado à data de entrega, início, postagem ou criação.
 export const demandDateFields={due:'dueDate',start:'startDate',post:'scheduledAt',created:'createdAt'};
@@ -38,4 +40,14 @@ export function selectDemands(tasks,options={}){
  const name=id=>clients.find(c=>c.id===id)?.title||'';
  if(sort==='board')return rows.map((t,i)=>[t,i]).sort((a,b)=>(Number(a[0].boardRank)||0)-(Number(b[0].boardRank)||0)||a[1]-b[1]).map(x=>x[0]);
  return rows.sort((a,b)=>{const left=sort==='client'?name(a.clientId):sort==='title'?a.title:sort==='due'?a.dueDate:a.scheduledAt;const right=sort==='client'?name(b.clientId):sort==='title'?b.title:sort==='due'?b.dueDate:b.scheduledAt;if(!left&&right)return 1;if(left&&!right)return -1;return String(left||'').localeCompare(String(right||''),'pt-BR',{numeric:true})||a.title.localeCompare(b.title,'pt-BR');});
+}
+const fold=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
+/** Busca do quadro: demandas não arquivadas de todos os quadros cujo título contém o texto (sem diferenciar acento), as do quadro aberto primeiro. */
+export function searchDemands(tasks,query,{board='',limit=8}={}){
+ const q=fold(query).trim();if(!q)return [];
+ return tasks.filter(t=>t.status!=='Arquivada'&&fold(t.title).includes(q)).map((t,i)=>[t,i]).sort((a,b)=>(Number(b[0].boardId===board)-Number(a[0].boardId===board))||a[1]-b[1]).slice(0,limit).map(x=>x[0]);
+}
+/** Filtro de uma coluna (Ordenar e filtrar): cliente e responsável, independentes dos filtros do quadro. */
+export function matchesColumnFilter(task,{client='',owner=''}={}){
+ return (!client||task.clientId===client)&&(!owner||task.ownerId===owner||(Array.isArray(task.assignees)&&task.assignees.includes(owner)));
 }

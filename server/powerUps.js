@@ -6,7 +6,7 @@ import {unpack} from './db.js';
 import {editable} from './validation.js';
 import {sendNotification} from './notifications.js';
 import {emitToUsers} from './realtime.js';
-import {eventRules,applyPowerUps,timedTriggers} from '../shared/powerUps.js';
+import {ruleApplies,eventRules,applyPowerUps,timedTriggers} from '../shared/powerUps.js';
 import {agendaDay,addDays} from '../shared/agenda.js';
 
 const today=()=>agendaDay(new Date().toISOString());
@@ -94,7 +94,7 @@ export async function runTimedPowerUps(db,user,saveRecord){
     const tasks=(await db.query("SELECT * FROM m_tasks WHERE data->>'boardId'=$1 AND status<>'Arquivada'",[board.id])).rows;
     for(const raw of tasks){
       const task=unpack(raw),runs=task.powerUpRuns||{};const n=r=>Math.max(0,Number(r.triggerValue)||0);
-      const due=rules.filter(r=>r.column===task.column).map(r=>{
+      const due=rules.filter(r=>ruleApplies(r,task)).map(r=>{
         if(r.trigger!=='published'&&task.status==='Concluída')return null;
         if(r.trigger==='published'){const at=task.scheduledAt?Date.parse(task.scheduledAt):NaN;return task.kind==='Post'&&task.publishMode&&task.publishMode!=='Não programado'&&at<=Date.now()&&!runs[r.id+':'+task.scheduledAt]?{rule:r,key:r.id+':'+task.scheduledAt}:null;}
         const key=r.trigger==='stale'?`${r.id}:${raw.updated_at.toISOString().slice(0,19)}`:`${r.id}:${task.dueDate||''}`;

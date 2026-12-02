@@ -62,6 +62,8 @@ export async function migrate() {
     await db.query('CREATE UNIQUE INDEX IF NOT EXISTS m_task_types_name_unique ON m_task_types(lower(btrim(title)))');
     await db.query('CREATE UNIQUE INDEX IF NOT EXISTS m_board_folders_name_unique ON m_board_folders(lower(btrim(title)))');
     await db.query(await readFile(new URL('./social-schema.sql', import.meta.url), 'utf8'));
+    await db.query('INSERT INTO schema_migrations(version) VALUES(38) ON CONFLICT DO NOTHING');
+    await db.query('INSERT INTO schema_migrations(version) VALUES(39) ON CONFLICT DO NOTHING');
     await db.query('INSERT INTO schema_migrations(version) VALUES(16) ON CONFLICT DO NOTHING');
     if(!(await db.query('SELECT version FROM schema_migrations WHERE version=1')).rowCount) {
       for(const [table,column,target] of [

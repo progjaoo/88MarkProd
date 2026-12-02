@@ -165,8 +165,10 @@ export async function saveRecord(db, user, resource, input, id, expectedVersion)
     for(const row of cleared)await audit(db,user,'template_default_cleared',resource,row.id,{});
   }
   let powerEffects=[];
-  if(resource==='tasks'&&data.boardId){const board=(await db.query('SELECT data FROM m_boards WHERE id=$1',[data.boardId])).rows[0];if(board?.data?.powerUps?.length){const before=old?{...old.data,status:old.status,ownerId:old.owner_id||'',clientId:old.client_id||''}:{};const rules=firedRules(board.data,before,data,!old);if(rules.length)powerEffects=applyPowerUps(rules,data,agendaDay(new Date().toISOString()));}}
+  if(resource==='tasks'&&data.boardId){const board=(await db.query('SELECT data FROM m_boards WHERE id=$1',[data.boardId])).rows[0];if(board?.data?.powerUps?.length){const before=old?{...old.data,status:old.status,ownerId:old.owner_id||'',clientId:old.client_id||''}:{};const rules=firedRules(board.data,before,{...data,id:recordId},!old);if(rules.length)powerEffects=applyPowerUps(rules,data,agendaDay(new Date().toISOString()));}}
   const {title,status='',clientId='',ownerId='', ...payload} = data;
+  if(resource==='socialPosts'&&old&&(status!==old.status||(clientId||null)!==old.client_id)&&(await db.query("SELECT 1 FROM social_targets WHERE post_id=$1 AND status IN ('Agendado','Em processamento','Resultado incerto') LIMIT 1",[recordId])).rowCount)
+    fail(409,'Esta publicação está agendada nas redes. Cancele ou conclua os destinos antes de mudar o status ou o cliente.');
   if(resource==='leads'&&(!old||old.status!==status))payload.stageEnteredAt=new Date().toISOString();
   if(resource==='tasks'&&status==='Concluída'&&old?.status!=='Concluída')payload.completedAt=new Date().toISOString();
   if(resource==='tasks'&&status!=='Concluída')payload.completedAt=null;
@@ -204,6 +206,10 @@ export async function removeRecord(db,user,resource,id,version) {
     fail(409,'Esta oportunidade tem histórico de cadência e não pode ser excluída. Marque-a como perdida ou mantenha o registro para preservar o histórico.');
   if(resource==='cadences'&&(await db.query('SELECT id FROM crm_cadence_enrollments WHERE cadence_id=$1 LIMIT 1',[id])).rowCount)
     fail(409,'Esta cadência já foi usada e não pode ser excluída. Altere o status para Inativa para preservar o histórico.');
+  if(resource==='socialPosts'){
+    if((await db.query("SELECT 1 FROM social_targets WHERE post_id=$1 AND status IN ('Agendado','Em processamento','Publicado','Resultado incerto') LIMIT 1",[id])).rowCount)fail(409,'Esta publicação tem destino agendado ou já publicado. Cancele os agendamentos; o que já saiu fica no histórico.');
+    await db.query('DELETE FROM social_targets WHERE post_id=$1',[id]);
+  }
   for(const mod of modules) for(const field of mod.fields.filter(f=>f.resource===resource)) {
     const sql = field.type==='refs' ? `data->$1 ? $2` : field.key==='clientId' ? 'client_id=$2::uuid' : `data->>$1=$2`;
     const values = field.key==='clientId' ? [null,id] : [field.key,id];

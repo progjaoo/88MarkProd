@@ -6,7 +6,7 @@ import {useAuth} from '../lib/session';
 import {useData} from '../lib/data';
 import './Storage.css';
 
-type Usage={total:number;byType:Record<'video'|'image'|'other',{bytes:number;files:number}>;bySource:Record<'tasks'|'clients'|'drive'|'other',{bytes:number;files:number}>;topClients:{id:string;title:string;bytes:number;files:number}[];largest:{id:string;name:string;size:number;mime:string;source:string;origin:'attachment'|'drive';recordId:string|null}[]};
+type Usage={total:number;byType:Record<'video'|'image'|'other',{bytes:number;files:number}>;bySource:Record<'tasks'|'clients'|'drive'|'other',{bytes:number;files:number}>;topClients:{id:string;title:string;bytes:number;files:number}[];largest:{id:string;name:string;size:number;mime:string;source:string;origin:'attachment'|'drive'|'social';recordId:string|null}[]};
 export const formatBytes=(size:number)=>size<1024?`${size} B`:size<1024*1024?`${Math.round(size/1024)} KB`:size<1024**3?`${(size/1024/1024).toLocaleString('pt-BR',{maximumFractionDigits:1})} MB`:`${(size/1024**3).toLocaleString('pt-BR',{maximumFractionDigits:2})} GB`;
 const sources=[
  {key:'tasks',label:'Demandas',hint:'Artes, vídeos e anexos das demandas e das rodadas de aprovação',icon:KanbanSquare},

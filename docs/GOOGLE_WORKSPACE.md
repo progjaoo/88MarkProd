@@ -69,3 +69,8 @@ Testar conexão de duas contas, cancelamento de consentimento, state inválido/e
 Projeto chrome-formula-515113-f2, conta operadora Marketing GTF. Calendar API, Drive API, Picker API e Tasks API habilitadas. Clientes Web Agenda/Drive preservam callback local e incluem https://marketingprod.vercel.app/api/integrations/google/callback; origens incluem https://marketingprod.vercel.app. Picker restrito à API e aos referrers cadastrados.
 
 O primeiro administrador autorizou sua conta e a Agenda mostrou eventos reais na produção. Cada usuário continua fazendo seu próprio OAuth; não há conexão compartilhada automaticamente. Google Console permanece em Testando com duas contas cadastradas. Concluir Branding, URLs públicas de privacidade/termos e a publicação/verificação exigida pelo Google antes de oferecer conexão irrestrita a novos clientes. Não confundir o deploy Vercel com aprovação OAuth. Teste de Drive/Picker com segunda conta e ciclo de refresh em produção continuam pendentes.
+
+## Drive da equipe · o que falta para o teste real (02/12/2026)
+
+- O ambiente local não tem `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET` nem `GOOGLE_OAUTH_REDIRECT_URI`: a conexão aparece como não configurada. O teste com conta Google depende de o titular definir essas variáveis (ou autorizar o teste em produção) e entrar com a conta.
+- Corrigido antes do teste: servido pelo Docker, o app bloqueava o envio direto ao Google (a política `connect-src` não incluía `https://www.googleapis.com`), então arquivos acima de 4 MB falhariam. Agora o endereço entra quando o Drive está configurado. Ainda não exercitado com uma conta real.

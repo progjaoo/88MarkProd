@@ -13,7 +13,7 @@ import {apiUrl} from '../lib/api';
 import './ApprovalPostEditor.css';
 
 type Media={id:string;name:string};
-type ScheduleValue={publishMode:string;scheduledAt:string;networks:string[];format:string};
+export type ScheduleValue={publishMode:string;scheduledAt:string;networks:string[];format:string};
 const networks=['Instagram','Facebook','TikTok','YouTube','LinkedIn','Threads'];
 const scheduleNetworks=['Instagram','Facebook'];
 const networkIcons:Record<string,ReactNode>={Instagram:<Camera size={14}/>,Facebook:<span aria-hidden="true" className="post-network-facebook">f</span>,TikTok:<Music2 size={14}/>,YouTube:<PlaySquare size={14}/>,LinkedIn:<span aria-hidden="true" className="post-network-in">in</span>,Threads:<AtSign size={14}/>};
@@ -23,7 +23,7 @@ const modes=[
  {name:'Programação automática',description:'As mesmas opções, guardadas até o cliente aprovar tudo. Pediu alteração, não agenda.',icon:<Zap size={16}/>}
 ];
 
-function ScheduleDialog({initial,media,title,caption,accountName,onClose,onSave}:{initial:ScheduleValue;media:Media[];title:string;caption:string;accountName:string;onClose:()=>void;onSave:(next:ScheduleValue)=>void}){
+export function ScheduleDialog({initial,media,title,caption,accountName,onClose,onSave}:{initial:ScheduleValue;media:Media[];title:string;caption:string;accountName:string;onClose:()=>void;onSave:(next:ScheduleValue)=>void}){
  const [draft,setDraft]=useState<ScheduleValue>({...initial,networks:[...(initial.networks||[])]});
  const preview=media[0],previewIsImage=!!preview&&/\.(png|jpe?g|webp|gif|avif)$/i.test(preview.name),previewIsVideo=!!preview&&/\.(mp4|webm|mov|m4v)$/i.test(preview.name);
  const selected=Array.isArray(draft.networks)?draft.networks:[];

@@ -6,10 +6,11 @@
 | Google Tasks | Leitura opcional de tarefas com data/conclusão; tasks.readonly precisa de consentimento |
 | Google Drive/Picker | drive.file e seleção de referências; permissão do cliente é controlada no Google |
 | Drive da agência | Conta Google única da agência (administrador conecta); pasta "88MarkPro" com drive.file; envio, pastas, lixeira e cópia de anexos por cliente/mês/demanda |
+| Meta (Instagram e Facebook) | Fase 1: OAuth do Facebook Login para Empresas, Páginas e Instagram por cliente, tokens cifrados, cancelar autorização e exclusão de dados. Fases 2 a 4 (agendar e publicar por conta, métricas, comentários e webhooks) implementadas e testadas com a Graph API simulada; falta a primeira resposta real da Meta. Revisão do app: [material](META_REVISAO_APP.md). Ver [plano](../plans/PLANO_SOCIAL_META_2026-12-01.md) |
 | Anexos/Drive interno | Disco no Docker; upload direto e downloads autorizados no Blob privado na Vercel |
 | Resend | Chave/remetente configurados no servidor; status dinâmico na interface. Entrega em caixa de entrada ainda precisa de teste controlado |
 | WhatsApp | Link para ação manual, não API automática |
-| Meta/Instagram/Facebook | Não há gestão/publicação real certificada sem implementação e conexão do provedor |
+| Meta/Instagram/Facebook | Implementado localmente; não certificado sem deploy, variáveis e uma publicação real confirmada pela Meta |
 | YouTube/TikTok | Não presumir OAuth ou publicação disponíveis |
 | Métricas externas | Métricas locais/manuais não equivalem a coleta do provedor |
 | Pagamentos externos | Registro local não equivale a cobrança externa |

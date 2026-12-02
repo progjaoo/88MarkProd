@@ -60,11 +60,13 @@ const people = t => [t.ownerId, ...(Array.isArray(t.assignees) ? t.assignees : [
 const tagNames = t => (Array.isArray(t.tags) ? t.tags : []).map(x => (typeof x === 'string' ? x : x?.name || '').toLocaleLowerCase());
 const allDone = t => { const items = (t.checklists || []).flatMap(c => c.items || []); return items.length > 0 && items.every(i => i.done); };
 
+/** Regra da coluna vale para os cartões daquela coluna; regra do card (taskId) vale só para ele, em qualquer coluna. */
+export const ruleApplies = (r, task) => r.enabled !== false && (r.taskId ? r.taskId === task.id : r.column === task.column);
 export function eventRules(board, task, trigger, value) {
-  return (Array.isArray(board?.powerUps) ? board.powerUps : []).filter(r => r.enabled !== false && r.column === task.column && r.trigger === trigger && (!r.triggerValue || r.triggerValue === value));
+  return (Array.isArray(board?.powerUps) ? board.powerUps : []).filter(r => ruleApplies(r, task) && r.trigger === trigger && (!r.triggerValue || r.triggerValue === value));
 }
 export function firedRules(board, before, after, isNew) {
-  const rules = (Array.isArray(board?.powerUps) ? board.powerUps : []).filter(r => r.enabled !== false && r.column === after.column);
+  const rules = (Array.isArray(board?.powerUps) ? board.powerUps : []).filter(r => ruleApplies(r, after));
   return rules.filter(r => {
     const v = r.triggerValue || '';
     switch (r.trigger) {

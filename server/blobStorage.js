@@ -9,7 +9,7 @@ import {z} from 'zod';
 import {pool,transaction} from './db.js';
 import {cookie,digest,fail,currentUser} from './security.js';
 import {authorize,getRecord} from './records.js';
-import {hasCapability} from '../shared/permissions.js';
+import {hasCapability,clientScope} from '../shared/permissions.js';
 
 export const blobEnabled=()=>Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 const fileName=z.uuid();
@@ -58,6 +58,7 @@ async function actor(req,target){
  if(user.role==='viewer')fail(403,'Acesso somente leitura.');
  const record=target.match(/^\/api\/records\/([A-Za-z]+)\/([\w-]+)\/attachments$/);
  if(record){authorize(user,record[1],true);await getRecord(pool,user,record[1],record[2]);}
+ else if(/^\/api\/social\/assets\/[\w-]+$/.test(target)){authorize(user,'socialPosts',true);const clientId=target.slice('/api/social/assets/'.length);const client=await pool.query("SELECT id FROM m_clients WHERE id=$1 AND status='Ativo'",[clientId]);const scope=clientScope(user);if(!client.rowCount||(!scope.all&&!scope.clientIds.includes(clientId)))fail(404,'Cliente não encontrado.');}
  else if(target==='/api/drive/files'){if(!hasCapability(user,'drive'))fail(403,'Sem acesso aos arquivos.');}
  else if(target==='/api/demand-approval-batches'){authorize(user,'tasks',true);authorize(user,'approvals',true);}
  else fail(422,'Destino de upload inválido.');
@@ -69,7 +70,8 @@ export async function cleanAbandonedUploads(){
  if(!blobEnabled())return;
  const rows=(await pool.query(`SELECT t.filename,
    EXISTS(SELECT 1 FROM attachments a WHERE a.filename=t.filename::text)
-   OR EXISTS(SELECT 1 FROM drive_files f WHERE f.filename=t.filename::text) AS referenced
+   OR EXISTS(SELECT 1 FROM drive_files f WHERE f.filename=t.filename::text)
+   OR EXISTS(SELECT 1 FROM social_assets s WHERE s.filename=t.filename::text) AS referenced
    FROM blob_upload_tickets t WHERE t.expires_at<now()-interval '1 day' LIMIT 100`)).rows;
  for(const row of rows){
   if(!row.referenced)await removeStoredFile(pathOf(row.filename));

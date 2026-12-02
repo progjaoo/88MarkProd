@@ -13,9 +13,9 @@ dialog.modal.fin-entry-modal>.modal-head{padding:32px 32px 20px}
 dialog.modal.fin-entry-modal>form{margin:0!important}
 dialog.modal.fin-entry-modal .fin-entry-scroll{padding:4px 32px 24px}
 dialog.modal.fin-entry-modal .fin-entry-footer{padding:16px 32px 24px;border-top:1px solid var(--line)}
-dialog.modal.fin-entry-modal .fin-entry-body label{font-size:13px;font-weight:500;color:#63636b}
+dialog.modal.fin-entry-modal .fin-entry-body label{font-size:13px;font-weight:500;color:var(--muted)}
 dialog.modal.fin-entry-modal .fin-entry-body>label>input,dialog.modal.fin-entry-modal .fin-entry-body .ref-trigger{font-size:14px;padding-left:20px}
-dialog.modal.fin-entry-modal .fin-entry-body small{font-size:12px;color:#97979f;padding-left:6px}
+dialog.modal.fin-entry-modal .fin-entry-body small{font-size:12px;color:var(--muted-2);padding-left:6px}
 .fin-amount-field{display:flex;align-items:center;gap:10px;min-height:54px;margin-top:6px;padding:0 20px;border:1px solid var(--line);border-radius:999px;background:var(--bg3)}
 .fin-amount-field>span{font-size:24px;font-weight:600;color:var(--muted)}
 .fin-amount-field input{flex:1;min-width:0;border:0!important;background:transparent!important;font-size:24px!important;font-weight:600;padding:0!important;min-height:0!important;height:auto!important;box-shadow:none!important}
@@ -30,13 +30,13 @@ dialog.modal.fin-entry-modal .fin-entry-body .ref-trigger{font-weight:400}
 .fin-trend-row>span{display:block;margin-bottom:6px;font-size:13px;font-weight:600}
 .fin-trend-row>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .fin-trend-row p{display:grid;gap:2px;margin:0;padding:8px 10px;border-radius:14px;background:var(--bg3)}
-.fin-trend-row small{font-size:11px;color:#97979f;text-transform:capitalize}
+.fin-trend-row small{font-size:11px;color:var(--muted-2);text-transform:capitalize}
 .fin-trend-row strong{font-size:13px}
 .fin-balance-bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end;height:160px;padding-top:8px}
 .fin-balance-bars>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
 .fin-balance-bars i{width:100%;max-width:36px;border-radius:10px 10px 4px 4px;background:var(--fin-success,#2d8d58)}
 .fin-balance-bars i.is-negative{background:var(--fin-danger,#c9322d)}
-.fin-balance-bars small{font-size:11px;color:#97979f;text-transform:capitalize}
+.fin-balance-bars small{font-size:11px;color:var(--muted-2);text-transform:capitalize}
 /* Lançamento: medidas da referência (rótulo a 6 px do campo, valor em pílula de 56 px, data 14/400, dica 12 px, Mais opções 13/600) */
 dialog.modal.fin-entry-modal .fin-entry-body>label,dialog.modal.fin-entry-modal .fin-entry-grid>label{gap:6px}
 dialog.modal.fin-entry-modal .fin-amount-field{margin-top:0;min-height:56px}
@@ -44,9 +44,9 @@ dialog.modal.fin-entry-modal .fin-entry-body>label>input:not([type=checkbox]){pa
 dialog.modal.fin-entry-modal .fin-entry-body .ref-date input{font-size:14px;font-weight:400;padding:10px 20px;line-height:20px}
 dialog.modal.fin-entry-modal .fin-entry-type button{font-weight:700}
 dialog.modal.fin-entry-modal .fin-entry-type .income[aria-checked=true]{background:#2f9155}
-dialog.modal.fin-entry-modal .fin-hint{font-size:12px;color:#97979f;line-height:16px;margin:0}
+dialog.modal.fin-entry-modal .fin-hint{font-size:12px;color:var(--muted-2);line-height:16px;margin:0}
 dialog.modal.fin-entry-modal .fin-more-options{min-height:40px;padding:0 16px;gap:8px;font-size:13px;font-weight:600}
-dialog.modal.fin-entry-modal .fin-entry-footer{border-top-color:#d1d1d6}
+dialog.modal.fin-entry-modal .fin-entry-footer{border-top-color:var(--line-strong)}
 @media(max-width:639px){dialog.modal.fin-entry-modal .fin-entry-scroll{padding:4px 20px 16px}dialog.modal.fin-entry-modal>.modal-head{padding:20px 20px 12px}dialog.modal.fin-entry-modal .fin-entry-footer{padding:16px 20px max(16px,env(safe-area-inset-bottom));flex-direction:column-reverse;align-items:stretch;gap:8px}dialog.modal.fin-entry-modal .fin-entry-footer>*{width:100%;justify-content:center}}
 
 /* Metas do mês: barra por categoria com meta mensal; avisa perto do limite (80%) e quando passa */
@@ -58,6 +58,8 @@ dialog.modal.fin-entry-modal .fin-entry-footer{border-top-color:#d1d1d6}
 .fin-goal-bar>b{display:block;height:100%;border-radius:inherit;background:var(--fin-success,#2f9155)}
 .fin-goal-row.is-near .fin-goal-bar>b{background:var(--accent)}
 .fin-goal-row.is-over .fin-goal-bar>b{background:var(--fin-danger,#c9322d)}
-.fin-goal-note{display:block;margin-top:4px;font-size:11px;color:#97979f}
+.fin-goal-note{display:block;margin-top:4px;font-size:11px;color:var(--muted-2)}
 .fin-goal-row.is-over .fin-goal-note{color:var(--fin-danger,#c9322d)}
 .fin-goal-link{display:inline-block;margin-top:14px;font-size:13px;font-weight:600;color:var(--text)}
+/* Tema escuro: títulos de receita e despesa em tons mais claros para manter contraste; os botões coloridos continuam com o tom original. */
+:root[data-theme=dark] .fin-workspace .expense-text{color:#f07167}:root[data-theme=dark] .fin-workspace .income-text{color:#4cc085}

@@ -10,7 +10,7 @@
 .crm-filters .crm-search input{font-size:14px}
 .crm-stage{flex:0 0 284px!important;min-width:284px!important}
 .crm-stage header strong{font-size:14px;font-weight:600}
-.crm-stage-empty{font-size:12px;color:#97979f}
+.crm-stage-empty{font-size:12px;color:var(--muted-2)}
 .crm-goal h2{font-size:15px;font-weight:600}
 .crm-goal p{font-size:13px}
 .crm-goal-edit{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)!important;background:transparent!important;color:#d97f06!important;font-size:12px;font-weight:600}
@@ -29,11 +29,11 @@
 
 /* Modal Nova oportunidade (referência: margem 32, rótulos 13px/500, R$ dentro do campo, dicas de contrato) */
 dialog.modal.crm-lead-modal:not(.crm-lead-existing)>form,dialog.modal.crm-lead-modal:not(.crm-lead-existing)>.ref-modal-body{margin-left:32px!important;margin-right:32px!important}
-dialog.modal.crm-lead-modal label{font-size:13px;font-weight:500;color:#63636b}
+dialog.modal.crm-lead-modal label{font-size:13px;font-weight:500;color:var(--muted)}
 dialog.modal.crm-lead-modal label :is(input,textarea){font-size:14px}
-.crm-hint{display:block;padding-left:6px;font-size:12px;font-weight:400;color:#97979f}
+.crm-hint{display:block;padding-left:6px;font-size:12px;font-weight:400;color:var(--muted-2)}
 .crm-money-field{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 20px;border:1px solid var(--line);border-radius:999px;background:var(--bg3)}
-.crm-money-field>span{font-size:14px;font-weight:600;color:#63636b}
+.crm-money-field>span{font-size:14px;font-weight:600;color:var(--muted)}
 .crm-money-field input{flex:1;min-width:0;border:0!important;background:transparent!important;padding:0!important;min-height:0!important;box-shadow:none!important;-moz-appearance:textfield;appearance:textfield}
 .crm-money-field input::-webkit-inner-spin-button,.crm-money-field input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .crm-money-field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}

@@ -1,0 +1,65 @@
+/* Social · Contas: grupos por cliente, cartões de conta e modal de conexão. Só variáveis do tema (claro e escuro). */
+.social-accounts-panel{display:grid;gap:16px}
+.social-accounts-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.social-accounts-notice{display:flex;align-items:flex-start;gap:8px;margin:0;padding:10px 14px;border-radius:14px;font-size:13px;background:var(--bg2);border:1px solid var(--line)}
+.social-accounts-notice.is-ok{border-color:color-mix(in srgb,#16a34a 40%,var(--line))}
+.social-accounts-notice.is-ok svg{color:#16a34a}
+.social-accounts-notice.is-warn{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.social-accounts-notice.is-warn svg{color:var(--accent-ink)}
+.social-accounts-notice .btn{margin-left:auto;min-height:30px;padding:4px 12px;font-size:12px}
+.social-client-group{display:grid;gap:10px;padding:16px;border-radius:24px;background:var(--bg2)}
+.social-client-group>header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.social-client-group>header>div{flex:1;min-width:0}
+.social-client-group h2{margin:0;font-size:15px;font-weight:600}
+.social-client-group header small{font-size:12px;color:var(--muted)}
+.social-client-group header .btn{min-height:34px;font-size:12px}
+.social-client-initial{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--bg3);font-weight:600}
+.social-client-group ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.social-account-card{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:18px;background:var(--bg);min-width:0}
+.social-account-avatar{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--bg3);color:var(--muted)}
+.social-account-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.social-account-avatar i{position:absolute;right:-3px;bottom:-3px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:2px solid var(--bg);color:#fff;font-style:normal}
+.social-account-avatar i.is-instagram{background:linear-gradient(135deg,#f58529,#dd2a7b 55%,#8134af)}
+.social-account-avatar i.is-facebook{background:#1877f2}
+.social-account-main{display:grid;gap:2px;flex:1;min-width:0}
+.social-account-main strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.social-account-main small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.social-account-main .social-account-error{color:var(--red,#dc2626)}
+.social-account-status{flex:none;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600}
+.social-account-status.is-ok{background:color-mix(in srgb,#16a34a 15%,var(--bg2));color:var(--text)}
+.social-account-status.is-warn{background:color-mix(in srgb,var(--accent) 22%,var(--bg2));color:var(--text)}
+.social-account-status.is-bad{background:color-mix(in srgb,#dc2626 15%,var(--bg2));color:var(--text)}
+.social-account-actions{display:flex;align-items:center;gap:6px;flex:none}
+.social-account-actions .btn{min-height:34px;font-size:12px}
+.social-connect-options{display:grid;gap:8px}
+.social-connect-option{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--bg2);color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.social-connect-option:hover:not(:disabled){border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
+.social-connect-option:disabled{opacity:.55;cursor:not-allowed}
+.social-connect-option>span:nth-child(2){display:grid;gap:2px;flex:1;min-width:0}
+.social-connect-option strong{display:flex;align-items:center;gap:8px;font-size:13px}
+.social-connect-option em{font-style:normal;font-size:10px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--accentText)}
+.social-connect-option small{font-size:12px;color:var(--muted)}
+.social-connect-icon{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--bg3);color:var(--text)}
+.social-connect-icon.is-meta,.social-connect-icon.is-instagram{background:linear-gradient(135deg,#f58529,#dd2a7b 55%,#8134af);color:#fff}
+.social-connect-icon.is-facebook{background:#1877f2;color:#fff}
+.social-connect-permissions{margin-top:12px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;font-size:12px}
+.social-connect-permissions summary{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600}
+.social-connect-permissions ul{margin:10px 0 6px;padding-left:0;list-style:none;display:grid;gap:6px}
+.social-connect-permissions li{display:grid;gap:2px;color:var(--muted)}
+.social-connect-permissions code{color:var(--text);font-size:11px}
+.social-asset-picker ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.social-asset-picker li{display:grid;gap:4px;padding:8px;border:1px solid var(--line);border-radius:16px}
+.social-asset-picker label{display:flex;align-items:center;gap:10px;padding:6px;border-radius:12px;color:var(--text);cursor:pointer;font-size:13px}
+.social-asset-picker label.is-child{margin-left:28px}
+.social-asset-picker label.is-taken{opacity:.6;cursor:not-allowed}
+.social-asset-picker label>span:last-child{display:grid;gap:2px;min-width:0}
+.social-asset-picker small{font-size:12px;color:var(--muted)}
+.social-asset-picker input[type=checkbox]{width:18px;height:18px;flex:none}
+@media(max-width:700px){
+ .social-account-card{flex-wrap:wrap}
+ .social-account-actions{width:100%;justify-content:flex-end}
+ .social-asset-picker label.is-child{margin-left:12px}
+}
+.social-accounts-notice>svg{flex:none;margin-top:2px}
+.social-accounts-notice>span{flex:1;min-width:0}
+.btn.social-accounts[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}

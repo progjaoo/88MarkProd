@@ -23,3 +23,16 @@ Cobertura: anexos dos módulos, imagens de clientes/propostas, PDFs de contratos
 - Deploys de Preview precisam de banco/store próprios e credenciais próprias. Não distribuir os segredos de produção para Preview.
 
 Referência: [SDK oficial do Vercel Blob](https://vercel.com/docs/vercel-blob/using-blob-sdk), consultada em 27/11/2026. Validação da aplicação e provisionamento efetivo estão registrados em `PROGRESS.MD`.
+
+## Pasta da rede (caminho A) · preparado em 02/12/2026, não ligado
+
+`compose.network.yaml` troca o volume de arquivos por uma pasta SMB (SMB 3 com criptografia). Fica desligado até ser citado no comando e usa outro volume: o atual (`uploads`) não é tocado.
+
+1. No `.env` (fora do Git): `NETWORK_STORAGE_SHARE` (por exemplo `//servidor/marketing/88markpro`), `NETWORK_STORAGE_HOST`, `NETWORK_STORAGE_USER` e `NETWORK_STORAGE_PASSWORD`, com uma conta de serviço restrita à subpasta. A senha não pode ter vírgula.
+2. Copiar os arquivos atuais **e** a chave `.link-master-key` (sem ela os tokens e links cifrados não abrem), se `LINK_MASTER_KEY` não estiver no ambiente.
+3. `docker compose -f compose.yaml -f compose.network.yaml up -d --build`.
+4. Conferir `/api/health` (`storage: ok`), enviar, abrir e excluir um arquivo. Para voltar, subir sem o segundo arquivo.
+
+As credenciais ficam visíveis em `docker volume inspect` para quem administra a máquina. Com a pasta fora do ar, o app responde "O armazenamento de arquivos está indisponível" (503) e o health mostra `unavailable`.
+
+Só a configuração foi validada (`docker compose config`). A montagem real depende das credenciais e da escolha entre os caminhos A e B (R1 do plano).

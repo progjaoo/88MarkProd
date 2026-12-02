@@ -388,3 +388,108 @@ As capturas refletem esta sessão e podem conter identificação do perfil conec
 - O **Login Unificado** do Instagram permanece bloqueado: o painel exige associar um portfólio empresarial, e esta conta nova não conseguiu criar um. O fluxo atual do Facebook Login atende Instagram profissional vinculado a uma Página; contas Instagram sem Página ainda dependem de destravar o Login Unificado.
 - App permanece não publicado. Faltam URLs reais e HTTPS para política de privacidade, exclusão de dados e callback OAuth. Nenhum domínio nem callback foi inventado. O acesso avançado, a análise do app e a verificação empresarial ainda precisam ser concluídos antes de atender empresas clientes fora das funções de teste.
 - O App Secret não foi copiado para esta documentação nem enviado pelo chat; deverá permanecer em configuração secreta no servidor.
+
+## Progresso no Claude Code (01/12/2026) · fase 1
+
+Plano e matriz de permissões: `release/88markpro/plans/PLANO_SOCIAL_META_2026-12-01.md`. Implementado no 88MarkPro local, na pasta `release/88markpro`.
+
+**Painel da Meta.**
+- A conta logada no BrowserOS Neo em 01/12 **não tem nenhum app**, nem entre os arquivados.
+- O app `3642208112610096` e a configuração `2962251454174316` não estão acessíveis nessa conta.
+- Nada foi criado nem alterado. Criar o app depende de autorização do titular.
+
+**Permissões confirmadas na documentação oficial.**
+- Das nove permissões listadas, faltam para comentários e webhooks da Página:
+  - `pages_manage_engagement`;
+  - `pages_read_user_content`;
+  - `pages_manage_metadata`.
+- `publish_video`: só para vídeo em Página; confirmar no painel.
+- `ads_read` e `ads_management`: a Meta exige quando o acesso à Página veio pelo Gerenciador de Negócios. A recomendação é não pedir no início.
+
+**Implementado.**
+- Servidor:
+  - `server/socialMeta.js`: OAuth com estado de uso único ligado à sessão, troca do código e token longo no servidor, `appsecret_proof`, descoberta de Páginas e Instagram, escolha por cliente com bloqueio de duplicidade, verificação, desconexão, e cancelar autorização e exclusão de dados com `signed_request`.
+  - Migração 38 em `server/social-schema.sql`.
+- Telas:
+  - aba Contas e modal "Conectar uma conta" (cliente → rede), com o desenho da referência e texto próprio;
+  - seletor de contas depois do login;
+  - página pública `/privacidade`.
+- Teste de API com a Graph API simulada. Verificação no Neo com uma conexão fictícia inserida no banco local e removida depois.
+
+**Não comprovado.** Nenhuma chamada real à Meta foi feita: não há app nem credenciais. A publicação externa não está implementada nesta fase.
+
+**URLs para cadastrar no app**, no domínio de produção documentado; o titular confirma o domínio:
+- `https://marketingprod.vercel.app/api/social/oauth/meta/callback`;
+- `https://marketingprod.vercel.app/api/social/meta/deauthorize`;
+- `https://marketingprod.vercel.app/api/social/meta/data-deletion`;
+- `https://marketingprod.vercel.app/privacidade`.
+
+**Próximo.**
+1. Titular autoriza criar o app, ou entra na conta onde ele existe.
+2. Configuração do Facebook Login para Empresas e variáveis `META_*` na Vercel.
+3. Teste com Página de teste.
+4. Fase 2: compositor, agendamento e publicação por destino.
+
+## App da Meta criado e configurado (01/12/2026)
+
+Criado com autorização do titular na conta logada no BrowserOS Neo. Ele substitui o app antigo, inacessível.
+
+**App**
+- Nome **Marketing88Pro**, ID **`1177237958218750`**, tipo Empresa, categoria "Negócio e Páginas".
+- Status: não publicado (modo de desenvolvimento).
+- Sem portfólio empresarial: a conta não tem nenhum. Por isso o token de "usuário do sistema" e as variações com portfólio ficaram indisponíveis.
+- A senha da conta foi confirmada pelo titular.
+
+**Casos de uso e permissões**, todos "Pronto para teste":
+
+| Caso de uso | Permissões |
+|---|---|
+| Gerenciar tudo na sua Página | `pages_show_list`, `business_management`, `pages_manage_posts`, `pages_read_engagement`, `read_insights`, `pages_manage_engagement`, `pages_read_user_content`, `pages_manage_metadata` |
+| Gerenciar mensagens e conteúdo no Instagram | `instagram_basic`, `instagram_content_publish`, `instagram_manage_insights`, `instagram_manage_comments` |
+
+**Login do Facebook para Empresas**
+- Configuração **"Marketing88Pro Social"**, `config_id` **`1646591406329715`**: variação Geral, token de acesso do usuário, 12 permissões (as da tabela acima).
+- URI de redirecionamento válido: `https://marketingprod.vercel.app/api/social/oauth/meta/callback`.
+- URL de cancelar autorização: `https://marketingprod.vercel.app/api/social/meta/deauthorize`.
+- URL de exclusão de dados: `https://marketingprod.vercel.app/api/social/meta/data-deletion`.
+
+**Configurações básicas**
+- Domínio: `marketingprod.vercel.app`.
+- Política de privacidade: `https://marketingprod.vercel.app/privacidade`.
+- A chave secreta **não foi exibida nem copiada**.
+
+**Não pedidas:** `publish_video` e `ads_*`, conforme a recomendação do plano.
+
+**Falta, pelo titular**
+1. Na Vercel (produção), definir:
+
+   | Variável | Valor |
+   |---|---|
+   | `META_APP_ID` | `1177237958218750` |
+   | `META_CONFIG_ID` | `1646591406329715` |
+   | `META_REDIRECT_URI` | `https://marketingprod.vercel.app/api/social/oauth/meta/callback` |
+   | `META_APP_SECRET` | Configurações → Básico → Chave Secreta → Mostrar, digitado pelo titular |
+2. Publicar no domínio o código da fase 1. As rotas e a página de privacidade só existem depois do deploy.
+3. Testar com uma conta que tenha função no app e uma Página com Instagram profissional.
+4. Para clientes externos: portfólio empresarial verificado, acesso avançado por permissão e análise do app.
+
+## Fases 2 a 4 implementadas localmente (02/12/2026)
+
+Outro agente tinha começado a fase 2 na mesma pasta (`server/socialPublishing.js`, migração 39). O titular parou esse agente e o trabalho seguiu a partir do código dele.
+
+**Corrigido no que existia**
+- Resposta 5xx ou sem identificador ao publicar virava "Falhou" e liberava novo envio, com risco de post duplicado. Agora é "Resultado incerto", sem repetição.
+- O status "Falhou" era gravado na publicação, fora dos status do catálogo.
+- A limpeza de envios abandonados apagaria, na Vercel, as mídias do Social.
+- A exclusão de dados pela Meta falharia assim que houvesse um destino ligado à conta.
+- Publicar rodava dentro da transação do agendador.
+
+**Entregue**
+- Novo agendamento (`/app/social/novo`): contas, legenda geral e por conta, até 10 mídias, carrossel, Reels, Story, colaboradores, primeiro comentário, prévia e resumo.
+- Agendados por conta em quadro, lista e calendário; Publicar agora, Cancelar nesta rede, Reagendar, resolver resultado incerto e editar.
+- Métricas diárias com comparação; comentários; webhooks assinados.
+- [Material para a revisão da Meta](META_REVISAO_APP.md). Nada foi enviado.
+
+**Não comprovado:** nenhuma chamada real à Meta. Entrega de vídeo de até 20 MB pela Vercel, vídeo em Página sem `publish_video` e agendador na hora marcada precisam do ambiente publicado.
+
+**Fora desta entrega:** localização, marcações, enquete, selos, replicar em outros perfis, Reels e Story de Página, "Só o Instagram", exportação de métricas.

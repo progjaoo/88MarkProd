@@ -581,3 +581,163 @@ Nada foi publicado nem migrado em produção.
 - Pós-deploy: `/api/health` respondeu 200 com banco conectado; `/app` respondeu 200 e entregou o bundle `index-BzrRV_Vq.js` também produzido no build local.
 - Validação do lote: build, verificação de pacote, `git diff --check`, 242 testes e checks do GitHub aprovados. BrowserOS Neo conferiu o container correto `markpro88-release` na porta 8089 e as telas principais.
 - Pendente: teste OAuth real do Drive da agência e teste com segunda conta Google; o Preview da Vercel permanece sem `DATABASE_URL` e, por isso, sua API retorna 503 de forma esperada.
+
+## 2026-12-01 · Rodada grande de QA (replica-test) e paridade do /kanban
+
+**Estado: relatório entregue; nada corrigido nesta rodada.**
+- Relatório de defeitos: replica/bugs.md.
+- Plano e cobertura: replica/test-plan.md.
+
+**Varredura** (BrowserOS Neo, local, dados fictícios):
+- 76 rotas a 1440 e 390 px, 16 a 768 px, 7 abas de Configurações e 11 modais;
+- fluxo completo de demanda: criar com acentos e emoji, anexo, comentário, checklist, concluir, arrastar e excluir;
+- tema escuro em 34 telas.
+
+Os scripts ficaram salvos como helpers do Neo: `qa_install_hooks`, `qa_collect`, `qa_modal_probe` e `qa_contrast`.
+
+**Resultado:**
+- Nenhum erro de console, falha da API, imagem quebrada nem rolagem lateral.
+- 0 S1 e 0 S2.
+- 4 S3, todos no tema escuro: menu lateral ilegível; botões de anexo e Cancelar do modal de demanda; botão e valor no detalhe do cliente. A causa são cores claras fixas nas folhas de paridade.
+- 6 S4: contraste no tema claro, "1 itens" na Agenda, Recompensas sem título, alvos de toque pequenos em 390 px e botão duplicado no card concluído.
+
+**Paridade do /kanban** (referência usada à mão, sem criar dados). Diferenças de função:
+- menu do card sem Duplicar, Mover para outro quadro, Copiar link, Power-ups e Agendar publicação;
+- busca sem lista de resultados;
+- falta "Imagem nos cards" em Visualizações;
+- a coluna não filtra por cliente nem por responsável.
+
+Também ficaram registradas as áreas Ads e Fluxo, que não temos. Matriz atualizada.
+
+Testes: 242/242; lint sem erros, com 72 avisos.
+
+**Aprendizado de ferramenta:** emular tamanho de tela pela CDP no Neo desalinha os cliques; usar só para medir.
+
+Dados de teste removidos (demanda e anexo fictícios). Tema voltou ao claro.
+
+## 2026-12-01 · Correção dos 10 defeitos da rodada de QA
+
+**Estado: corrigido e verificado localmente; nada commitado nem publicado.** Detalhe de cada correção em replica/bugs.md.
+
+**Tema escuro (BUG-001 a BUG-005).**
+- Em 24 folhas de estilo, as cores neutras fixas viraram variáveis do tema. Os novos tokens `--ink-soft`, `--line-strong`, `--line-soft` e `--bg-soft` têm, no claro, os mesmos valores das cores antigas, então o tema claro não muda.
+- Superfícies que continuavam claras ganharam regras próprias para o escuro: avatar, cartão Armazenamento, capa do cliente, pílula "pendente", busca do quadro, tela de aula, pontos do quadro do Mapa/Funil e estatística da Equipe.
+- Receita e despesa: só os títulos de texto clareiam; os botões coloridos mantêm o tom original.
+
+**Tema claro (BUG-006).** O novo token `--accent-ink` (#a15c00, 5,1:1) é usado nos links "Abrir" e "Adicionar foto" e no contador do menu. As dicas de Configurações passaram para `--muted`.
+
+**Componentes:**
+- Agenda: "1 item" (BUG-007).
+- Recompensas: título com `h1` (BUG-008).
+- O "x" da pílula Concluída saiu da navegação por teclado e do leitor de tela (BUG-010).
+
+**Celular (BUG-009).** Alvos de toque de pelo menos 24 px até 700 px de largura.
+
+**Verificação** (BrowserOS Neo):
+- tema escuro: 40 telas e 5 modais com 0 textos abaixo de 3:1;
+- tema claro: 29 telas sem erro de console, falha da API ou rolagem lateral, e mesma aparência;
+- 390 px: 14 telas sem controle menor que 24 px;
+- card concluído com um único controle acessível.
+
+Demandas de teste apagadas e tema voltou ao claro. Matriz: UI-DARK passou a yes.
+
+**Pendente:** as diferenças de função com o /kanban (PAR-01 a PAR-08).
+
+## 2026-12-01 · Quadro de Demandas: funções da referência (PAR-01 a PAR-04)
+
+**Estado: implementado e verificado localmente; nada commitado nem publicado.**
+
+**Menu do card.** Agendar publicação (posts), Duplicar, Mover para outro quadro, Copiar link da demanda, Power-ups, Arquivar e Excluir, na ordem da referência. "Mover para <coluna>" segue como atalho.
+
+**Power-ups deste card.**
+- `PowerUpsDialog` aceita `task`.
+- As regras ganham `taskId`, validado no servidor.
+- `shared/powerUps.js` tem `ruleApplies`, usado nos gatilhos de evento, de transição e diários.
+
+**Busca.**
+- O novo `components/DemandSearch.tsx` mostra a lista "Demandas encontradas" de todos os quadros, sem diferenciar acento, com teclado e botão Limpar.
+- `searchDemands` em `shared/demandView.js`.
+
+**Visualizações.**
+- "Imagem nos cards": Miniatura, Capa ou Sem imagem, salvo nas preferências do quadro (`demandVisual.image`).
+- Os modos viraram rádios, com o aviso da estrela.
+
+**Coluna.** Filtros de cliente e responsável em "Ordenar e filtrar" (`matchesColumnFilter`).
+
+**Verificação.**
+- 245 testes aprovados (3 novos).
+- Neo: todas as ações numa cópia fictícia, depois apagada; preferência de imagem voltou a Miniatura; 390 px sem rolagem lateral.
+- Matriz: VIS-DEM-03, DEM-BUSCA, DEM-IMG e DEM-COL-FILTRO viraram yes, e DEM-PWR-CARD entrou.
+
+**Restam como decisão de escopo:** PAR-05 (filtro de cliente a mais no quadro), PAR-06 (botão Datas comemorativas na Agenda), PAR-07 (abas da Aprovação) e PAR-08 (áreas Ads e Fluxo).
+
+## 2026-12-01 · Social Media com a Meta: análise e fase 1 (conexão de contas)
+
+**Estado: fase 1 implementada e verificada localmente com a Graph API simulada; nenhuma chamada real à Meta; nada commitado nem publicado.**
+
+**Análise.**
+- Documentação oficial da Meta lida no Neo:
+  - publicação no Instagram, insights e comentários;
+  - posts de Página;
+  - referência de permissões.
+- Social do Orkestrya lido à mão (Contas e "Conectar uma conta"), sem criar dados.
+- O painel Meta Developer da conta logada **não tem app nenhum**. O app citado no documento de 10/11 não está acessível e nada foi criado.
+- Plano com a matriz de permissões em plans/PLANO_SOCIAL_META_2026-12-01.md. Faltam três permissões nas nove listadas (`pages_manage_engagement`, `pages_read_user_content`, `pages_manage_metadata`); `publish_video` e `ads_*` dependem de decisão.
+
+**Implementado.**
+- Servidor: `server/socialMeta.js`, migração 38 (`social_oauth_states`, `social_connections`, colunas novas em `social_accounts`, `social_deletion_requests`).
+- Rotas:
+  - configuração;
+  - início e retorno do OAuth;
+  - ativos da autorização, contas (listar, ligar, verificar, desconectar);
+  - cancelar autorização e exclusão de dados com `signed_request`;
+  - dados públicos de privacidade.
+- Telas: `SocialAccounts.tsx` (aba Contas por cliente, modal "Conectar uma conta" em dois passos, seletor de contas depois do login) e `/privacidade`.
+- Variáveis `META_*` no `.env.example` e em docs/AMBIENTE_PRODUCAO.md. Docs: API.md e INTEGRACOES.md.
+
+**Verificação.**
+- 246 testes aprovados. O teste novo cobre:
+  - estado de outra pessoa, repetido ou inválido;
+  - token cifrado e nunca na resposta;
+  - ativo de fora da autorização (422) ou de outro cliente (409);
+  - verificação com `appsecret_proof`;
+  - desconexão restrita a quem edita;
+  - `signed_request` inválido recusado;
+  - cancelar autorização e exclusão de dados.
+- Neo:
+  - aba Contas e modal no estado "não configurado";
+  - conexão fictícia inserida no banco → seletor → 2 contas ligadas → desconectadas pela tela; banco de volta a zero;
+  - contraste ok, 390 px sem rolagem lateral, `/privacidade` ok.
+
+**Próximo.** Autorização do titular para criar o app (ou acesso à conta onde ele existe), domínio confirmado, variáveis `META_*` e fase 2 (compositor e publicação).
+
+## 2026-12-01 · App da Meta criado e configurado
+
+Com autorização do titular, foi criado o app **Marketing88Pro** (ID `1177237958218750`, não publicado) com os casos de uso de Página e de Instagram e 12 permissões em "Pronto para teste". A senha da conta foi confirmada pelo próprio titular.
+
+Login do Facebook para Empresas:
+- configuração "Marketing88Pro Social" (`config_id` `1646591406329715`), com token de usuário;
+- redirecionamento OAuth, cancelar autorização e exclusão de dados cadastrados no domínio de produção.
+
+Configurações básicas: domínio, política de privacidade e categoria. A chave secreta não foi exibida.
+
+Detalhes e pendências do titular (variáveis na Vercel, deploy da fase 1, teste com Página) em docs/SOCIAL_MEDIA_CONTEXTO_IMPLEMENTACAO.md. Nada foi publicado no app nem enviado para análise.
+
+## 2026-12-02 · Social fases 2 a 4, revisão da Meta, Drive e armazenamento
+
+**Estado: implementado e verificado localmente com a Graph API simulada; nenhuma chamada real à Meta; nada commitado nem publicado.**
+
+**Social.** Publicação por conta, métricas, comentários e webhooks (`server/socialPublishing.js`, `server/socialInsights.js`, `shared/socialRules.js`, migração 39) e telas (`SocialComposer.tsx`, `SocialSchedule.tsx`, `SocialInsights.tsx`). O código partiu do que outro agente deixou em `socialPublishing.js`; as correções estão em docs/SOCIAL_MEDIA_CONTEXTO_IMPLEMENTACAO.md.
+
+**Revisão da Meta.** Material em docs/META_REVISAO_APP.md. Nada enviado nem alterado no painel.
+
+**Drive da equipe.** Teste real bloqueado: não há credenciais Google no ambiente local. Corrigida a política `connect-src`, que barraria o envio direto.
+
+**Armazenamento em rede.** Caminho A preparado e desligado (`compose.network.yaml`); falta a decisão A ou B e a conta de serviço.
+
+**Verificação.**
+- 247 testes aprovados. O teste novo cobre: regras por rede, mídia com tipo falso, outro cliente, papel de leitura, envio único com três execuções ao mesmo tempo, 5xx, resposta vazia, queda de rede, recusa, interrupção, retomada, carrossel, Reels, cancelar, reagendar, horário perdido, token vencido, zero diferente de indisponível, webhook (assinatura e repetição), comentários e exclusão de dados.
+- Neo, num contêiner de QA com banco descartável (apagado no fim): agendar, publicar agora, comentários, resultado incerto, edição, métricas, calendário e lista; 768 e 390 px sem rolagem lateral; tema escuro por amostra (botões das 4 telas e captura da aba Contas).
+- Corrigido na verificação: campo de resposta atrás do rodapé do modal; trilho de seções vazando em 390 px; comparação de métricas com período anterior incompleto.
+
+**Próximo.** Autorização para commit e deploy, variáveis `META_*`, teste real com Página de teste, portfólio empresarial.

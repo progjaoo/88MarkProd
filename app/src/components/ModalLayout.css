@@ -24,13 +24,13 @@ dialog.modal input,dialog.modal textarea,dialog.modal .ref-select{max-width:100%
 }
 /* Padrão de modal da referência: rodapé em pílula 14px/600; segunda palavra do título em destaque */
 dialog.modal :is(.ag-form-actions,.ref-modal-footer,.form-actions,.fin-entry-footer,.modal-actions)>.btn{min-height:42px;padding:0 20px;font-size:14px;font-weight:600;border-radius:999px}
-dialog.modal :is(.ag-form-actions,.ref-modal-footer,.form-actions,.fin-entry-footer,.modal-actions)>.btn:not(.primary):not(.danger){background:transparent;border-color:#d1d1d6}
+dialog.modal :is(.ag-form-actions,.ref-modal-footer,.form-actions,.fin-entry-footer,.modal-actions)>.btn:not(.primary):not(.danger){background:transparent;border-color:var(--line-strong)}
 dialog.modal :is(.ag-form-actions,.ref-modal-footer,.form-actions,.fin-entry-footer,.modal-actions)>.btn.primary{min-height:40px}
 .title-accent{color:var(--accent)}
 
 dialog.modal>.modal-head{padding-left:32px;padding-right:32px}
-dialog.modal .field-label,dialog.modal .ref-modal-body .field-label{font-size:13px;font-weight:500;color:#63636b}
-dialog.modal p.small.muted,dialog.modal small.muted{font-size:12px;color:#97979f}
+dialog.modal .field-label,dialog.modal .ref-modal-body .field-label{font-size:13px;font-weight:500;color:var(--muted)}
+dialog.modal p.small.muted,dialog.modal small.muted{font-size:12px;color:var(--muted-2)}
 dialog.modal .ref-modal-body .ref-trigger,dialog.modal .ref-modal-body .ref-select{font-weight:400}
 
 /* Casca única de modal — medida na referência (1440/768/390).
@@ -48,7 +48,7 @@ div.modal-head .modal-head-actions>.icon-btn svg{width:16px;height:16px;color:va
 dialog.modal>:not(.modal-head):not(.ref-modal-body):not(.ref-modal-footer):not(form){margin-left:32px;margin-right:32px}
 :is(div,form).ref-modal-body{padding:4px 32px 24px}
 dialog.modal .ref-form-stack{gap:16px}
-:is(footer,div).ref-modal-footer{padding:16px 32px 24px;gap:12px;border-top:1px solid #d1d1d6}
+:is(footer,div).ref-modal-footer{padding:16px 32px 24px;gap:12px;border-top:1px solid var(--line-strong)}
 dialog.modal label:has(>input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=color]):not([type=range]),>textarea,>.ref-select,>.ref-date){text-indent:6px;gap:6px}
 dialog.modal label>*{text-indent:0}
 dialog.modal label>input:where(:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range])),dialog.modal label>textarea{min-height:42px;padding:10px 20px;font-size:14px;line-height:20px;background:var(--bg3);border:1px solid var(--line);color:var(--text)}
@@ -73,7 +73,7 @@ dialog.modal>form:has(>.ref-modal-body,>.ref-modal-footer){margin-inline:0!impor
 dialog.modal label:has(>input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=color]):not([type=range]),>textarea,>.ref-select,>.ref-date){font-size:13px;font-weight:500;line-height:20px;color:var(--muted)}
 dialog.modal label>:is(input,textarea),dialog.modal label>.ref-select>.ref-select-trigger,dialog.modal label>.ref-date .ref-date-trigger{font-weight:400}
 dialog.modal :is(.ag-form-actions,.ref-modal-footer,.form-actions,.fin-entry-footer,.modal-actions){align-items:center}
-dialog.modal :is(.ag-form-actions,.ref-modal-footer,.form-actions,.fin-entry-footer,.modal-actions)>.btn:not(.primary):not(.danger){border-color:#d1d1d6}
+dialog.modal :is(.ag-form-actions,.ref-modal-footer,.form-actions,.fin-entry-footer,.modal-actions)>.btn:not(.primary):not(.danger){border-color:var(--line-strong)}
 /* Importar clientes — 896 px, como na referência */
 .client-import-modal.modal{width:min(896px,calc(100vw - 32px))}
 .client-import-body{display:grid;gap:16px}

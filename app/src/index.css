@@ -1,5 +1,7 @@
 :root{
   --bg:#f0f0f2; --bg2:#ffffff; --bg3:#f1f1f3; --text:#18181b; --muted:#63636b; --muted-2:#97979f; --line:#e2e2e6;
+  /* tons neutros das telas de paridade: mesmos valores das cores fixas antigas; o tema escuro redefine em workspace.css */
+  --ink-soft:#3f3f46; --accent-ink:#a15c00; --line-strong:#d1d1d6; --line-soft:#e9e9ec; --bg-soft:#e6e6e9;
   --accent:#faa422; --accentText:#111111; --sidebar:#ffffff; --radius:18px; --radiusSm:12px;
   --panel:#16171b; --panel-2:#26272e; --panel-ink:#fafafa; --panel-muted:#a5a9b3;
   --accent-dim:rgba(247,165,33,.12); --accent-dim-2:rgba(245,167,29,.10); --accent-dim-3:rgba(238,136,17,.06);

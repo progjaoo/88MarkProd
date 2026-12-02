@@ -67,7 +67,7 @@ button.drive-name{padding:0;border:0;background:none;font:inherit;text-align:lef
 .production-demands .production-ticket>footer{border-top:1px dotted #d1d1d6;padding-top:10px;gap:8px}
 .production-demands .demand-card-date.overdue{color:#d0342c;font-weight:700}
 .production-demands .demand-card-date.is-today{color:var(--accent);font-weight:700}
-.ticket-counters{display:inline-flex;align-items:center;gap:10px;margin-left:auto;color:#97979f}
+.ticket-counters{display:inline-flex;align-items:center;gap:10px;margin-left:auto;color:var(--muted-2)}
 .production-demands .production-ticket>footer>.people-stack{margin-left:0}
 .production-demands .production-ticket>.ticket-priority{margin-bottom:12px}
 .production-demands .production-ticket>.ticket-done-row{margin-top:10px}
