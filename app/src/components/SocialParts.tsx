@@ -1,32 +1,25 @@
-import {useState} from 'react';
-import {Link2,Plus,CalendarDays,Layers,BarChart3,List,Calendar,LayoutGrid,Images,Camera,PlaySquare,AtSign} from 'lucide-react';
-import Modal from './Modal';
+import {useSearchParams} from 'react-router-dom';
+import {Link2,Plus,CalendarDays,Layers,BarChart3,List,Calendar,LayoutGrid,Images} from 'lucide-react';
 import {SelectMenu} from './ReferenceUI';
-import {useData,type Item} from '../lib/data';
+import type {Item} from '../lib/data';
 import './SocialParts.css';
 
-// Social no desenho da referência. A conexão de contas, a publicação e a coleta de métricas
-// dependem dos provedores; por isso os passos de conexão explicam o que falta em vez de simular um vínculo.
-const providerNetworks=[['Instagram',Camera],['Facebook',AtSign],['LinkedIn',AtSign],['YouTube',PlaySquare]] as const;
+// Social no desenho da referência. Contas e conexão com a Meta ficam em SocialAccounts (aba=contas).
 export function SocialAccountActions({canEdit}:{canEdit:boolean}){
- const data=useData(),[open,setOpen]=useState<''|'contas'|'nova'>(''),[client,setClient]=useState('');
- return <><button type="button" className="btn social-accounts" onClick={()=>setOpen('contas')}><Link2 size={14}/>Contas</button>{canEdit&&<button type="button" className="btn primary" onClick={()=>setOpen('nova')}><Plus size={14}/>Adicionar nova conta</button>}
-  {open==='contas'&&<Modal title="Contas conectadas" className="social-connect-modal" onClose={()=>setOpen('')}><div className="ref-modal-body"><div className="social-connect-empty"><p>Nenhuma conta conectada</p><small>A conexão com Instagram, Facebook, LinkedIn e YouTube fica disponível depois que os provedores forem configurados no servidor. Até lá, o planejamento das publicações fica salvo aqui.</small></div></div><footer className="ref-modal-footer"><button type="button" className="btn" onClick={()=>setOpen('')}>Fechar</button></footer></Modal>}
-  {open==='nova'&&<Modal title="Conectar uma conta" className="social-connect-modal" onClose={()=>setOpen('')}><div className="ref-modal-body social-connect-steps">
-   <section><h3><span>1</span>Cliente</h3><label>Cliente<SelectMenu label="Cliente" searchable placeholder="Selecione o cliente" value={client} onChange={setClient} options={data.records.clients.map(c=>({value:c.id,label:c.title}))}/></label></section>
-   <section><h3><span>2</span>Onde conectar</h3><div className="social-connect-networks">{providerNetworks.map(([name,Icon])=><button type="button" key={name} disabled title="Disponível após configurar o provedor"><Icon size={16}/>{name}</button>)}</div><small className="post-field-hint">A conexão depende da configuração dos provedores no servidor. Nada é enviado para as redes por esta tela.</small></section>
-  </div><footer className="ref-modal-footer"><button type="button" className="btn" onClick={()=>setOpen('')}>Cancelar</button></footer></Modal>}
- </>;
+ const [params,setParams]=useSearchParams();const onAccounts=params.get('aba')==='contas';
+ const go=(connect:boolean)=>setParams(p=>{const n=new URLSearchParams(p);if(onAccounts&&!connect)n.delete('aba');else n.set('aba','contas');if(connect)n.set('conectar','1');return n;});
+ return <><button type="button" className="btn social-accounts" aria-pressed={onAccounts} onClick={()=>go(false)}><Link2 size={14}/>Contas</button>{canEdit&&<button type="button" className="btn primary" onClick={()=>go(true)}><Plus size={14}/>Adicionar nova conta</button>}</>;
 }
 export type SocialSection='Agendamentos'|'Agendados'|'Métricas';
 export const socialSectionRows=(rows:Item[],section:SocialSection)=>section==='Agendados'?rows.filter(r=>r.status==='Pronto para conexão'):section==='Métricas'?rows.filter(r=>r.status==='Publicado'):rows.filter(r=>r.status!=='Cancelado'&&r.status!=='Publicado');
-export function SocialToolbar({section,onSection,network,onNetwork,format,onFormat,view,onView,canEdit,onNew}:{section:SocialSection;onSection:(s:SocialSection)=>void;network:string;onNetwork:(v:string)=>void;format:string;onFormat:(v:string)=>void;view:string;onView:(v:string)=>void;canEdit:boolean;onNew:()=>void}){
+export function SocialToolbar({section,onSection,network,onNetwork,format,onFormat,view,onView,canEdit,onNew,accounts=false}:{section:SocialSection;onSection:(s:SocialSection)=>void;network:string;onNetwork:(v:string)=>void;format:string;onFormat:(v:string)=>void;view:string;onView:(v:string)=>void;canEdit:boolean;onNew:()=>void;accounts?:boolean}){
  return <div className="social-toolbar">
-  <nav className="social-seg" aria-label="Seções do Social">{([['Agendamentos',CalendarDays],['Agendados',Layers],['Métricas',BarChart3]] as const).map(([name,Icon])=><button type="button" key={name} aria-pressed={section===name} onClick={()=>onSection(name)}><Icon size={14}/>{name}</button>)}</nav>
+  <nav className="social-seg" aria-label="Seções do Social">{([['Agendamentos',CalendarDays],['Agendados',Layers],['Métricas',BarChart3]] as const).map(([name,Icon])=><button type="button" key={name} aria-pressed={!accounts&&section===name} onClick={()=>onSection(name)}><Icon size={14}/>{name}</button>)}</nav>
+  {!accounts&&<>
   <SelectMenu label="Filtrar por rede social" className="social-filter" value={network} onChange={onNetwork} options={[{value:'',label:'Toda rede'},...['Instagram','Facebook','LinkedIn','YouTube'].map(n=>({value:n,label:n}))]}/>
   <SelectMenu label="Imagens" className="social-filter is-icon" value={format} onChange={onFormat} options={[{value:'',label:'Todos os formatos',icon:<Images size={14}/>},...['Feed','Reels','Story','Automático'].map(n=>({value:n,label:n}))]}/>
   {section!=='Métricas'&&<div className="social-seg is-icons" role="group" aria-label="Visualização">{([['list','Lista',List],['calendar','Calendário',Calendar],['board','Quadro',LayoutGrid]] as const).map(([key,label,Icon])=><button type="button" key={key} aria-label={label} title={label} aria-pressed={view===key} onClick={()=>onView(key)}><Icon size={15}/></button>)}</div>}
-  {canEdit&&<button type="button" className="btn primary social-new" onClick={onNew}><Plus size={14}/>Novo</button>}
+  {canEdit&&<button type="button" className="btn primary social-new" onClick={onNew}><Plus size={14}/>Novo</button>}</>}
  </div>;
 }
 export function SocialMetrics({rows}:{rows:Item[]}){

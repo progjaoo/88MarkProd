@@ -5,4 +5,4 @@
 .finance-register-fields .fin-amount-field input{flex:1;min-width:0;border:0!important;background:transparent!important;font-size:24px!important;font-weight:600;padding:0!important;min-height:0!important;box-shadow:none!important;-moz-appearance:textfield;appearance:textfield}
 .finance-register-fields .fin-amount-field input::-webkit-inner-spin-button,.finance-register-fields .fin-amount-field input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .finance-register-fields .fin-amount-field:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 20%,transparent)}
-.finance-goal-hint{font-size:12px;line-height:16px;color:#97979f;font-weight:400}
+.finance-goal-hint{font-size:12px;line-height:16px;color:var(--muted-2);font-weight:400}

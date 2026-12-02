@@ -11,7 +11,8 @@ import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 import multer from 'multer';
 import { randomUUID } from 'node:crypto';
-import { mkdir } from 'node:fs/promises';
+import {mkdir,access} from 'node:fs/promises';
+import {constants} from 'node:fs';
 const unlink=removeStoredFile;
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -35,6 +36,9 @@ import {installAccountSettings,accountProfileSchema} from './accountSettings.js'
 import {installAgenda,installAgendaPublic} from './agenda.js';
 import {installGoogleIntegration} from './googleIntegration.js';
 import {installAgencyDrive} from './agencyDrive.js';
+import {installSocialMeta,installSocialMetaPublic} from './socialMeta.js';
+import {installSocialPublishing,installSocialPublishingPublic,runSocialPublications} from './socialPublishing.js';
+import {installSocialInsights,installSocialWebhooks,runSocialMetrics} from './socialInsights.js';
 import {addComment,addMentions} from './comments.js';
 import {attachRealtime,emitToUsers} from './realtime.js';
 import {installTaskChecklists} from './taskChecklists.js';
@@ -54,6 +58,14 @@ const contractTemplateNames=['Gestão de Redes Sociais','Gestão de Tráfego Pag
 const proposalTemplateNames=['Serviços mensais','Projeto pontual','Plano de mídia'];
 const starterContractText=name=>`<h1>Contrato — {{Serviço}}</h1><h2>Partes</h2><p>Cliente: {{Cliente}}</p><p>Agência: {{Agência}}</p><h2>Objeto e escopo</h2><p>{{Escopo}}</p><h2>Entregas e cronograma</h2><p>{{Entregas e prazos}}</p><h2>Investimento</h2><p>{{Valor}} · {{Período}}</p><h2>Vigência</h2><p>{{Data de início}} — {{Data de renovação}}</p><h2>Condições acordadas</h2><p>{{Condições}}</p><h2>Assinaturas</h2><p>{{Representantes e forma de assinatura}}</p>`.replace('{{Serviço}}',name);
 const starterProposalText=name=>`<h1>${name} — {{Cliente}}</h1><p>{{Agência}}</p><h2>Apresentação</h2><p>{{Resumo}}</p><h2>Serviços e entregas</h2><p>{{Itens}}</p><h2>Investimento</h2><p>{{Valor total}}</p><h2>Condições</h2><p>{{Condições}}</p><h2>Validade</h2><p>{{Validade}}</p>`;
+// Pasta de rede fora do ar (caminho A do plano de armazenamento): aviso claro em vez de erro interno.
+const storageErrors=new Set(['EIO','EHOSTDOWN','EHOSTUNREACH','ESTALE','ENOTCONN','EROFS','ENOSPC']);
+async function storageState(){
+  let timer;
+  try{await Promise.race([access(uploadDir,constants.W_OK),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('tempo esgotado')),2000);})]);return 'ok';}
+  catch{return 'unavailable';}
+  finally{clearTimeout(timer);}
+}
 function issueCookie(res,raw) {res.cookie('m88_session',raw,{httpOnly:true,sameSite:'lax',secure:process.env.COOKIE_SECURE==='true',maxAge:7*86400000,path:'/'});}
 async function session(res,user) {
   const raw=token(); await pool.query('INSERT INTO sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval \'7 days\')',[digest(raw),user.id]); issueCookie(res,raw);
@@ -70,8 +82,9 @@ export async function buildApp({runMigrations=true}={}) {
     next();
   });
   const pickerEnabled=Boolean(process.env.GOOGLE_PICKER_API_KEY);
-  app.use(helmet({referrerPolicy:{policy:pickerEnabled?'strict-origin-when-cross-origin':'no-referrer'},contentSecurityPolicy:{directives:{defaultSrc:["'self'"],scriptSrc:["'self'",...(pickerEnabled?['https://apis.google.com']:[])],styleSrc:["'self'","'unsafe-inline'"],imgSrc:["'self'",'data:','https:'],connectSrc:["'self'",...(process.env.BLOB_READ_WRITE_TOKEN?["https://*.blob.vercel-storage.com"]:[])],frameSrc:["'self'",...(pickerEnabled?['https://docs.google.com','https://drive.google.com','https://apis.google.com']:[])],upgradeInsecureRequests:null}},crossOriginEmbedderPolicy:false}));
-  app.use(express.json({limit:'2mb'}));
+  app.use(helmet({referrerPolicy:{policy:pickerEnabled?'strict-origin-when-cross-origin':'no-referrer'},contentSecurityPolicy:{directives:{defaultSrc:["'self'"],scriptSrc:["'self'",...(pickerEnabled?['https://apis.google.com']:[])],styleSrc:["'self'","'unsafe-inline'"],imgSrc:["'self'",'data:','https:'],connectSrc:["'self'",...(process.env.GOOGLE_DRIVE_CLIENT_ID?['https://www.googleapis.com']:[]),...(process.env.BLOB_READ_WRITE_TOKEN?["https://*.blob.vercel-storage.com"]:[])],frameSrc:["'self'",...(pickerEnabled?['https://docs.google.com','https://drive.google.com','https://apis.google.com']:[])],upgradeInsecureRequests:null}},crossOriginEmbedderPolicy:false}));
+  // O webhook da Meta assina o corpo bruto; só essa rota guarda o original.
+  app.use(express.json({limit:'2mb',verify:(req,_res,buf)=>{if(req.originalUrl?.startsWith('/api/social/meta/webhook'))req.rawBody=buf;}}));
   app.use('/api',(req,res,next)=>{
     res.set('Cache-Control','no-store');
     const allowed=new Set([process.env.PUBLIC_ORIGIN,...(process.env.CORS_ALLOWED_ORIGINS||'').split(',').filter(Boolean)]);
@@ -94,7 +107,7 @@ export async function buildApp({runMigrations=true}={}) {
   const uploadLimit=rateLimit({...publicRate,limit:100});
   installBlobStorage(app,{uploadDir,limit:uploadLimit});
   installDrivePublic(app,{uploadDir,publicLimit});
-  app.get('/api/health',async(_req,res)=>{await pool.query('SELECT 1');res.json({status:'ok',database:'connected',version:'1.0.0'});});
+  app.get('/api/health',async(_req,res)=>{await pool.query('SELECT 1');res.json({status:'ok',database:'connected',storage:await storageState(),version:'1.0.0'});});
   app.get('/api/auth/status',async(_req,res)=>res.json({needsSetup:!(await pool.query('SELECT id FROM users LIMIT 1')).rowCount}));
   app.post('/api/auth/setup',authLimit,async(req,res)=>{
     if(process.env.VERCEL&&(!process.env.SETUP_TOKEN||req.headers['x-setup-token']!==process.env.SETUP_TOKEN))fail(403,'Use o comando administrativo para configurar a instalacao.');
@@ -161,6 +174,9 @@ export async function buildApp({runMigrations=true}={}) {
   installPublicContractSigning(app,{publicLimit,uploadDir});
   installPublicServiceCatalog(app,publicLimit);
   installAgendaPublic(app,agendaLimit);
+  installSocialMetaPublic(app,{publicLimit});
+  installSocialPublishingPublic(app,{uploadDir,publicLimit});
+  installSocialWebhooks(app,{publicLimit});
   app.use('/api',async(req,res,next)=>{
     const raw=cookie(req); if(!raw)fail(401,'Entre na sua conta para continuar.');
     const user=(await pool.query('SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>now() AND u.active',[digest(raw)])).rows[0];
@@ -220,6 +236,9 @@ export async function buildApp({runMigrations=true}={}) {
   installAccountSettings(app);
   installAgenda(app);
   installAgencyDrive(app,{uploadDir});
+  installSocialMeta(app);
+  installSocialPublishing(app,{uploadDir});
+  installSocialInsights(app);
   installGoogleIntegration(app);
   app.post('/api/contracts/:id/activate',async(req,res)=>res.json(await activateContract(req.user,req.params.id,req.body)));
   app.post('/api/auth/logout',async(req,res)=>{await pool.query('DELETE FROM sessions WHERE token_hash=$1',[digest(cookie(req))]);res.clearCookie('m88_session',{path:'/'});res.json({ok:true});});
@@ -246,7 +265,7 @@ export async function buildApp({runMigrations=true}={}) {
     const timeEntryHistory=(await pool.query(`SELECT h.*,u.name AS author FROM time_entry_history h JOIN time_entries t ON t.id=h.time_entry_id JOIN users u ON u.id=h.user_id WHERE ($1 OR t.user_id=$2) ORDER BY h.created_at DESC LIMIT 2000`,[hasCapability(req.user,'timesheet'),req.user.id])).rows;
     const timer=(await pool.query('SELECT task_id AS "taskId",started_at AS "startedAt" FROM timers WHERE user_id=$1',[req.user.id])).rows[0]||null;
     const notifications=(await pool.query('SELECT * FROM notifications WHERE user_id=$1 ORDER BY created_at DESC LIMIT 100',[req.user.id])).rows;
-    const storage=(await pool.query('SELECT (SELECT COALESCE(sum(size),0) FROM attachments)+(SELECT COALESCE(sum(size),0) FROM drive_files) AS bytes')).rows[0];
+    const storage=(await pool.query('SELECT (SELECT COALESCE(sum(size),0) FROM attachments)+(SELECT COALESCE(sum(size),0) FROM drive_files)+(SELECT COALESCE(sum(size),0) FROM social_assets) AS bytes')).rows[0];
     const records=Object.fromEntries(entries.map(([key,value])=>[key,key==='clients'&&req.user.role!=='admin'&&!hasCapability(req.user,'clientData')?value.map(c=>({id:c.id,title:c.title,status:c.status,color:c.color,segment:c.segment,avatarId:c.avatarId,darkAvatarId:c.darkAvatarId,coverId:c.coverId,version:c.version,createdAt:c.createdAt,updatedAt:c.updatedAt})):value]));
     const safeSettings=req.user.role==='admin'?settings:{...(['monthlyPlanning','storyCalendar','internalPlanning'].some(c=>hasCapability(req.user,c))?{planningLibrary:settings.planningLibrary,planningDefaults:settings.planningDefaults}:{}),brand:settings.brand,teamStructure:settings.teamStructure,agency:{name:settings.agency?.name,logoDataUrl:settings.agency?.logoDataUrl,timezone:settings.agency?.timezone},approvalDestinations:settings.approvalDestinations,tagPalette:settings.tagPalette};
     const clientIds=records.clients.map(c=>c.id);
@@ -406,7 +425,8 @@ export async function buildApp({runMigrations=true}={}) {
     if(req.user.role!=='admin')fail(403,'Somente administradores veem o detalhe do armazenamento.');
     const files=`SELECT a.id::text AS id,a.name,a.size::bigint AS size,a.mime,CASE a.resource WHEN 'tasks' THEN 'tasks' WHEN 'clients' THEN 'clients' ELSE 'other' END AS source,a.record_id::text AS record_id,CASE a.resource WHEN 'tasks' THEN t.client_id WHEN 'clients' THEN a.record_id END AS client_id,'attachment' AS origin
       FROM attachments a LEFT JOIN m_tasks t ON a.resource='tasks' AND t.id=a.record_id WHERE a.url IS NULL
-      UNION ALL SELECT f.id::text,f.name,f.size,f.mime,CASE WHEN f.client_id IS NULL THEN 'drive' ELSE 'clients' END,f.folder_id::text,f.client_id,'drive' FROM drive_files f`;
+      UNION ALL SELECT f.id::text,f.name,f.size,f.mime,CASE WHEN f.client_id IS NULL THEN 'drive' ELSE 'clients' END,f.folder_id::text,f.client_id,'drive' FROM drive_files f
+      UNION ALL SELECT s.id::text,s.name,s.size,s.mime,'clients',s.client_id::text,s.client_id,'social' FROM social_assets s`;
     const kind="CASE WHEN mime LIKE 'video/%' THEN 'video' WHEN mime LIKE 'image/%' THEN 'image' ELSE 'other' END";
     const [types,sources,clients,largest]=await Promise.all([
       pool.query(`SELECT ${kind} AS kind,COALESCE(sum(size),0)::bigint AS bytes,count(*)::int AS files FROM (${files}) x GROUP BY 1`),
@@ -582,6 +602,7 @@ export async function buildApp({runMigrations=true}={}) {
     if(err.code==='23505')return res.status(409).json({error:'Já existe um registro com estes dados ou uma jornada ativa para este cliente.'});
     if(err.code==='23503')return res.status(409).json({error:'Registro vinculado a outros dados. Preserve o histórico arquivando ou removendo os vínculos.'});
     if(err.code==='LIMIT_FILE_SIZE')return res.status(413).json({error:'O arquivo excede 20 MB.'});
+    if(storageErrors.has(err.code)){console.error('Armazenamento:',err.code);return res.status(503).json({error:'O armazenamento de arquivos está indisponível. Nada foi perdido; tente de novo em instantes.'});}
     const status=err.status||500;
     if(status>=500)console.error(err);
     res.status(status).json({error:status>=500?'Erro interno ao processar a solicitação.':err.message});
@@ -593,7 +614,7 @@ if(process.argv[1] && pathToFileURL(resolve(process.argv[1])).href===import.meta
   const server=app.listen(port,'0.0.0.0',()=>console.log(`88MarkPro disponível na porta ${port}`));
   attachRealtime(server);
   let runningRules=false;
-  const rulesInterval=setInterval(async()=>{if(runningRules)return;runningRules=true;try{const admin=(await pool.query("SELECT * FROM users WHERE active AND role='admin' ORDER BY created_at LIMIT 1")).rows[0];if(admin){for(const [name,job] of [['recompensas',()=>closeRewardDay()],['automações',()=>runAutomations(admin)],['cadências',()=>runCadences(admin)],['agenda',()=>generateOpenEndedSeries(admin)]])try{await job();}catch(error){console.error('Falha na execução de '+name+':',error.message);}}}catch(error){console.error('Falha na execução de regras:',error.message);}finally{runningRules=false;}},60000);
+  const rulesInterval=setInterval(async()=>{if(runningRules)return;runningRules=true;try{const admin=(await pool.query("SELECT * FROM users WHERE active AND role='admin' ORDER BY created_at LIMIT 1")).rows[0];if(admin){for(const [name,job] of [['recompensas',()=>closeRewardDay()],['automações',()=>runAutomations(admin)],['cadências',()=>runCadences(admin)],['agenda',()=>generateOpenEndedSeries(admin)],['publicações sociais',()=>runSocialPublications()],['métricas sociais',()=>runSocialMetrics()]])try{await job();}catch(error){console.error('Falha na execução de '+name+':',error.message);}}}catch(error){console.error('Falha na execução de regras:',error.message);}finally{runningRules=false;}},60000);
   rulesInterval.unref();
   for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{clearInterval(rulesInterval);server.close(()=>pool.end().then(()=>process.exit(0)));});
 }

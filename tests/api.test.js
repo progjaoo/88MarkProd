@@ -4,7 +4,7 @@ import {commemorativeDates,specialDateOccurrenceKey} from '../shared/agenda.js';
 import {totp} from '../server/twoFactor.js';
 import {test,after} from 'node:test';
 import assert from 'node:assert/strict';
-import {randomBytes,randomUUID} from 'node:crypto';
+import {createHmac,randomBytes,randomUUID} from 'node:crypto';
 import {pool,transaction} from '../server/db.js';
 import {buildApp} from '../server/index.js';
 
@@ -188,6 +188,246 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
    assert.match(callback.headers.get('location'),/google=cancelled$/);
   }finally{
    entries.forEach((key,index)=>{if(previous[index]===undefined)delete process.env[key];else process.env[key]=previous[index];});
+  }
+ });
+ await t.test('Social Meta: OAuth com estado de uso único, ativos por cliente e nenhum token exposto',async()=>{
+  const cfg=await req('/social/config');assert.equal(cfg.status,200);assert.equal(cfg.body.meta.configured,false);
+  assert.equal((await req('/social/oauth/meta/start','POST',{clientId:client.id,mode:'meta'})).status,503);
+  assert.equal((await req('/social/oauth/meta/start','POST',{clientId:client.id,mode:'meta'},'viewer')).status,403);
+  const env={META_APP_ID:'111',META_APP_SECRET:'app-secret-test',META_CONFIG_ID:'222',META_REDIRECT_URI:'http://127.0.0.1/api/social/oauth/meta/callback'};
+  const previous=Object.fromEntries(Object.keys(env).map(k=>[k,process.env[k]]));
+  const realFetch=globalThis.fetch,calls=[];
+  const json=(b,status=200)=>new Response(JSON.stringify(b),{status,headers:{'content-type':'application/json'}});
+  globalThis.fetch=async(input,init)=>{
+   const url=String(input instanceof URL?input.href:input?.url||input);
+   if(!url.startsWith('https://graph.facebook.com/'))return realFetch(input,init);
+   const u=new URL(url);calls.push(u);const path=u.pathname.replace(/^\/v[\d.]+/,'');
+   if(path==='/oauth/access_token')return json(u.searchParams.get('grant_type')==='fb_exchange_token'?{access_token:'LONG-USER-TOKEN',expires_in:5184000}:{access_token:'SHORT-USER-TOKEN',expires_in:3600});
+   if(path==='/me/permissions')return json({data:['pages_show_list','business_management','instagram_basic','pages_read_engagement','instagram_content_publish','pages_manage_posts'].map(permission=>({permission,status:'granted'}))});
+   if(path==='/me/accounts')return json({data:[{id:'1001',name:'Página QA',access_token:'PAGE-TOKEN-1001',tasks:['CREATE_CONTENT','MANAGE'],instagram_business_account:{id:'17841',username:'qa.instagram',name:'QA IG',followers_count:12}}]});
+   if(path==='/me')return json({id:'9001',name:'Pessoa QA'});
+   if(path==='/17841/content_publishing_limit')return json({data:[{quota_usage:1,config:{quota_total:100}}]});
+   if(path==='/17841')return json({username:'qa.instagram',name:'QA IG',followers_count:15,media_count:3});
+   if(path==='/1001')return json({name:'Página QA',followers_count:40});
+   return json({error:{message:'não simulado',code:100}},400);
+  };
+  const connect=async clientId=>{
+   const started=await req('/social/oauth/meta/start','POST',{clientId,mode:'meta'});assert.equal(started.status,200,JSON.stringify(started.body));
+   const url=new URL(started.body.url);assert.equal(url.hostname,'www.facebook.com');assert.equal(url.searchParams.get('config_id'),'222');
+   return url.searchParams.get('state');
+  };
+  const callback=(state,who='admin')=>fetch(base+'/social/oauth/meta/callback?code=CODE&state='+state,{headers:{Cookie:jar[who]},redirect:'manual'}).then(r=>r.headers.get('location'));
+  try{
+   Object.assign(process.env,env);
+   const state=await connect(client.id);
+   assert.match(await callback(state,'member'),/meta=invalid$/);
+   const location=await callback(state);
+   assert.match(location,/meta=connected&conexao=/);
+   assert.match(await callback(state),/meta=invalid$/);
+   const connId=new URLSearchParams(location.split('?')[1]).get('conexao');
+   const stored=(await pool.query('SELECT token_cipher,assets::text AS assets FROM social_connections WHERE id=$1',[connId])).rows[0];
+   assert.ok(stored.token_cipher&&!stored.token_cipher.includes('LONG-USER-TOKEN'));assert.ok(!stored.assets.includes('PAGE-TOKEN-1001'));
+   const assets=await req('/social/connections/'+connId+'/assets');
+   assert.equal(assets.status,200);assert.equal(assets.body.assets[0].instagram.username,'qa.instagram');assert.ok(!JSON.stringify(assets.body).includes('TOKEN'));
+   assert.equal((await req('/social/connections/'+connId+'/assets',undefined,undefined,'member')).status,403);
+   assert.equal((await req('/social/accounts','POST',{connectionId:connId,items:[{network:'Facebook',id:'555'}]})).status,422);
+   const linked=await req('/social/accounts','POST',{connectionId:connId,items:[{network:'Instagram',id:'17841'},{network:'Facebook',id:'1001'}]});
+   assert.equal(linked.status,201,JSON.stringify(linked.body));assert.equal(linked.body.length,2);assert.ok(!JSON.stringify(linked.body).includes('TOKEN'));
+   const other=await create('clients',{title:'Outro cliente Social QA',status:'Ativo'});
+   const location2=await callback(await connect(other.id));
+   const conn2=new URLSearchParams(location2.split('?')[1]).get('conexao');
+   assert.equal((await req('/social/accounts','POST',{connectionId:conn2,items:[{network:'Instagram',id:'17841'}]})).status,409);
+   const ig=linked.body.find(a=>a.network==='Instagram'),page=linked.body.find(a=>a.network==='Facebook');
+   const checked=await req('/social/accounts/'+ig.id+'/check','POST',{});
+   assert.equal(checked.status,200,JSON.stringify(checked.body));assert.equal(checked.body.status,'Conectada');assert.equal(checked.body.capabilities.publish,true);assert.equal(checked.body.capabilities.followers,15);
+   const pageCall=calls.find(u=>u.pathname.endsWith('/17841'));assert.equal(pageCall.searchParams.get('access_token'),'PAGE-TOKEN-1001');assert.ok(pageCall.searchParams.get('appsecret_proof'));
+   const list=await req('/social/accounts?clientId='+client.id);assert.equal(list.status,200);assert.equal(list.body.length,2);assert.ok(!JSON.stringify(list.body).includes('TOKEN'));
+   assert.equal((await req('/social/accounts/'+page.id,'DELETE',undefined,'viewer')).status,403);
+   assert.equal((await req('/social/accounts/'+page.id,'DELETE')).status,200);
+   assert.equal((await req('/social/accounts?clientId='+client.id)).body.length,1);
+   const sign=payload=>{const body=Buffer.from(JSON.stringify(payload)).toString('base64url');return createHmac('sha256','app-secret-test').update(body).digest('base64url')+'.'+body;};
+   const form=(path,value)=>fetch(base+path,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({signed_request:value})});
+   assert.equal((await form('/social/meta/deauthorize','x.y')).status,400);
+   assert.equal((await form('/social/meta/deauthorize',sign({algorithm:'HMAC-SHA256',user_id:'9001'}))).status,200);
+   assert.equal((await req('/social/accounts?clientId='+client.id)).body[0].status,'Reconectar');
+   const deletion=await form('/social/meta/data-deletion',sign({algorithm:'HMAC-SHA256',user_id:'9001'}));
+   assert.equal(deletion.status,200);const receipt=await deletion.json();assert.ok(receipt.confirmation_code&&receipt.url.includes(receipt.confirmation_code));
+   const status=await fetch(base+'/public/social/deletion/'+receipt.confirmation_code).then(r=>r.json());assert.equal(status.status,'Concluída');
+   assert.equal((await req('/social/accounts?clientId='+client.id)).body.length,0);
+   assert.equal((await pool.query("SELECT count(*)::int n FROM social_connections WHERE external_user_id='9001'")).rows[0].n,0);
+  }finally{
+   globalThis.fetch=realFetch;
+   for(const [k,v] of Object.entries(previous)){if(v===undefined)delete process.env[k];else process.env[k]=v;}
+  }
+ });
+ await t.test('Social: publica por destino, não repete envio incerto, mede e modera comentários',{timeout:60000},async()=>{
+  const {sealSecret}=await import('../server/secretStore.js');
+  const {runSocialPublications}=await import('../server/socialPublishing.js');
+  const {runSocialMetrics}=await import('../server/socialInsights.js');
+  const env={META_APP_ID:'111',META_APP_SECRET:'app-secret-test',META_CONFIG_ID:'222',META_REDIRECT_URI:'http://127.0.0.1/api/social/oauth/meta/callback',PUBLIC_ORIGIN:'https://social.example.test',META_WEBHOOK_VERIFY_TOKEN:'verificacao-teste'};
+  const previous=Object.fromEntries(Object.keys(env).map(k=>[k,process.env[k]])),realFetch=globalThis.fetch;
+  const json=(b,status=200)=>new Response(JSON.stringify(b),{status,headers:{'content-type':'application/json'}});
+  let calls=[],publish=()=>json({id:'17999'}),statusCode='FINISHED',feed=()=>json({id:'1001_55'}),mediaCreate=n=>json({id:'90'+n});
+  globalThis.fetch=async(input,init={})=>{
+   const url=String(input instanceof URL?input.href:input?.url||input);
+   if(!url.startsWith('https://graph.facebook.com/'))return realFetch(input,init);
+   const u=new URL(url),path=u.pathname.replace(/^\/v[\d.]+/,''),method=init.method||'GET',params=method==='POST'?Object.fromEntries(new URLSearchParams(String(init.body))):Object.fromEntries(u.searchParams);
+   calls.push({path,method,params});
+   if(method==='POST'&&path==='/17841/media')return mediaCreate(calls.filter(c=>c.path==='/17841/media').length);
+   if(method==='POST'&&path==='/17841/media_publish')return publish();
+   if(method==='POST'&&path==='/1001/feed')return feed();
+   if(method==='POST'&&path==='/1001/photos')return json({id:'700'});
+   if(method==='POST'&&path==='/1001/subscribed_apps')return json({success:true});
+   if(/^\/90\d+$/.test(path))return json({status_code:statusCode});
+   if(path==='/17999')return json({permalink:'https://www.instagram.com/p/teste/'});
+   if(path==='/1001_55')return json({permalink_url:'/1001/posts/55'});
+   if(path==='/17999/comments'&&method==='POST')return json({id:'300'});
+   if(path==='/17999/comments')return json({data:[{id:'400',text:'Comentário de teste',username:'pessoa.teste',timestamp:'2026-12-02T10:00:00+0000',hidden:false,like_count:0,replies:{data:[{id:'401',text:'Resposta',username:'qa.instagram',timestamp:'2026-12-02T10:05:00+0000'}]}}]});
+   if(path==='/400/replies'||path==='/400')return json({success:true});
+   if(path==='/17841')return json({followers_count:15,media_count:3});
+   if(path.endsWith('/insights'))return params.metric==='reach'?json({data:[{total_value:{value:0}}]}):params.metric==='saved'?json({error:{message:'sem permissão',code:10}},400):json({data:[]});
+   return json({error:{message:'não simulado '+path,code:100}},400);
+  };
+  const scopes=['instagram_content_publish','pages_manage_posts','instagram_manage_comments','instagram_manage_insights','pages_manage_metadata'];
+  const admin=(await pool.query("SELECT id FROM users WHERE role='admin' LIMIT 1")).rows[0].id;
+  const cli=await create('clients',{title:'Cliente publicação QA',status:'Ativo'}),other=await create('clients',{title:'Outro cliente publicação QA',status:'Ativo'});
+  const conn=randomUUID();
+  await pool.query("INSERT INTO social_connections(id,provider,client_id,external_user_id,name,scopes,created_by) VALUES($1,'meta',$2,'9100','QA',$3,$4)",[conn,cli.id,scopes,admin]);
+  const account=async(network,providerId,username)=>{const id=randomUUID();await pool.query("INSERT INTO social_accounts(id,client_id,network,provider_id,name,username,page_id,encrypted_credentials,connection_id,created_by,status) VALUES($1,$2,$3,$4,'QA',$5,'1001',$6,$7,$8,'Conectada')",[id,cli.id,network,providerId,username,JSON.stringify({pageTokenCipher:await sealSecret('PAGE-TOKEN','social:meta:page:1001')}),conn,admin]);return id;};
+  const ig=await account('Instagram','17841','qa.instagram'),fb=await account('Facebook','1001','');
+  const jpeg=new Uint8Array([0xff,0xd8,0xff,0xe0,1,2,3,4,5,6,7,8]),png=new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,0]),mp4=new Uint8Array([0,0,0,24,0x66,0x74,0x79,0x70,0x69,0x73,0x6f,0x6d]);
+  const upload=async(bytes,type,who='admin',clientId=cli.id)=>{const form=new FormData();form.append('file',new Blob([bytes],{type}),'arquivo');const r=await realFetch(base+'/social/assets/'+clientId,{method:'POST',headers:{Cookie:jar[who]},body:form});return {status:r.status,body:await r.json()};};
+  const later=min=>new Date(Date.now()+min*60000).toISOString();
+  const post=(body,who='admin')=>req('/social/posts','POST',{clientId:cli.id,accountIds:[ig],caption:'Legenda QA',format:'Automático',media:[],scheduledAt:later(60),...body},who);
+  const target=(p,network)=>p.targets.find(t=>t.network===network);
+  const makeDue=id=>pool.query("UPDATE social_targets SET scheduled_at=now()-interval '1 minute' WHERE id=$1",[id]);
+  const row=async id=>(await pool.query('SELECT * FROM social_targets WHERE id=$1',[id])).rows[0];
+  try{
+   Object.assign(process.env,env);
+   // Mídia: tipo conferido pelo conteúdo, cliente certo e papel de edição.
+   const image=await upload(jpeg,'image/jpeg');assert.equal(image.status,201,JSON.stringify(image.body));
+   assert.equal((await upload(png,'image/jpeg')).status,422);
+   assert.equal((await upload(jpeg,'image/jpeg','viewer')).status,403);
+   const image2=(await upload(jpeg,'image/jpeg')).body,pngAsset=(await upload(png,'image/png')).body,video=(await upload(mp4,'video/mp4')).body;
+   const foreign=(await upload(jpeg,'image/jpeg','admin',other.id)).body,media=[{id:image.body.id,alt:'Arte de teste'}];
+   assert.equal((await req('/social/assets/'+foreign.id,'DELETE')).status,200);
+   // Regras por rede e permissões.
+   assert.equal((await post({})).status,422);
+   assert.equal((await post({media:[{id:pngAsset.id}]})).status,422);
+   assert.equal((await post({media:[{id:video.id}],format:'Feed'})).status,422);
+   assert.equal((await post({media:[{id:randomUUID()}]})).status,422);
+   assert.equal((await post({media,clientId:other.id})).status,422);
+   assert.equal((await post({media,scheduledAt:later(-5)})).status,422);
+   assert.equal((await post({media},'viewer')).status,403);
+   process.env.PUBLIC_ORIGIN='http://127.0.0.1:8089';assert.equal((await post({media})).status,503);process.env.PUBLIC_ORIGIN=env.PUBLIC_ORIGIN;
+   // Agendar nas duas redes; a Página recebe só texto e imagem depois da hora.
+   const made=await post({media,accountIds:[ig,fb],captions:{[fb]:'Legenda só da Página'},firstComment:'Primeiro comentário',collaborators:['@parceiro.qa']});
+   assert.equal(made.status,201,JSON.stringify(made.body));assert.equal(made.body.targets.length,2);assert.ok(made.body.targets.every(x=>x.status==='Agendado'));assert.ok(!JSON.stringify(made.body).includes('TOKEN'));
+   calls=[];await runSocialPublications();assert.equal(calls.length,0);
+   const record=(await req('/records/socialPosts')).body.find(p=>p.id===made.body.id);
+   assert.equal((await req('/records/socialPosts/'+record.id,'PUT',{...edit('socialPosts',record,{}),status:'Cancelado'})).status,409);
+   assert.equal((await req('/records/socialPosts/'+record.id,'DELETE',{version:record.version})).status,409);
+   // Salvar alterações antes do envio atualiza o que será publicado.
+   const edited=await post({postId:made.body.id,version:made.body.version,media,accountIds:[ig,fb],caption:'Legenda nova',captions:{[fb]:'Legenda só da Página'},firstComment:'Primeiro comentário',collaborators:['parceiro.qa']});
+   assert.equal(edited.status,200,JSON.stringify(edited.body));assert.equal(edited.body.targets.length,2);
+   assert.equal((await post({postId:made.body.id,version:made.body.version,media})).status,409);
+   const igT=target(edited.body,'Instagram'),fbT=target(edited.body,'Facebook');
+   // Envio do Instagram: contêiner, estado, publicação, link e primeiro comentário; o outro destino continua agendado.
+   await makeDue(igT.id);calls=[];await runSocialPublications();
+   const container=calls.find(c=>c.path==='/17841/media');
+   assert.equal(container.params.caption,'Legenda nova');assert.equal(container.params.alt_text,'Arte de teste');assert.equal(container.params.collaborators,'["parceiro.qa"]');assert.ok(container.params.appsecret_proof);
+   assert.match(container.params.image_url,/^https:\/\/social\.example\.test\/api\/public\/social\/media\//);
+   const bytes=await realFetch(base.replace(/\/api$/,'')+new URL(container.params.image_url).pathname);assert.equal(bytes.status,200);assert.equal(bytes.headers.get('content-type'),'image/jpeg');assert.equal((await bytes.arrayBuffer()).byteLength,jpeg.length);
+   assert.equal((await realFetch(base+'/public/social/media/'+'x'.repeat(43))).status,404);
+   assert.equal(calls.filter(c=>c.path==='/17841/media_publish').length,1);assert.equal(calls.find(c=>c.path==='/17999/comments').params.message,'Primeiro comentário');
+   const half=(await req('/social/posts/'+made.body.id)).body;
+   assert.equal(target(half,'Instagram').status,'Publicado');assert.equal(target(half,'Instagram').permalink,'https://www.instagram.com/p/teste/');assert.equal(target(half,'Facebook').status,'Agendado');assert.equal(half.status,'Pronto para conexão');
+   calls=[];await runSocialPublications();assert.equal(calls.length,0);
+   const now=await req('/social/targets/'+fbT.id+'/publish-now','POST',{});assert.equal(now.status,200,JSON.stringify(now.body));
+   assert.equal(target(now.body,'Facebook').permalink,'https://www.facebook.com/1001/posts/55');assert.equal(now.body.status,'Publicado');
+   const fbCall=calls.find(c=>c.path==='/1001/feed');assert.equal(fbCall.params.message,'Legenda só da Página');assert.equal(fbCall.params.attached_media,'[{"media_fbid":"700"}]');
+   assert.equal((await req('/social/targets/'+fbT.id+'/publish-now','POST',{})).status,409);
+   // Resposta 5xx ou sem identificador: resultado incerto, sem repetição automática nem "publicar agora".
+   for(const answer of [()=>json({error:{message:'instável',code:2}},500),()=>json({}),()=>{throw new Error('rede');}]){
+    publish=answer;const p=(await post({media})).body,id=target(p,'Instagram').id;await makeDue(id);calls=[];
+    await runSocialPublications();await runSocialPublications();
+    assert.equal((await row(id)).status,'Resultado incerto');assert.equal(calls.filter(c=>c.path==='/17841/media_publish').length,1);
+    assert.equal((await req('/social/targets/'+id+'/publish-now','POST',{})).status,409);
+    assert.equal((await req('/social/targets/'+id+'/resolve','POST',{outcome:'failed'})).status,200);
+    assert.equal((await req('/social/targets/'+id+'/cancel','POST',{})).status,200);
+   }
+   // Recusa clara da Meta é falha e pode ser tentada de novo por uma pessoa.
+   publish=()=>json({error:{message:'Limite diário',code:9}},400);
+   const refusedPost=(await post({media})).body,refusedId=target(refusedPost,'Instagram').id;await makeDue(refusedId);await runSocialPublications();
+   assert.equal((await row(refusedId)).status,'Falhou');
+   // Interrompido depois do envio: ninguém repete.
+   await pool.query("UPDATE social_targets SET status='Em processamento',step='publishing',locked_at=now()-interval '10 minutes' WHERE id=$1",[refusedId]);
+   calls=[];await runSocialPublications();assert.equal((await row(refusedId)).status,'Resultado incerto');assert.equal(calls.length,0);
+   assert.equal((await req('/social/targets/'+refusedId+'/resolve','POST',{outcome:'published'})).body.status,'Publicado');
+   // Falha passageira antes do envio volta à fila; duas execuções ao mesmo tempo publicam uma vez só.
+   publish=()=>json({id:'17999'});mediaCreate=()=>json({error:{message:'instável',code:2}},500);
+   const retry=(await post({media})).body,retryId=target(retry,'Instagram').id;await makeDue(retryId);await runSocialPublications();
+   assert.equal((await row(retryId)).status,'Em processamento');
+   mediaCreate=n=>json({id:'90'+n});calls=[];await Promise.all([runSocialPublications(),runSocialPublications(),runSocialPublications()]);
+   assert.equal((await row(retryId)).status,'Publicado');assert.equal(calls.filter(c=>c.path==='/17841/media_publish').length,1);
+   // Carrossel, Reels e publicar agora.
+   calls=[];const carousel=await post({media:[{id:image.body.id},{id:image2.id}],scheduledAt:null});
+   assert.equal(carousel.status,201,JSON.stringify(carousel.body));assert.equal(carousel.body.status,'Publicado');
+   assert.equal(calls.filter(c=>c.params.is_carousel_item==='true').length,2);assert.ok(calls.some(c=>c.params.media_type==='CAROUSEL'&&c.params.children.split(',').length===2));
+   calls=[];const reels=await post({media:[{id:video.id}],scheduledAt:null});assert.equal(reels.body.status,'Publicado');assert.ok(calls.some(c=>c.params.media_type==='REELS'&&c.params.video_url));
+   // Cancelar e reagendar um destino; horário perdido não sai atrasado.
+   const c1=(await post({media})).body,c1t=target(c1,'Instagram').id;
+   assert.equal((await req('/social/targets/'+c1t+'/cancel','POST',{},'viewer')).status,403);
+   assert.equal((await req('/social/targets/'+c1t+'/cancel','POST',{})).body.status,'Cancelado');
+   assert.equal((await req('/social/targets/'+c1t+'/reschedule','POST',{scheduledAt:later(-1)})).status,422);
+   assert.equal((await req('/social/targets/'+c1t+'/reschedule','POST',{scheduledAt:later(30)})).body.status,'Pronto para conexão');
+   await pool.query("UPDATE social_targets SET scheduled_at=now()-interval '7 hours' WHERE id=$1",[c1t]);calls=[];await runSocialPublications();
+   assert.equal((await row(c1t)).status,'Falhou');assert.equal(calls.length,0);
+   assert.equal((await req('/social/assets/'+image.body.id,'DELETE')).status,409);
+   // Token vencido pede reconexão.
+   mediaCreate=()=>json({error:{message:'sessão expirada',code:190}},400);
+   const dead=(await post({media})).body;await makeDue(target(dead,'Instagram').id);await runSocialPublications();
+   assert.equal((await pool.query('SELECT status FROM social_accounts WHERE id=$1',[ig])).rows[0].status,'Reconectar');
+   assert.equal((await post({media})).status,422);
+   await pool.query("UPDATE social_accounts SET status='Conectada' WHERE id=$1",[ig]);
+   // Métricas: zero é zero, indisponível é nulo.
+   await pool.query("UPDATE social_accounts SET metrics_tried_at=now() WHERE id<>$1",[ig]);
+   assert.equal((await runSocialMetrics()).collected,1);assert.equal((await runSocialMetrics()).collected,0);
+   const metrics=(await req('/social/metrics?accountId='+ig)).body;
+   assert.equal(metrics.series.length,1);assert.equal(metrics.series[0].metrics.followers,15);assert.equal(metrics.series[0].metrics.reach,0);assert.equal(metrics.series[0].metrics.views,null);assert.equal(metrics.insightsGranted,true);
+   assert.ok(metrics.posts.length>0);assert.equal(metrics.posts[0].metrics.saved,null);
+   assert.equal((await req('/social/accounts/'+ig+'/sync','POST',{})).status,429);
+   assert.equal((await req('/social/accounts/'+ig+'/sync','POST',{},'viewer')).status,403);
+   // Webhook: verificação, assinatura e repetição.
+   const hook='/social/meta/webhook';
+   assert.equal((await realFetch(base+hook+'?hub.mode=subscribe&hub.verify_token=errado&hub.challenge=123')).status,403);
+   assert.equal(await (await realFetch(base+hook+'?hub.mode=subscribe&hub.verify_token=verificacao-teste&hub.challenge=123')).text(),'123');
+   const payload=JSON.stringify({object:'instagram',entry:[{id:'17841',time:1,changes:[{field:'comments',value:{id:'400',text:'não guardar',media:{id:'17999'}}}]}]});
+   const send=signature=>realFetch(base+hook,{method:'POST',headers:{'Content-Type':'application/json','X-Hub-Signature-256':signature},body:payload});
+   assert.equal((await send('sha256=00')).status,401);
+   const good='sha256='+createHmac('sha256','app-secret-test').update(payload).digest('hex');
+   assert.equal((await send(good)).status,200);assert.equal((await send(good)).status,200);
+   const events=(await pool.query('SELECT * FROM social_events')).rows;assert.equal(events.length,1);assert.ok(!JSON.stringify(events).includes('não guardar'));
+   assert.equal(target((await req('/social/posts/'+made.body.id)).body,'Instagram').unread,1);
+   // Comentários só da publicação do destino.
+   const list=await req('/social/targets/'+igT.id+'/comments');assert.equal(list.status,200,JSON.stringify(list.body));assert.equal(list.body.canManage,true);assert.equal(list.body.comments[0].replies.length,1);
+   assert.equal(target((await req('/social/posts/'+made.body.id)).body,'Instagram').unread,0);
+   const action=(path,body={},who='admin')=>req('/social/targets/'+igT.id+'/comments/'+path,'POST',body,who);
+   assert.equal((await action('999/delete')).status,404);assert.equal((await action('400/delete',{},'viewer')).status,403);assert.equal((await action('400/reply',{message:' '})).status,422);
+   calls=[];assert.equal((await action('400/reply',{message:'Obrigado'})).status,200);assert.equal(calls.find(c=>c.path==='/400/replies').params.message,'Obrigado');
+   calls=[];assert.equal((await action('400/hide')).status,200);assert.equal(calls.find(c=>c.path==='/400').params.hide,'true');
+   calls=[];assert.equal((await action('400/delete')).status,200);assert.equal(calls.find(c=>c.path==='/400').method,'DELETE');
+   const subscribed=await req('/social/accounts/'+fb+'/subscribe','POST',{});assert.equal(subscribed.status,200,JSON.stringify(subscribed.body));assert.equal(subscribed.body.capabilities.webhooks,true);
+   // Exclusão de dados na Meta: agendamento cancelado, histórico mantido.
+   const pending=(await post({media,accountIds:[fb]})).body;
+   const body=Buffer.from(JSON.stringify({algorithm:'HMAC-SHA256',user_id:'9100'})).toString('base64url');
+   const deletion=await realFetch(base+'/social/meta/data-deletion',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({signed_request:createHmac('sha256','app-secret-test').update(body).digest('base64url')+'.'+body})});
+   assert.equal(deletion.status,200);assert.equal((await row(target(pending,'Facebook').id)).status,'Cancelado');assert.equal((await row(fbT.id)).status,'Publicado');
+  }finally{
+   globalThis.fetch=realFetch;
+   // Os demais testes partem de um Social sem publicações.
+   await pool.query('DELETE FROM social_metrics');await pool.query('DELETE FROM social_targets');await pool.query('DELETE FROM m_social_posts WHERE client_id=$1',[cli.id]);
+   for(const [k,v] of Object.entries(previous)){if(v===undefined)delete process.env[k];else process.env[k]=v;}
   }
  });
  await t.test('assinatura pessoal aceita estilos e imagem privada sem exposição na equipe',async()=>{
@@ -389,6 +629,19 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
   const t2=await create('tasks',{title:'Card sem power-up',status:'Aberta',kind:'Demanda',boardId:b2.id,column:'Revisão'});assert.ok(!(t2.assignees||[]).includes(member.id)&&t2.ownerId!==member.id);
   const off=await req('/records/boards/'+b1.id,'PUT',{title:b1.title,columns:b1.columns,powerUps:[{...rule,enabled:false}],version:b1.version});assert.equal(off.status,200,JSON.stringify(off.body));
   const t3=await create('tasks',{title:'Card regra desligada',status:'Aberta',kind:'Demanda',boardId:b1.id,column:'Revisão'});assert.ok(!(t3.assignees||[]).includes(member.id)&&t3.ownerId!==member.id);
+ });
+ await t.test('power-up do card vale só para aquele card, em qualquer coluna',async()=>{
+  const b=await create('boards',{title:'Quadro power-up do card QA',columns:['A fazer','Revisão']});
+  const mine=await create('tasks',{title:'Card com regra própria',status:'Aberta',kind:'Demanda',boardId:b.id,column:'A fazer'});
+  const other=await create('tasks',{title:'Card vizinho',status:'Aberta',kind:'Demanda',boardId:b.id,column:'A fazer'});
+  const bad=await req('/records/boards/'+b.id,'PUT',{title:b.title,columns:b.columns,powerUps:[{id:randomUUID(),column:'A fazer',taskId:'nao-e-uuid',trigger:'enter',action:'comment',actionValue:'x',enabled:true}],version:b.version});
+  assert.equal(bad.status,422);
+  const rule={id:randomUUID(),column:'A fazer',taskId:mine.id,trigger:'enter',action:'comment',actionValue:'Regra do card',enabled:true};
+  const saved=await req('/records/boards/'+b.id,'PUT',{title:b.title,columns:b.columns,powerUps:[rule],version:b.version});
+  assert.equal(saved.status,200,JSON.stringify(saved.body));assert.equal(saved.body.powerUps[0].taskId,mine.id);
+  for(const task of [mine,other]){const r=await req('/records/tasks/'+task.id,'PUT',{title:task.title,status:'Aberta',kind:'Demanda',boardId:b.id,column:'Revisão',version:task.version});assert.equal(r.status,200,JSON.stringify(r.body));}
+  const count=async id=>(await pool.query("SELECT count(*)::int n FROM comments WHERE resource='tasks' AND record_id=$1 AND body='Regra do card'",[id])).rows[0].n;
+  assert.equal(await count(mine.id),1);assert.equal(await count(other.id),0);
  });
  await t.test('power-ups de comentário, decisão do cliente e prazo vencido rodam uma vez',async()=>{
   const id=()=>randomUUID();

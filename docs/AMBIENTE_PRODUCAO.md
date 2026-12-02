@@ -17,6 +17,11 @@ Nunca use prefixo VITE_ para segredos: valores VITE_ podem ir para o navegador.
 | RESEND_API_KEY | Envio externo | Vercel; configurar por último |
 | MAIL_FROM | Nome e e-mail verificado no domínio de envio | Vercel; um domínio sozinho não é um remetente |
 | GOOGLE_DRIVE_CLIENT_ID/SECRET | OAuth Drive por usuário | Vercel |
+| META_APP_ID / META_APP_SECRET / META_CONFIG_ID | Social: OAuth da Meta (Facebook Login para Empresas) | Vercel; o segredo é digitado pelo titular |
+| META_WEBHOOK_VERIFY_TOKEN | Valor aleatório criado pelo titular e repetido no painel de webhooks da Meta | Vercel |
+| PUBLIC_ORIGIN (Social) | Precisa ser HTTPS público: a Meta baixa a mídia por ele. Sem isso, agendar com mídia responde 503 | Vercel |
+| META_REDIRECT_URI | Callback exato cadastrado no app da Meta (`https://DOMINIO/api/social/oauth/meta/callback`) | Vercel |
+| META_GRAPH_VERSION | Versão da Graph API validada (padrão do código: v27.0) | Vercel, opcional |
 | GOOGLE_CALENDAR_CLIENT_ID/SECRET | OAuth Calendar | Vercel |
 | GOOGLE_OAUTH_REDIRECT_URI | https://DOMINIO/api/integrations/google/callback | Vercel e Google Console |
 | GOOGLE_PICKER_API_KEY | Chave restrita por API e referrer | Vercel; é enviada ao Picker pelo fluxo existente |

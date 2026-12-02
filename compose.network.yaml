@@ -1,0 +1,16 @@
+# Caminho A do plano de armazenamento em rede: arquivos numa pasta compartilhada SMB da agência.
+# Desligado por padrão. Só entra quando o arquivo é citado:
+#   docker compose -f compose.yaml -f compose.network.yaml up -d --build
+# Variáveis no .env (fora do Git): NETWORK_STORAGE_SHARE, NETWORK_STORAGE_HOST, NETWORK_STORAGE_USER, NETWORK_STORAGE_PASSWORD.
+# O volume tem outro nome de propósito: o volume "uploads" atual continua intacto para copiar ou voltar atrás.
+services:
+  app:
+    volumes: !override
+      - network_uploads:/app/uploads
+volumes:
+  network_uploads:
+    driver: local
+    driver_opts:
+      type: cifs
+      device: ${NETWORK_STORAGE_SHARE:?Defina NETWORK_STORAGE_SHARE, por exemplo //servidor/compartilhamento/88markpro}
+      o: "addr=${NETWORK_STORAGE_HOST:?Defina NETWORK_STORAGE_HOST},username=${NETWORK_STORAGE_USER:?Defina NETWORK_STORAGE_USER},password=${NETWORK_STORAGE_PASSWORD:?Defina NETWORK_STORAGE_PASSWORD},vers=3.0,seal,uid=1000,gid=1000,file_mode=0660,dir_mode=0770,nosuid,nodev,noexec"

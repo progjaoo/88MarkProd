@@ -28,3 +28,5 @@ export function richValue(value:string){
  if(/<\/?[a-z][\s\S]*>/i.test(value))return sanitizeRichHtml(value);
  return value.split(/\n{2,}/).map(paragraph=>`<p>${escapeHtml(paragraph).replaceAll('\n','<br>')}</p>`).join('');
 }
+/** Texto puro de um conteúdo que pode ser rico (legendas antigas) ou já simples. */
+export function plainText(value:string){if(!/<\/?[a-z][\s\S]*>/i.test(value))return value;const doc=new DOMParser().parseFromString(richValue(value),'text/html');doc.querySelectorAll('br').forEach(e=>e.replaceWith('\n'));doc.querySelectorAll('p,div,li').forEach(e=>e.append('\n'));return (doc.body.textContent||'').trimEnd();}

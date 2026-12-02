@@ -162,3 +162,9 @@ Publicação, migração no Neon produtivo e mudanças no servidor da agência f
 4. Qual a velocidade de envio (upload) da internet do escritório?
 5. Existe backup da pasta `marketing`? Com que frequência?
 6. A agência tem um domínio onde podemos criar um endereço (ex.: `arquivos.suaagencia.com.br`) para o túnel?
+
+## Andamento (02/12/2026)
+
+- Caminho A preparado e desligado: `compose.network.yaml`, estado do armazenamento em `/api/health` e mensagem clara quando a pasta cai. Passos em [ARMAZENAMENTO_BLOB](../docs/ARMAZENAMENTO_BLOB.md).
+- O servidor de arquivos respondeu na rede local. Nenhum login foi tentado.
+- Continuam com a agência: R1 (A ou B), as perguntas da seção 6 e a conta de serviço. A camada de drivers (Fase 2) e o caminho B não foram iniciados.

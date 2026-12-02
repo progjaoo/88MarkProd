@@ -69,7 +69,7 @@
 .team-map-flag b{background:var(--accent);color:var(--accentText,#151515)}
 @media(max-width:1100px){.team-map-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.team-map-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.team-map-grid{grid-template-columns:minmax(0,1fr)}}
-.team-card-icon{width:44px;height:44px;border-radius:50%;background:#fff;color:var(--team-color,#2563eb)}
+.team-card-icon{width:44px;height:44px;border-radius:50%;background:var(--bg2);color:var(--team-color,#2563eb)}
 .team-structure-section>header .btn.primary,.team-empty .btn.primary,.team-people-flags .btn{min-height:32px;height:32px;padding:0 14px;font-size:13px}
 .team-structure-section{padding:24px}
 

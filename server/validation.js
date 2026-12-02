@@ -48,7 +48,7 @@ export function validate(resource, input) {
       title: z.string().trim().min(1).max(500)
     }).strict()).min(1).max(30);
     else if (field.type === 'deliveredItems') value = z.array(z.object({id:uuid,workTypeId:uuid,quantity:z.number().int().min(1).max(10000)}).strict()).max(50).optional();
-    else if (field.type === 'powerUps') value = z.array(z.object({id:uuid,column:z.string().trim().min(1).max(2000),trigger:z.enum(powerUpTriggerKeys),triggerValue:z.string().max(200).optional(),action:z.enum(powerUpActionKeys),actionValue:z.union([z.string().max(2000),z.array(uuid).max(50),z.number().min(0).max(10000)]).optional(),enabled:z.boolean()}).strict()).max(100).optional();
+    else if (field.type === 'powerUps') value = z.array(z.object({id:uuid,column:z.string().trim().min(1).max(2000),taskId:uuid.optional(),trigger:z.enum(powerUpTriggerKeys),triggerValue:z.string().max(200).optional(),action:z.enum(powerUpActionKeys),actionValue:z.union([z.string().max(2000),z.array(uuid).max(50),z.number().min(0).max(10000)]).optional(),enabled:z.boolean()}).strict()).max(100).optional();
     else if (field.type === 'tagList') value = tagListSchema;
     else if (field.type === 'columnColors') value = z.record(z.string().min(1).max(2000),z.string().regex(/^#[\da-fA-F]{6}$/)).refine(colors=>Object.keys(colors).length<=200).optional();
     else if (field.type === 'lines') value = z.array(z.string().trim().min(1).max(2000)).max(200).optional();

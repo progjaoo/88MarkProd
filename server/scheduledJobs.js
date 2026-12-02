@@ -6,8 +6,19 @@ import {runAutomations} from './workflows.js';
 import {runCadences} from './cadences.js';
 import {generateOpenEndedSeries} from './finance.js';
 import {cleanAbandonedUploads} from './blobStorage.js';
+import {runSocialPublications} from './socialPublishing.js';
+import {runSocialMetrics} from './socialInsights.js';
 
 export async function runScheduledJobs(){
+  const result=await runLockedJobs();
+  // Fora da transação acima: falam com a Meta, podem demorar e cada destino tem a própria trava.
+  for(const [name,job] of [['social-publications',()=>runSocialPublications({budgetMs:25000})],['social-metrics',()=>runSocialMetrics()]]){
+    try{await job();result.completed?.push(name);}
+    catch(error){console.error('Tarefa '+name+':',error.message);(result.errors||=[]).push(name);}
+  }
+  return result;
+}
+async function runLockedJobs(){
   // Transaction-scoped lock works with Neon's transaction pooler too.
   return transaction(async db=>{
     // 884499 belongs to runAutomations; the outer scheduler must use its own lock.

@@ -19,3 +19,7 @@ Não trocar o mecanismo existente por somente executar schema.sql: as tabelas m_
 Metadados no PostgreSQL não contêm automaticamente os arquivos do volume local. Backup completo inclui banco, binários e chaves cifradoras guardadas separadamente. Em instalação nova, criar schema e primeiro administrador. Ao migrar dados reais, preservar IDs, relações, chaves e vínculos de arquivo.
 
 Os testes de API apagam o schema somente de banco cujo nome termina em _test. Essa proteção não deve ser removida. Migrações e testes nunca devem receber a URL de produção por conveniência.
+
+## Social · migração 39 (02/12/2026)
+
+Em `server/social-schema.sql`: `social_targets` ganha etapa, trava, tentativas e erro, com um destino por conta (`post_id`, `account_id`); `social_media_tokens` (links temporários da mídia), `social_metrics` (números por dia) e `social_events` (avisos de comentários, sem texto). O schema é idempotente e ainda não foi aplicado no Neon.

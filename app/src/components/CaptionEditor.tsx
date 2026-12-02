@@ -1,11 +1,10 @@
 import {useRef} from 'react';
 import {Smile,List,Hash,CaseUpper,CaseLower,CaseSensitive,Bold,Italic,MoveHorizontal,ImagePlus,Info} from 'lucide-react';
-import {richValue} from '../lib/richText';
-function plain(value:string){if(!/<\/?[a-z][\s\S]*>/i.test(value))return value;const doc=new DOMParser().parseFromString(richValue(value),'text/html');doc.querySelectorAll('br').forEach(e=>e.replaceWith('\n'));doc.querySelectorAll('p,div,li').forEach(e=>e.append('\n'));return (doc.body.textContent||'').trimEnd();}
+import {plainText} from '../lib/richText';
 // Limites usados na referência: 5.000 caracteres no total e 2.200 no Instagram.
 const captionLimits:[string,number][]=[['Instagram',2200]];
 export default function CaptionEditor({value,onChange,disabled,toolbar=true,rows=5,label='Legenda da demanda',onMedia,onSaveDefault,counters=false}:{value:string;onChange:(value:string)=>void;disabled:boolean;toolbar?:boolean;rows?:number;label?:string;onMedia?:()=>void;onSaveDefault?:(text:string)=>void;counters?:boolean}){
- const ref=useRef<HTMLTextAreaElement>(null),text=plain(value);
+ const ref=useRef<HTMLTextAreaElement>(null),text=plainText(value);
  const transform=(fn:(text:string)=>string,fallback='')=>{const node=ref.current!;const start=node.selectionStart,end=node.selectionEnd;const next=fn(text.slice(start,end)||fallback);onChange(text.slice(0,start)+next+text.slice(end));requestAnimationFrame(()=>{node.focus();node.setSelectionRange(start,start+next.length);});};
  const unicode=(value:string,italic=false)=>Array.from(value).map(c=>{const n=c.codePointAt(0)!;return n>=65&&n<=90?String.fromCodePoint((italic?0x1d434:0x1d400)+n-65):n>=97&&n<=122?(italic&&c==='h'?'ℎ':String.fromCodePoint((italic?0x1d44e:0x1d41a)+n-97)):c;}).join('');
  const actions=[['Emoji',Smile],['Lista com marcador •',List],['Inserir hashtags',Hash],['sep'],['Tudo em maiúsculas (selecione um trecho)',CaseUpper],['Tudo em minúsculas (selecione um trecho)',CaseLower],['Iniciais maiúsculas (selecione um trecho)',CaseSensitive],['sep'],['Negrito Unicode (selecione um trecho)',Bold],['Itálico Unicode (selecione um trecho)',Italic],['sep'],['Limpar espaços sobrando',MoveHorizontal]] as const;

@@ -24,7 +24,7 @@
 .storage-largest li{grid-template-columns:minmax(0,1fr) auto auto 48px}
 .storage-clients small,.storage-largest small{color:var(--muted);font-size:11px}
 .storage-file-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.storage-largest a{font-size:12px;font-weight:600;color:var(--accent)}
+.storage-largest a{font-size:12px;font-weight:600;color:var(--accent-ink)}
 .storage-tips li{font-size:13px;line-height:1.5;color:var(--muted)}
 .storage-tips li strong{color:var(--text)}
 @media(max-width:760px){.storage-types,.storage-grid{grid-template-columns:1fr}.storage-largest li{grid-template-columns:minmax(0,1fr) auto}.storage-largest small,.storage-largest a{display:none}}

@@ -78,7 +78,7 @@
 .workspace .production-page:not(.client-detail):not(.proposal-editor)>.production-heading h1{font-size:40px;font-weight:300;letter-spacing:-1px;line-height:1.05}
 .workspace .production-page>.production-heading .btn.primary{min-height:44px;padding:0 24px;font-size:14px;font-weight:600;border-radius:999px}
 .workspace .clients-reference>.production-heading .btn.primary{min-height:40px;padding:0 20px}
-.workspace .contracts-reference>.production-heading .btn:not(.primary){min-height:46px;padding:0 24px;font-size:14px;font-weight:600;border-radius:999px;background:transparent;border-color:#d1d1d6}
+.workspace .contracts-reference>.production-heading .btn:not(.primary){min-height:46px;padding:0 24px;font-size:14px;font-weight:600;border-radius:999px;background:transparent;border-color:var(--line-strong)}
 }
 /* Estados vazios: botão principal em pílula 40 px 14px/600 (padrão da referência) */
 .workspace :is(.empty,[class*="-empty"])>.btn.primary,.workspace :is(.empty,[class*="-empty"])>a.btn.primary{min-height:40px;padding:0 20px;border-radius:999px;font-size:14px;font-weight:600}

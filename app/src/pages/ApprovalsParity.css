@@ -29,7 +29,7 @@
 .approval-sections a{display:inline-flex;align-items:center;gap:6px;font-weight:600}
 .approval-empty-card{display:flex;flex-direction:column;align-items:center;gap:12px;padding:44px 16px;border-radius:28px;background:var(--bg2);text-align:center}
 .approval-empty-card h3{margin:0;font-size:14px;font-weight:600}
-.approval-empty-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;background:var(--bg3);color:#63636b}
+.approval-empty-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;background:var(--bg3);color:var(--muted)}
 .approval-empty-card .btn.primary{min-height:32px;padding:0 14px;border-radius:999px;font-size:12px;font-weight:600}
 .approval-controls>.btn:not(.primary){background:var(--bg2);border-radius:999px}
 .workspace .approval-empty-card>.btn.primary{min-height:32px;padding:0 14px;font-size:12px}

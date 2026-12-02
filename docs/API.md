@@ -245,3 +245,46 @@ Rotas em `server/agencyDrive.js`, descritas em [Google Workspace](GOOGLE_WORKSPA
 - 422: identificador ou corpo inválido.
 
 `GET /api/integrations/google` passou a trazer `agencyDrive: {configured, connected, expired, email, rootName, connectedAt}`. Em `GET /api/storage/usage`, `largest[]` ganhou `origin` (`attachment` ou `drive`); para o Drive, `recordId` é a pasta, usada no link "Abrir" (`/app/arquivos?pasta=`).
+
+## Social · Meta (01/12/2026, fase 1)
+
+Rotas em `server/socialMeta.js`. Os tokens nunca saem do servidor e ficam cifrados com AES-256-GCM, cada um com seu contexto.
+
+| Método/rota | Finalidade |
+|---|---|
+| GET /api/social/config | Se a Meta está configurada, versão e permissões por fase. Administrador vê o redirect e o que falta |
+| POST /api/social/oauth/meta/start | `{clientId, mode: meta\|facebook}`. Devolve a URL do diálogo da Meta com `config_id` e estado de uso único (10 min, ligado à sessão) |
+| GET /api/social/oauth/meta/callback | Valida o estado, troca o código no servidor, pede o token longo, confere permissões e descobre Páginas e Instagram. Redireciona para `/app/social?aba=contas&meta=…` |
+| GET /api/social/connections/:id/assets | Páginas e Instagram da autorização (sem tokens), com o cliente que já usa cada ativo |
+| POST /api/social/accounts | `{connectionId, items:[{network, id}]}` liga os ativos ao cliente. 409 se o ativo é de outro cliente; 422 se não veio na autorização |
+| GET /api/social/accounts | Contas dos clientes visíveis, sem credenciais |
+| POST /api/social/accounts/:id/check | Verifica perfil, cota de publicação e permissões na Graph API (`appsecret_proof`); 190 vira "Reconectar" |
+| DELETE /api/social/accounts/:id | Desconecta (409 se houver publicação agendada). Sem contas, a conexão e o token são apagados |
+| POST /api/social/meta/deauthorize | Público, `signed_request` assinado com o segredo do app: marca as contas como "Reconectar" e apaga os tokens |
+| POST /api/social/meta/data-deletion | Público, `signed_request`: apaga conexões e contas e devolve `{url, confirmation_code}` |
+| GET /api/public/social/deletion/:code | Situação do pedido de exclusão |
+| GET /api/public/agency-privacy | Nome e e-mail da agência para `/privacidade` |
+
+## Social · publicação, métricas e comentários (02/12/2026, fases 2 a 4)
+
+Rotas em `server/socialPublishing.js` e `server/socialInsights.js`; regras por rede em `shared/socialRules.js`. Conferidas com a Graph API simulada; nenhuma chamada real à Meta foi feita.
+
+| Rota | O que faz |
+|---|---|
+| GET /api/social/assets?clientId= · POST /api/social/assets/:clientId · GET /api/social/assets/:id/file · DELETE /api/social/assets/:id | Mídia do cliente: JPEG ou PNG até 10 MB e MP4 até 20 MB, com o conteúdo conferido. Não apaga mídia usada em publicação |
+| GET /api/social/posts · GET /api/social/posts/:id | Publicações com destinos, mídia e avisos de comentários |
+| POST /api/social/posts | `{clientId, accountIds, caption, captions, format, media:[{id,alt}], firstComment, collaborators, scheduledAt}`. `scheduledAt` nulo publica agora. Com `postId` e `version`, salva alterações do que ainda não saiu |
+| POST /api/social/targets/:id/publish-now · cancel · reschedule · resolve | Ações por conta. `resolve` (`published` ou `failed`) só vale para "Resultado incerto" |
+| GET /api/public/social/media/:token | Entrega a mídia à Meta: token aleatório, guardado como hash, válido por 2 horas |
+| GET /api/social/metrics?accountId=&days= · POST /api/social/accounts/:id/sync | Série diária e por publicação; atualização sob demanda (uma a cada 2 minutos) |
+| GET /api/social/targets/:id/comments · POST …/comments/:comment/:action | Lê na Meta; `reply`, `hide`, `show` e `delete` só em comentários daquela publicação |
+| POST /api/social/accounts/:id/subscribe | Inscreve a Página nos avisos de comentários |
+| GET e POST /api/social/meta/webhook | Verificação por `META_WEBHOOK_VERIFY_TOKEN` e eventos assinados (`X-Hub-Signature-256`), sem repetição. Guarda só identificadores |
+
+Estados do destino: Agendado → Em processamento → Publicado, Falhou, Resultado incerto ou Cancelado.
+- A marca de envio é gravada **antes** do pedido de publicar. Rede fora, 5xx, resposta sem identificador ou interrupção viram "Resultado incerto", sem nova tentativa automática.
+- Falha passageira antes do envio volta para a fila (até 5 passagens).
+- Horário perdido por mais de 6 horas vira "Falhou": não sai atrasado sozinho.
+- O registro em Social não muda de status, de cliente nem é excluído com destino agendado ou incerto.
+
+`GET /api/health` passa a informar `storage` (`ok` ou `unavailable`).

@@ -179,7 +179,7 @@ dialog.modal.task-composer .task-core-properties .task-property-trigger small{fl
 dialog.modal.task-composer .task-core-properties .task-property-trigger>span{font-size:14px;font-weight:600}
 .task-activity-head{display:flex;align-items:center;gap:10px;margin:0 0 12px}
 dialog.modal.task-composer .task-activity-card .task-activity-head .task-editor-tabs{margin:0}
-dialog.modal.task-composer .task-activity-card .task-editor-tabs button{min-height:32px;font-size:13px;font-weight:600;color:#63636b}
+dialog.modal.task-composer .task-activity-card .task-editor-tabs button{min-height:32px;font-size:13px;font-weight:600;color:var(--muted)}
 dialog.modal.task-composer .task-activity-card .task-editor-tabs [aria-selected=true]{color:var(--accentText,#151515)}
 dialog.modal.task-composer .task-activity-card .task-editor-panel{background:transparent;padding:0}
 .task-comment-form{position:relative;display:block;margin:0 0 10px;padding:16px 16px 56px;border-radius:20px;background:var(--bg2,#fff)}
@@ -200,7 +200,7 @@ dialog.modal.task-composer .task-composer-footer .task-delete-btn{background:tra
 .task-comment-form textarea{resize:none}
 dialog.modal.task-composer .task-compose-content>.task-checklist{margin-top:24px;padding:20px 24px;border:1px solid var(--line);border-radius:28px;background:var(--bg2,#fff)}
 dialog.modal.task-composer .task-checklists-tools{display:flex;flex-wrap:wrap;gap:4px}
-dialog.modal.task-composer .task-checklists-tools .btn{min-height:28px;padding:6px 10px;border:0;background:transparent;font-size:12px;font-weight:600;color:#63636b}
+dialog.modal.task-composer .task-checklists-tools .btn{min-height:28px;padding:6px 10px;border:0;background:transparent;font-size:12px;font-weight:600;color:var(--muted)}
 dialog.modal.task-composer .task-checklists-tools .btn:first-child{color:var(--accent-strong,#d97f06)}
 dialog.modal.task-composer .task-checklists-tools .btn:hover:not(:disabled){background:var(--bg3)}
 .task-delete-icon{display:none}
@@ -227,7 +227,7 @@ dialog.modal.task-composer .task-activity-head .task-editor-tabs{flex-wrap:nowra
 dialog.modal.task-composer .task-activity-head .task-editor-tabs button{flex:0 0 auto}
 }
 /* Modal de demandas — paridade medida a 1440/768/390 (rodapé de borda a borda, Visível para o cliente, alça no celular) */
-dialog.modal.task-composer>.task-composer-footer{margin:0!important;width:auto;padding:16px 32px 24px;border-top:1px solid #d1d1d6;background:#fff}
+dialog.modal.task-composer>.task-composer-footer{margin:0!important;width:auto;padding:16px 32px 24px;border-top:1px solid var(--line-strong);background:var(--bg2)}
 .task-save-state{display:inline-flex;align-items:center;gap:6px;font-size:12px}
 html:has(dialog.task-composer[open]){overflow:hidden}
 .task-head-done:not(.is-done){border-color:color-mix(in srgb,#2d7d46 45%,transparent);color:#2d7d46}
@@ -249,18 +249,18 @@ html:has(dialog.task-composer[open]){scrollbar-gutter:auto}
 .task-attach-list{display:flex;flex-wrap:wrap;gap:8px}
 .task-attach-list .attachment{display:inline-flex;align-items:center;gap:6px}
 .task-attach-actions{display:flex;flex-wrap:wrap;gap:4px}
-.task-attach-action{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:#3f3f46;font-size:13px;font-weight:500;cursor:pointer}
-.task-attach-action:hover{background:#f1f1f3}.task-attach-action input[type=file]{display:none}
+.task-attach-action{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--ink-soft);font-size:13px;font-weight:500;cursor:pointer}
+.task-attach-action:hover{background:var(--bg3)}.task-attach-action input[type=file]{display:none}
 .task-attach-action:disabled{opacity:.5;cursor:not-allowed}
-.task-attach-link-form{display:flex;gap:8px}.task-attach-link-form input{flex:1;min-width:0;min-height:38px;padding:0 16px;border:1px solid #e2e2e6;border-radius:999px;background:#f1f1f3;font-size:13px}.task-attach-link-form .btn{min-height:38px;border-radius:999px}
-.task-attach-note{display:flex;align-items:center;gap:8px;margin:0;padding:8px 14px;border-radius:999px;background:#f1f1f3;font-size:12px;color:#3f3f46}.task-attach-note svg{flex-shrink:0;color:#fff;background:var(--accent);border-radius:999px;padding:2px;box-sizing:content-box}
-.task-attach-divider{margin:0;border:0;border-top:1px solid #e2e2e6}
+.task-attach-link-form{display:flex;gap:8px}.task-attach-link-form input{flex:1;min-width:0;min-height:38px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg3);font-size:13px}.task-attach-link-form .btn{min-height:38px;border-radius:999px}
+.task-attach-note{display:flex;align-items:center;gap:8px;margin:0;padding:8px 14px;border-radius:999px;background:var(--bg3);font-size:12px;color:var(--ink-soft)}.task-attach-note svg{flex-shrink:0;color:#fff;background:var(--accent);border-radius:999px;padding:2px;box-sizing:content-box}
+.task-attach-divider{margin:0;border:0;border-top:1px solid var(--line)}
 @media(max-width:480px){.task-attach-note{border-radius:16px;align-items:flex-start}}
 
-.task-attach-list .attachment.is-pending{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:999px;background:#f1f1f3;font-size:12px}
+.task-attach-list .attachment.is-pending{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:999px;background:var(--bg3);font-size:12px}
 .task-attach-list .attachment.is-pending .icon-btn{width:24px;height:24px;min-height:24px}
 @media(max-width:480px){.task-attachments-card{padding:16px!important;gap:12px}.task-attach-group{gap:8px}}
-.rich-editable.is-empty::before{content:attr(data-placeholder);color:#97979f;pointer-events:none;position:absolute}
+.rich-editable.is-empty::before{content:attr(data-placeholder);color:var(--muted-2);pointer-events:none;position:absolute}
 .rich-editable.is-empty{position:relative}
 dialog.modal.task-composer .task-compose-columns{column-gap:28px}
 @media(min-width:900px){dialog.modal.task-composer .task-compose-columns{gap:28px!important;grid-template-columns:minmax(0,1fr) 288px!important}}
@@ -285,7 +285,7 @@ dialog.modal.task-composer.post-approval-composer>.modal-head h2{font-size:20px;
 .post-media-field>.field-label{padding-left:6px;font-size:13px;font-weight:500;line-height:20px;color:var(--muted)}
 .post-media-tiles{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .post-media-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:80px;height:80px;padding:0;border-radius:16px;background:var(--bg3);border:0;color:var(--muted);font-size:10px;font-weight:600;cursor:pointer}
-.post-media-tile.is-upload{background:repeating-linear-gradient(135deg,var(--bg3) 0 6px,#e8e8ec 6px 7px);border:1px dashed #d1d1d6}
+.post-media-tile.is-upload{background:repeating-linear-gradient(135deg,var(--bg3) 0 6px,#e8e8ec 6px 7px);border:1px dashed var(--line-strong)}
 .post-media-tile>span{display:inline-flex;align-items:center;gap:3px;color:var(--text);font-size:10px;font-weight:600}
 .post-media-tile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .post-media-tile:focus-within,.post-media-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -336,7 +336,7 @@ dialog.modal.task-composer .task-kind-options :is(label,button):focus:not(:focus
 /* Responsáveis (print 02): avatares sobrepostos com "+" no gatilho; menu com Ninguém e pessoas marcadas em destaque. */
 .task-assignee-trigger.has-people{gap:4px;padding-left:6px}
 .people-stack{display:inline-flex;align-items:center}
-.people-avatar{display:inline-grid;place-items:center;flex-shrink:0;width:24px;height:24px;border-radius:50%;border:2px solid var(--bg2);background:#e6e6e9;font-size:10px;font-weight:600;line-height:1;color:var(--text)}
+.people-avatar{display:inline-grid;place-items:center;flex-shrink:0;width:24px;height:24px;border-radius:50%;border:2px solid var(--bg2);background:var(--bg-soft);font-size:10px;font-weight:600;line-height:1;color:var(--text)}
 .people-stack .people-avatar+.people-avatar{margin-left:-7px}
 .people-avatar.people-more{background:var(--bg3);color:var(--muted)}
 .people-avatar.people-add{border:0;background:var(--bg3);color:var(--muted)}
