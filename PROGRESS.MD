@@ -791,3 +791,14 @@ Detalhes e pendências do titular (variáveis na Vercel, deploy da fase 1, teste
 - Depois da confirmação de identidade pelo titular, o painel voltou sem ações pendentes. O app está em modo publicado. O perfil de teste do titular foi convidado como testador do Instagram (pendente de aceite; o aceite concorda com termos da Meta).
 - "Só o Instagram" em produção voltou a abrir a tela da Meta, com "Continuar com o Facebook" e "Continuar com o Instagram". O erro não apareceu até esse ponto; a etapa seguinte não foi testada. Nenhum acesso concedido.
 - Primeiro login real pelo titular (13:59): o diálogo concluiu e voltou ao sistema; a Meta recusou depois com código 100 (400). Causa provável: troca do código sem `redirect_uri`. Corrigido localmente; o log passa a informar a etapa e a mensagem sem segredos. Falta publicar e repetir.
+
+## 2026-12-02 · Primeira conta real conectada pelo login do Instagram
+
+- Com o `redirect_uri` (PR 10), o titular conectou um Instagram profissional real em produção e o Verificar respondeu: conta Conectada, publicar, métricas e comentários liberados, cota da Meta 0 de 100. Publicação, métricas e comentários reais ainda não exercitados.
+- O aviso de permissões faltando era falso: cobrava permissões de Página num login só de Instagram. Corrigido localmente, junto com o rótulo "pela Página". 249 testes. Falta publicar; não afeta o funcionamento.
+
+## 2026-12-02 · Publicação agendada aberta pela Agenda
+
+- QA do designer (vídeo): a publicação abria o formulário genérico do registro, com campos crus e o ID da mídia. Agora a Agenda, o quadro do Social e os links `?item=` abrem o modal de publicação; pela Agenda ele abre por cima e fechar volta para ela. Rascunho continua no formulário, sem o campo de IDs.
+- Achado no teste: em Semana e Dia, clicar com o mouse em item que não se arrasta (publicação, demanda, negócio) não abria. Corrigido.
+- Neo, banco descartável e Meta simulada: Mês, Semana, Dia e Lista abrem; imagem carrega; fechar mantém a Agenda; 768 e 390 px sem rolagem lateral. 249 testes. Não publicado.

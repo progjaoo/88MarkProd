@@ -28,7 +28,7 @@ export default function AgendaTimeGrid({days,entries,canMove,onOpen,onMove}:{day
  const iconOf=(e:GridEntry)=>{const Icon=e.item?.icon&&(activityIcons as any)[e.item.icon];return Icon?<Icon size={13} aria-hidden="true"/>:null;};
  const block=(e:GridEntry,s:number,d:number,ghost=false)=><div key={e.key+(ghost?':ghost':'')} role="button" tabIndex={ghost?-1:0} aria-label={`${e.title}, ${fmt(s)} a ${fmt(s+d)}${canMove(e)?'. Arraste para mudar o horário':''}`}
   className={`tg-event tg-${e.resource} ${e.done?'is-done':''} ${ghost?'is-ghost':''} ${drag?.entry.key===e.key&&!ghost&&drag.moved?'is-source':''} ${saving===e.key?'is-saving':''} ${canMove(e)?'is-movable':''}`}
-  style={{top:s/60*HOUR,height:Math.max(d/60*HOUR-2,22)}} onPointerDown={ghost?undefined:ev=>begin(e,ev)} onPointerMove={ghost?undefined:move} onPointerUp={ghost?undefined:()=>void end()} onPointerCancel={()=>setDrag(null)}
+  style={{top:s/60*HOUR,height:Math.max(d/60*HOUR-2,22)}} onPointerDown={ghost?undefined:ev=>begin(e,ev)} onPointerMove={ghost?undefined:move} onPointerUp={ghost?undefined:()=>void end()} onPointerCancel={()=>setDrag(null)} onClick={ghost||canMove(e)?undefined:()=>onOpen(e)}
   onKeyDown={ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();onOpen(e);}}}>
   <small>{fmt(s)} a {fmt(s+d)}</small><strong>{iconOf(e)}{e.title}</strong></div>;
  const count=(day:string)=>entries.filter(e=>e.day===day).length;
