@@ -39,6 +39,7 @@ import {installAgencyDrive} from './agencyDrive.js';
 import {installSocialMeta,installSocialMetaPublic} from './socialMeta.js';
 import {installSocialInstagram,refreshInstagramTokens} from './socialInstagram.js';
 import {installSocialPublishing,installSocialPublishingPublic,runSocialPublications} from './socialPublishing.js';
+import {installSocialLibrary} from './socialLibrary.js';
 import {installSocialInsights,installSocialWebhooks,runSocialMetrics} from './socialInsights.js';
 import {addComment,addMentions} from './comments.js';
 import {attachRealtime,emitToUsers} from './realtime.js';
@@ -243,6 +244,7 @@ export async function buildApp({runMigrations=true}={}) {
   installSocialInstagram(app);
   installSocialPublishing(app,{uploadDir});
   installSocialInsights(app);
+  installSocialLibrary(app);
   installGoogleIntegration(app);
   app.post('/api/contracts/:id/activate',async(req,res)=>res.json(await activateContract(req.user,req.params.id,req.body)));
   app.post('/api/auth/logout',async(req,res)=>{await pool.query('DELETE FROM sessions WHERE token_hash=$1',[digest(cookie(req))]);res.clearCookie('m88_session',{path:'/'});res.json({ok:true});});

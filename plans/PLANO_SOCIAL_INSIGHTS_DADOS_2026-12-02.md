@@ -132,3 +132,15 @@ Pré-requisito: uma conta real conectada. Depois I1 → I2 → I3 → I4 → I6;
 | **D-I1.** Usar IA no resumo e qual provedor | Só depois de I4; definir custo e dados enviados |
 | **D-I2.** Cliente vê métricas no portal | Sim, por área liberada e só as próprias |
 | **D-I3.** Anúncios (Marketing API) | Fora; exige `ads_*` e revisão própria |
+
+## Andamento e decisões (02/12/2026)
+
+| Decisão | Alternativas | Motivo |
+|---|---|---|
+| Guardar postagens e números por dia | Buscar na hora; medir só o que sai pelo sistema | Evolução, Stories e postagens de fora |
+| Tabelas novas em vez de mudar `social_metrics` | Trocar o índice existente | Código antigo segue funcionando entre a migração e o deploy |
+| Pedir em conjunto e cair para uma a uma | Sempre uma a uma | Menos chamadas, erro isolado |
+
+Perfis de `agents/` usados como roteiro: Produto, UX/UI, Integrações, Backend, Banco, Frontend, Segurança, QA e Documentação.
+
+**Implementado localmente (I1, I2, I3 e parte de I4):** migração 40, coleta diária com releitura de 3 dias e histórico de 14, Stories a cada 4 h, público, biblioteca de postagens e da Página, abas, detalhe com evolução e comentários. **Falta:** relatório e portal, melhores horários, editar e excluir postagem da Página, I5 e I6, e a prova com dados reais.

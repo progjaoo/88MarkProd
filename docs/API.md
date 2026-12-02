@@ -301,3 +301,11 @@ Em `server/socialInstagram.js`. Usa `graph.instagram.com` e não precisa de Pág
 O token fica cifrado na conta e é renovado pelo agendador a 20 dias do vencimento; se vencer, a conta vira "Reconectar". Publicação, métricas, comentários, avisos e exclusão de dados usam as rotas já existentes.
 
 Com `INSTAGRAM_CONFIG_ID`, `start` abre o **login unificado** da Meta (`facebook.com/dialog/oauth`, `prompt=login`) e o retorno leva ao seletor de contas (`meta=connected`). Sem ele, vale o login direto descrito acima.
+
+## Social · biblioteca e métricas por postagem (02/12/2026)
+
+| Rota | O que faz |
+|---|---|
+| GET /api/social/library?accountId=&days= | Postagens da conta (do sistema e de fora) com a última medição, público e resultado da última coleta |
+| GET /api/social/items/:id | Uma postagem com a evolução por dia |
+| GET /api/social/items/:id/comments e POST …/:comment/:action | Comentários de qualquer postagem da biblioteca |

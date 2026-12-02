@@ -69,3 +69,27 @@ CREATE TABLE IF NOT EXISTS social_events(
  received_at timestamptz NOT NULL DEFAULT now(), seen_at timestamptz
 );
 CREATE INDEX IF NOT EXISTS social_events_unseen_idx ON social_events(account_id,media_id) WHERE seen_at IS NULL;
+-- 40: biblioteca de postagens (inclusive as feitas fora do sistema), números por postagem, público e execuções da coleta.
+ALTER TABLE social_accounts ADD COLUMN IF NOT EXISTS stories_tried_at timestamptz;
+CREATE TABLE IF NOT EXISTS social_media_items(
+ id uuid PRIMARY KEY, account_id uuid NOT NULL REFERENCES social_accounts(id) ON DELETE CASCADE,
+ external_id text NOT NULL, kind text NOT NULL, media_type text NOT NULL DEFAULT '', caption text NOT NULL DEFAULT '',
+ permalink text NOT NULL DEFAULT '', thumbnail_url text NOT NULL DEFAULT '', published_at timestamptz NOT NULL,
+ counts jsonb NOT NULL DEFAULT '{}', target_id uuid REFERENCES social_targets(id) ON DELETE SET NULL,
+ measured_at timestamptz, seen_at timestamptz NOT NULL DEFAULT now(), UNIQUE(account_id,external_id)
+);
+CREATE INDEX IF NOT EXISTS social_media_items_account_idx ON social_media_items(account_id,published_at DESC);
+CREATE TABLE IF NOT EXISTS social_item_metrics(
+ item_id uuid NOT NULL REFERENCES social_media_items(id) ON DELETE CASCADE, day date NOT NULL, metrics jsonb NOT NULL,
+ collected_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(item_id,day)
+);
+CREATE TABLE IF NOT EXISTS social_audience(
+ account_id uuid NOT NULL REFERENCES social_accounts(id) ON DELETE CASCADE, day date NOT NULL, data jsonb NOT NULL,
+ collected_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(account_id,day)
+);
+CREATE TABLE IF NOT EXISTS social_sync_runs(
+ id uuid PRIMARY KEY, account_id uuid NOT NULL REFERENCES social_accounts(id) ON DELETE CASCADE,
+ status text NOT NULL DEFAULT 'em andamento', detail text NOT NULL DEFAULT '',
+ started_at timestamptz NOT NULL DEFAULT now(), finished_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS social_sync_runs_account_idx ON social_sync_runs(account_id,started_at DESC);
