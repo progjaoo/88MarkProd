@@ -12,7 +12,7 @@ import {authorize,audit,getRecord} from './records.js';
 import {clientScope} from '../shared/permissions.js';
 import {planDelivery,maxMedia} from '../shared/socialRules.js';
 import {removeStoredFile} from './blobStorage.js';
-import {GraphError,graphGet,graphPost,metaConfig,metaConfigured,openMetaPageToken} from './socialMeta.js';
+import {GraphError,graphGet,graphPost,accountConfig,socialConfigured,openMetaPageToken} from './socialMeta.js';
 
 const accepted={'image/jpeg':10,'image/png':10,'video/mp4':20};
 const leaseFree="(t.locked_at IS NULL OR t.locked_at<now()-interval '3 minutes')";
@@ -132,7 +132,7 @@ export async function processTarget(id){
  if(!account)return failed('A conta foi desconectada.');
  if(account.client_status!=='Ativo')return failed('O cliente não está ativo.');
  if(account.status==='Reconectar')return failed('A conta precisa ser reconectada.');
- const c=metaConfig();if(!metaConfigured(c))return failed('A conexão com a Meta não está configurada no servidor.');
+ const c=accountConfig(account);if(!c)return failed('A conexão desta conta não está configurada no servidor.');
  if(s.media?.length&&!publicOrigin())return failed('A mídia precisa de um endereço HTTPS público (PUBLIC_ORIGIN) para a Meta baixar.');
  if(Date.now()-new Date(claim.started_at).getTime()>30*60000)return failed('A Meta não terminou de processar a mídia em 30 minutos.');
  const expired=error=>error instanceof GraphError&&error.code===190?pool.query("UPDATE social_accounts SET status='Reconectar',last_error=$2 WHERE id=$1",[account.id,cleanError(error)]):null;
@@ -252,7 +252,7 @@ export function installSocialPublishing(app,{uploadDir}){
    caption:z.string().max(5000),captions:z.record(z.uuid(),z.string().max(5000)).default({}),format:z.enum(['Automático','Feed','Reels','Story']).default('Automático'),
    media:z.array(z.object({id:z.uuid(),alt:z.string().trim().max(1000).default('')}).strict()).max(maxMedia).default([]),firstComment:z.string().trim().max(2200).default(''),
    collaborators:z.array(z.string().trim().regex(/^@?[A-Za-z0-9._]{1,30}$/,'Use o nome de usuário do Instagram.')).max(3).default([]),scheduledAt:z.iso.datetime({offset:true}).nullable()}).strict().parse(req.body);
-  if(!metaConfigured(metaConfig()))fail(503,'A conexão com a Meta ainda não está configurada no servidor.');
+  if(!socialConfigured())fail(503,'A conexão com a Meta ainda não está configurada no servidor.');
   await assertClient(pool,req.user,input.clientId);
   const at=input.scheduledAt?new Date(input.scheduledAt):new Date();
   if(input.scheduledAt&&at.getTime()<Date.now()+30000)fail(422,'Escolha um horário futuro ou use Publicar agora.');
@@ -307,7 +307,7 @@ export function installSocialPublishing(app,{uploadDir}){
 
  app.post('/api/social/targets/:id/publish-now',async(req,res)=>{
   authorize(req.user,'socialPosts',true);
-  if(!metaConfigured(metaConfig()))fail(503,'A conexão com a Meta ainda não está configurada no servidor.');
+  if(!socialConfigured())fail(503,'A conexão com a Meta ainda não está configurada no servidor.');
   const row=await transaction(async db=>{
    const target=await loadTarget(db,req.user,req.params.id,true);
    await assertClient(db,req.user,target.client_id);

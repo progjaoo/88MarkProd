@@ -9,9 +9,9 @@ import {useData} from '../lib/data';
 import {useAuth} from '../lib/session';
 import './SocialAccounts.css';
 
-export type SocialAccount={id:string;clientId:string;network:'Instagram'|'Facebook';providerId:string;name:string;username:string;pictureUrl:string;status:string;capabilities:Record<string,any>;lastCheckedAt:string|null;lastError:string;createdAt:string;connectedBy:string};
-type Config={meta:{configured:boolean;version:string;redirectUri?:string;missing?:string[];permissions:Record<string,string[]>}};
-type Asset={id:string;name:string;pictureUrl:string;canPublish:boolean;linkedTo:{clientId:string;clientTitle:string}|null;instagram:{id:string;username:string;name:string;followers:number|null;linkedTo:{clientId:string;clientTitle:string}|null}|null};
+export type SocialAccount={id:string;clientId:string;network:'Instagram'|'Facebook';providerId:string;name:string;username:string;pictureUrl:string;status:string;login:'meta'|'instagram';capabilities:Record<string,any>;lastCheckedAt:string|null;lastError:string;createdAt:string;connectedBy:string};
+type Config={instagram:{configured:boolean;redirectUri?:string;missing?:string[]};meta:{configured:boolean;version:string;redirectUri?:string;missing?:string[];permissions:Record<string,string[]>}};
+type Asset={id:string;kind?:'instagram';name:string;pictureUrl:string;canPublish:boolean;linkedTo:{clientId:string;clientTitle:string}|null;instagram:{id:string;username:string;name:string;followers:number|null;linkedTo:{clientId:string;clientTitle:string}|null}|null};
 
 // O que cada permissão faz, em palavras simples (mostrado antes de ir para a Meta).
 const permissionText:Record<string,string>={
@@ -30,7 +30,9 @@ const permissionText:Record<string,string>={
 };
 const results:Record<string,{tone:'ok'|'warn';text:string}>={
  connected:{tone:'ok',text:'Login na Meta concluído. Escolha abaixo as contas deste cliente.'},
- cancelled:{tone:'warn',text:'A conexão foi cancelada na Meta. Nada foi ligado.'},
+ instagram:{tone:'ok',text:'Instagram conectado a este cliente.'},
+ taken:{tone:'warn',text:'Este Instagram já está ligado a outro cliente. Desconecte lá antes.'},
+ cancelled:{tone:'warn',text:'A conexão foi cancelada. Nada foi ligado.'},
  invalid:{tone:'warn',text:'O link de conexão expirou ou já foi usado. Comece de novo.'},
  failed:{tone:'warn',text:'A Meta não confirmou a conexão. Tente de novo em instantes.'},
  scope:{tone:'warn',text:'Faltaram permissões no login. Conecte de novo e mantenha todas as opções marcadas.'},
@@ -57,7 +59,7 @@ export default function SocialAccounts({canEdit}:{canEdit:boolean}){
 
  return <section className="social-accounts-panel" aria-label="Contas conectadas">
   {result&&<p className={'social-accounts-notice is-'+result.tone} role="status">{result.tone==='ok'?<CheckCircle2 size={15}/>:<AlertCircle size={15}/>}<span>{result.text}</span>{result.tone==='warn'&&<button type="button" className="btn" onClick={()=>clearParams('meta')}>Fechar</button>}</p>}
-  {config&&!config.meta.configured&&<p className="social-accounts-notice is-warn" role="status"><AlertCircle size={15}/><span>A conexão com Instagram e Facebook ainda não foi configurada neste servidor.{config.meta.missing?.length?` Falta definir: ${config.meta.missing.join(', ')}.`:''}</span></p>}
+  {config&&!config.meta.configured&&!config.instagram.configured&&<p className="social-accounts-notice is-warn" role="status"><AlertCircle size={15}/><span>A conexão com Instagram e Facebook ainda não foi configurada neste servidor.{config.meta.missing?.length?` Falta definir: ${config.meta.missing.join(', ')}.`:''}</span></p>}
   {error&&<p className="error" role="alert">{error}</p>}
   {accounts&&accounts.length>0&&<div className="social-accounts-toolbar"><SelectMenu label="Filtrar por cliente" className="social-filter" value={filter} onChange={setFilter} options={[{value:'',label:'Todos os clientes'},...clients.filter(c=>clientCount(c.id)).map(c=>({value:c.id,label:`${c.title} · ${clientCount(c.id)}`}))]}/>{filter&&<button type="button" className="btn" onClick={()=>setFilter('')}>Limpar filtro</button>}</div>}
   {!accounts?<div className="social-empty" role="status"><p>Carregando contas…</p></div>
@@ -66,11 +68,11 @@ export default function SocialAccounts({canEdit}:{canEdit:boolean}){
    <header><span className="social-client-initial" aria-hidden="true">{g.title.slice(0,1).toLocaleUpperCase()}</span><div><h2>{g.title}</h2><small>{g.list.length} {g.list.length===1?'conta conectada':'contas conectadas'}</small></div>{canEdit&&<button type="button" className="btn" onClick={()=>openConnect(g.clientId)}><Plus size={14}/>Conectar outra</button>}</header>
    <ul>{g.list.map(a=><li key={a.id} className="social-account-card" data-status={a.status}>
     <span className="social-account-avatar">{a.pictureUrl?<img src={a.pictureUrl} alt="" loading="lazy" referrerPolicy="no-referrer"/>:<NetworkIcon network={a.network}/>}<i className={'is-'+a.network.toLowerCase()}><NetworkIcon network={a.network} size={11}/></i></span>
-    <span className="social-account-main"><strong>{a.network==='Instagram'&&a.username?'@'+a.username:a.name}</strong><small>{a.network==='Instagram'?'Instagram':'Página do Facebook'}{a.capabilities?.followers!=null?` · ${Number(a.capabilities.followers).toLocaleString('pt-BR')} seguidores`:''}</small><small>{a.lastCheckedAt?'Verificada em '+dateLabel(a.lastCheckedAt):'Conectada em '+dateLabel(a.createdAt)}{a.connectedBy?' · por '+a.connectedBy:''}</small>{a.lastError&&<small className="social-account-error">{a.lastError}</small>}</span>
+    <span className="social-account-main"><strong>{a.network==='Instagram'&&a.username?'@'+a.username:a.name}</strong><small>{a.network==='Instagram'?(a.login==='instagram'?'Instagram (login próprio)':'Instagram (pela Página)'):'Página do Facebook'}{a.capabilities?.followers!=null?` · ${Number(a.capabilities.followers).toLocaleString('pt-BR')} seguidores`:''}</small><small>{a.lastCheckedAt?'Verificada em '+dateLabel(a.lastCheckedAt):'Conectada em '+dateLabel(a.createdAt)}{a.connectedBy?' · por '+a.connectedBy:''}</small>{a.lastError&&<small className="social-account-error">{a.lastError}</small>}</span>
     <span className={'social-account-status is-'+(a.status==='Conectada'?'ok':a.status==='Reconectar'?'warn':'bad')}>{a.status==='Conectada'?'Ativa':a.status}</span>
     {canEdit&&<span className="social-account-actions">
-     {a.status!=='Conectada'?<button type="button" className="btn primary" onClick={()=>openConnect(a.clientId)}>Reconectar</button>:<button type="button" className="btn" disabled={busy===a.id||!config?.meta.configured} onClick={()=>void check(a)}><RefreshCw size={14}/>{busy===a.id?'Verificando…':'Verificar'}</button>}
-     {a.status==='Conectada'&&<button type="button" className="icon-btn" aria-pressed={!!a.capabilities?.webhooks} aria-label={(a.capabilities?.webhooks?'Avisos de comentários ativos em ':'Ativar avisos de comentários em ')+(a.username||a.name)} title={a.capabilities?.webhooks?'Avisos de comentários ativos':'Ativar avisos de comentários'} disabled={busy===a.id||!config?.meta.configured||!!a.capabilities?.webhooks} onClick={()=>void subscribe(a)}>{a.capabilities?.webhooks?<BellRing size={15}/>:<Bell size={15}/>}</button>}
+     {a.status!=='Conectada'?<button type="button" className="btn primary" onClick={()=>openConnect(a.clientId)}>Reconectar</button>:<button type="button" className="btn" disabled={busy===a.id||!config?.[a.login].configured} onClick={()=>void check(a)}><RefreshCw size={14}/>{busy===a.id?'Verificando…':'Verificar'}</button>}
+     {a.status==='Conectada'&&<button type="button" className="icon-btn" aria-pressed={!!a.capabilities?.webhooks} aria-label={(a.capabilities?.webhooks?'Avisos de comentários ativos em ':'Ativar avisos de comentários em ')+(a.username||a.name)} title={a.capabilities?.webhooks?'Avisos de comentários ativos':'Ativar avisos de comentários'} disabled={busy===a.id||!config?.[a.login].configured||!!a.capabilities?.webhooks} onClick={()=>void subscribe(a)}>{a.capabilities?.webhooks?<BellRing size={15}/>:<Bell size={15}/>}</button>}
      <button type="button" className="icon-btn danger" aria-label={'Desconectar '+(a.username||a.name)} title="Desconectar" onClick={()=>setRemoving(a)}><Trash2 size={15}/></button>
     </span>}
    </li>)}</ul>
@@ -85,12 +87,12 @@ export default function SocialAccounts({canEdit}:{canEdit:boolean}){
 function ConnectAccountModal({config,initialClient,onClose}:{config:Config|null;initialClient:string;onClose:()=>void}){
  const data=useData(),{user}=useAuth();
  const [client,setClient]=useState(initialClient),[busy,setBusy]=useState(''),[error,setError]=useState('');
- const ready=!!config?.meta.configured;
- const start=async(mode:'meta'|'facebook')=>{setBusy(mode);setError('');try{const {url}=await api<{url:string}>('/social/oauth/meta/start',json('POST',{clientId:client,mode}));location.assign(url);}catch(e:any){setError(e.message);setBusy('');}};
+ const ready=!!config?.meta.configured,igReady=!!config?.instagram.configured;
+ const start=async(mode:'meta'|'facebook'|'instagram')=>{setBusy(mode);setError('');try{const {url}=await api<{url:string}>(mode==='instagram'?'/social/oauth/instagram/start':'/social/oauth/meta/start',json('POST',mode==='instagram'?{clientId:client}:{clientId:client,mode}));location.assign(url);}catch(e:any){setError(e.message);setBusy('');}};
  const options:[string,string,string,boolean,(()=>void)|null,string?][]=[
   ['Instagram e Facebook','Você entra com o Facebook, escolhe a Página do cliente e o Instagram ligado a ela vem junto.','meta',ready,()=>void start('meta'),'Recomendado'],
+  ['Só o Instagram',igReady?'O cliente entra com o Instagram profissional dele. Não precisa de Página.':'Login do próprio Instagram. Falta configurar no servidor.','instagram',igReady,()=>void start('instagram')],
   ['Só o Facebook','Liga apenas a Página, sem Instagram.','facebook',ready,()=>void start('facebook')],
-  ['Só o Instagram','Para Instagram profissional sem Página do Facebook. Depende do Login do Instagram, ainda não liberado.','instagram',false,null],
   ['TikTok','Em avaliação: a TikTok restringe publicação por ferramentas de agência.','tiktok',false,null],
   ['YouTube','Planejado com a conta Google do canal.','youtube',false,null],
   ['LinkedIn','Ainda sem previsão.','linkedin',false,null],
@@ -100,7 +102,8 @@ function ConnectAccountModal({config,initialClient,onClose}:{config:Config|null;
    <p className="small muted">Escolha o cliente e a rede. Depois do login na Meta você volta para cá para escolher as contas.</p>
    <section><h3><span>1</span>Cliente</h3><SelectMenu label="Cliente" searchable placeholder="Escolha o cliente" value={client} onChange={setClient} options={(data.records.clients||[]).map(c=>({value:c.id,label:c.title}))}/><small className="post-field-hint">A conta conectada fica ligada a este cliente.</small></section>
    <section><h3><span>2</span>Onde conectar</h3>
-    {!client?<p className="small muted">Escolha o cliente para ver as redes.</p>:<div className="social-connect-options">{options.map(([title,desc,key,enabled,onClick,badge])=><button type="button" key={key} disabled={!enabled||!!busy} onClick={onClick||undefined} className="social-connect-option"><span className={'social-connect-icon is-'+key}>{key==='youtube'?<PlaySquare size={16}/>:key==='facebook'?<AtSign size={16}/>:key==='meta'||key==='instagram'?<Camera size={16}/>:<Users size={16}/>}</span><span><strong>{title}{badge&&<em>{badge}</em>}</strong><small>{desc}</small></span>{busy===key&&<small>Abrindo a Meta…</small>}</button>)}</div>}
+    {!client?<p className="small muted">Escolha o cliente para ver as redes.</p>:<div className="social-connect-options">{options.map(([title,desc,key,enabled,onClick,badge])=><button type="button" key={key} disabled={!enabled||!!busy} onClick={onClick||undefined} className="social-connect-option"><span className={'social-connect-icon is-'+key}>{key==='youtube'?<PlaySquare size={16}/>:key==='facebook'?<AtSign size={16}/>:key==='meta'||key==='instagram'?<Camera size={16}/>:<Users size={16}/>}</span><span><strong>{title}{badge&&<em>{badge}</em>}</strong><small>{desc}</small></span>{busy===key&&<small>{key==='instagram'?'Abrindo o Instagram…':'Abrindo a Meta…'}</small>}</button>)}</div>}
+    {client&&!igReady&&user?.role==='admin'&&config?.instagram.missing?.length?<p className="social-accounts-notice is-warn"><AlertCircle size={15}/><span>Para o login do Instagram falta definir: {config.instagram.missing.join(', ')}.</span></p>:null}
     {client&&!ready&&<p className="social-accounts-notice is-warn"><AlertCircle size={15}/><span>A conexão com a Meta precisa ser configurada no servidor antes.{user?.role==='admin'&&config?.meta.missing?.length?` Falta: ${config.meta.missing.join(', ')}.`:' Fale com o administrador.'}</span></p>}
     {client&&<details className="social-connect-permissions"><summary><ShieldCheck size={14}/>O que vamos pedir à Meta</summary><ul>{['connect','publish','metrics','comments'].flatMap(k=>config?.meta.permissions[k]||[]).map(p=><li key={p}><code>{p}</code>{permissionText[p]||''}</li>)}</ul><small>Os tokens ficam guardados cifrados no servidor e nunca aparecem na tela.</small></details>}
    </section>
@@ -114,7 +117,7 @@ function ConnectAccountModal({config,initialClient,onClose}:{config:Config|null;
 function AssetPicker({connectionId,onClose,onDone}:{connectionId:string;onClose:()=>void;onDone:(count:number)=>void}){
  const [info,setInfo]=useState<{connection:{clientId:string;name:string;missingScopes:string[]};assets:Asset[]}|null>(null),[picked,setPicked]=useState<string[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const data=useData();
- useEffect(()=>{let live=true;api<any>(`/social/connections/${connectionId}/assets`).then(v=>{if(!live)return;setInfo(v);const free:string[]=[];for(const a of v.assets as Asset[]){if(a.canPublish&&!a.linkedTo)free.push('Facebook:'+a.id);if(a.instagram&&!a.instagram.linkedTo)free.push('Instagram:'+a.instagram.id);}setPicked(free);}).catch(e=>{if(live)setError(e.message);});return()=>{live=false;};},[connectionId]);
+ useEffect(()=>{let live=true;api<any>(`/social/connections/${connectionId}/assets`).then(v=>{if(!live)return;setInfo(v);const free:string[]=[];for(const a of v.assets as Asset[]){if(a.kind!=='instagram'&&a.canPublish&&!a.linkedTo)free.push('Facebook:'+a.id);if(a.instagram&&!a.instagram.linkedTo)free.push('Instagram:'+a.instagram.id);}setPicked(free);}).catch(e=>{if(live)setError(e.message);});return()=>{live=false;};},[connectionId]);
  const owner=(linked:Asset['linkedTo'])=>linked&&linked.clientId!==info?.connection.clientId?linked.clientTitle:'';
  const toggle=(key:string)=>setPicked(p=>p.includes(key)?p.filter(x=>x!==key):[...p,key]);
  const save=async()=>{setBusy(true);setError('');try{const items=picked.map(k=>{const [network,id]=k.split(':');return {network,id};});const created=await api<any[]>('/social/accounts',json('POST',{connectionId,items}));onDone(created.length);}catch(e:any){setError(e.message);setBusy(false);}};
@@ -126,8 +129,8 @@ function AssetPicker({connectionId,onClose,onDone}:{connectionId:string;onClose:
    {info&&info.connection.missingScopes.length>0&&<p className="social-accounts-notice is-warn"><AlertCircle size={15}/><span>Algumas permissões não foram concedidas ({info.connection.missingScopes.join(', ')}). Dá para conectar, mas publicar pode falhar.</span></p>}
    {info&&!info.assets.length&&<div className="social-connect-empty"><p>Nenhuma Página veio nesta autorização</p><small>Refaça a conexão e, na tela da Meta, marque as Páginas e contas do Instagram deste cliente.</small></div>}
    {info&&info.assets.length>0&&<ul>{info.assets.map(a=><li key={a.id}>
-    <label className={owner(a.linkedTo)?'is-taken':''}><input type="checkbox" disabled={!!owner(a.linkedTo)||!a.canPublish} checked={picked.includes('Facebook:'+a.id)} onChange={()=>toggle('Facebook:'+a.id)}/><span className="social-connect-icon is-facebook"><AtSign size={14}/></span><span><strong>{a.name}</strong><small>Página do Facebook{!a.canPublish?' · sua função não permite publicar':''}{owner(a.linkedTo)?` · já está em ${owner(a.linkedTo)}`:''}</small></span></label>
-    {a.instagram&&<label className={'is-child'+(owner(a.instagram.linkedTo)?' is-taken':'')}><input type="checkbox" disabled={!!owner(a.instagram.linkedTo)} checked={picked.includes('Instagram:'+a.instagram.id)} onChange={()=>toggle('Instagram:'+a.instagram!.id)}/><span className="social-connect-icon is-meta"><Camera size={14}/></span><span><strong>@{a.instagram.username||a.instagram.name}</strong><small>Instagram ligado à Página{a.instagram.followers!=null?` · ${a.instagram.followers.toLocaleString('pt-BR')} seguidores`:''}{owner(a.instagram.linkedTo)?` · já está em ${owner(a.instagram.linkedTo)}`:''}</small></span></label>}
+    {a.kind!=='instagram'&&<label className={owner(a.linkedTo)?'is-taken':''}><input type="checkbox" disabled={!!owner(a.linkedTo)||!a.canPublish} checked={picked.includes('Facebook:'+a.id)} onChange={()=>toggle('Facebook:'+a.id)}/><span className="social-connect-icon is-facebook"><AtSign size={14}/></span><span><strong>{a.name}</strong><small>Página do Facebook{!a.canPublish?' · sua função não permite publicar':''}{owner(a.linkedTo)?` · já está em ${owner(a.linkedTo)}`:''}</small></span></label>}
+    {a.instagram&&<label className={(a.kind==='instagram'?'':'is-child')+(owner(a.instagram.linkedTo)?' is-taken':'')}><input type="checkbox" disabled={!!owner(a.instagram.linkedTo)} checked={picked.includes('Instagram:'+a.instagram.id)} onChange={()=>toggle('Instagram:'+a.instagram!.id)}/><span className="social-connect-icon is-meta"><Camera size={14}/></span><span><strong>@{a.instagram.username||a.instagram.name}</strong><small>{a.kind==='instagram'?'Instagram profissional':'Instagram ligado à Página'}{a.instagram.followers!=null?` · ${a.instagram.followers.toLocaleString('pt-BR')} seguidores`:''}{owner(a.instagram.linkedTo)?` · já está em ${owner(a.instagram.linkedTo)}`:''}</small></span></label>}
    </li>)}</ul>}
    {error&&<p className="error" role="alert">{error}</p>}
   </div>

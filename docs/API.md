@@ -288,3 +288,16 @@ Estados do destino: Agendado → Em processamento → Publicado, Falhou, Resulta
 - O registro em Social não muda de status, de cliente nem é excluído com destino agendado ou incerto.
 
 `GET /api/health` passa a informar `storage` (`ok` ou `unavailable`).
+
+## Social · login do próprio Instagram (02/12/2026)
+
+Em `server/socialInstagram.js`. Usa `graph.instagram.com` e não precisa de Página.
+
+| Rota | O que faz |
+|---|---|
+| POST /api/social/oauth/instagram/start | `{clientId}`. Devolve a URL de `www.instagram.com/oauth/authorize`, com `force_reauth`, estado de uso único (10 min) e quatro permissões `instagram_business_*` |
+| GET /api/social/oauth/instagram/callback | Troca o código, pede o token de 60 dias e liga a conta ao cliente. Volta com `meta=instagram`, `taken`, `scope`, `cancelled`, `invalid` ou `failed` |
+
+O token fica cifrado na conta e é renovado pelo agendador a 20 dias do vencimento; se vencer, a conta vira "Reconectar". Publicação, métricas, comentários, avisos e exclusão de dados usam as rotas já existentes.
+
+Com `INSTAGRAM_CONFIG_ID`, `start` abre o **login unificado** da Meta (`facebook.com/dialog/oauth`, `prompt=login`) e o retorno leva ao seletor de contas (`meta=connected`). Sem ele, vale o login direto descrito acima.

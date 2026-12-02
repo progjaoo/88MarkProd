@@ -6,7 +6,7 @@ import {pool} from './db.js';
 import {fail,localToday} from './security.js';
 import {authorize,audit} from './records.js';
 import {clientScope} from '../shared/permissions.js';
-import {GraphError,graphGet,graphPost,graphDelete,metaConfig,metaConfigured,openMetaPageToken} from './socialMeta.js';
+import {GraphError,graphGet,graphPost,graphDelete,metaConfig,instagramConfig,accountConfig,socialConfigured,openMetaPageToken} from './socialMeta.js';
 
 const visibleClients=user=>{const scope=clientScope(user);return scope.all?null:scope.clientIds;};
 const accountMetrics={Instagram:['reach','views','total_interactions','accounts_engaged','likes','comments','saves','shares'],Facebook:['page_media_view','page_total_media_view_unique','page_post_engagements','page_views_total']};
@@ -14,7 +14,7 @@ const postMetrics={Instagram:['reach','views','likes','comments','saved','shares
 const metricValue=out=>{const d=out.data?.[0];if(!d)return null;const v=d.total_value?.value??d.values?.at(-1)?.value;return typeof v==='number'?v:null;};
 
 async function accountToken(account){
- const c=metaConfig();if(!metaConfigured(c))fail(503,'A conexão com a Meta ainda não está configurada no servidor.');
+ const c=accountConfig(account);if(!c)fail(503,'A conexão desta conta não está configurada no servidor.');
  return {c,token:await openMetaPageToken(account)};
 }
 const markExpired=(account,error)=>error?.code===190?pool.query("UPDATE social_accounts SET status='Reconectar',last_error=$2 WHERE id=$1",[account.id,error.message]):null;
@@ -52,7 +52,7 @@ export async function collectMetrics(account){
 }
 /** Uma conta por passagem, cada uma no máximo uma vez a cada 20 horas. */
 export async function runSocialMetrics(){
- if(!metaConfigured(metaConfig()))return {collected:0};
+ if(!socialConfigured())return {collected:0};
  const account=(await pool.query(`UPDATE social_accounts SET metrics_tried_at=now() WHERE id=(SELECT a.id FROM social_accounts a JOIN m_clients c ON c.id=a.client_id AND c.status='Ativo' WHERE a.status='Conectada' AND (a.metrics_tried_at IS NULL OR a.metrics_tried_at<now()-interval '20 hours') ORDER BY a.metrics_tried_at NULLS FIRST LIMIT 1 FOR UPDATE OF a SKIP LOCKED) RETURNING *`)).rows[0];
  await pool.query("DELETE FROM social_events WHERE received_at<now()-interval '90 days'");
  if(!account)return {collected:0};
@@ -69,8 +69,8 @@ export function installSocialWebhooks(app,{publicLimit}){
  });
  // Sem limite por IP: os avisos vêm em rajada dos servidores da Meta e só passam com assinatura.
  app.post('/api/social/meta/webhook',async(req,res)=>{
-  const secret=metaConfig().appSecret,sent=String(req.headers['x-hub-signature-256']||'');
-  if(!secret||!req.rawBody||!same(sent,'sha256='+createHmac('sha256',secret).update(req.rawBody).digest('hex')))return res.sendStatus(401);
+  const secrets=[metaConfig().appSecret,instagramConfig().appSecret].filter(Boolean),sent=String(req.headers['x-hub-signature-256']||'');
+  if(!req.rawBody||!secrets.some(secret=>same(sent,'sha256='+createHmac('sha256',secret).update(req.rawBody).digest('hex'))))return res.sendStatus(401);
   const network={instagram:'Instagram',page:'Facebook'}[req.body?.object];
   if(network)for(const entry of (Array.isArray(req.body.entry)?req.body.entry:[]).slice(0,1000)){
    const account=(await pool.query('SELECT id FROM social_accounts WHERE network=$1 AND provider_id=$2',[network,String(entry?.id)])).rows[0];
@@ -110,7 +110,7 @@ export function installSocialInsights(app){
  app.post('/api/social/accounts/:id/sync',async(req,res)=>{
   authorize(req.user,'socialPosts',true);
   const account=await loadAccount(req.user,req.params.id);
-  if(!metaConfigured(metaConfig()))fail(503,'A conexão com a Meta ainda não está configurada no servidor.');
+  if(!socialConfigured())fail(503,'A conexão com a Meta ainda não está configurada no servidor.');
   const claimed=await pool.query("UPDATE social_accounts SET metrics_tried_at=now() WHERE id=$1 AND (metrics_tried_at IS NULL OR metrics_tried_at<now()-interval '2 minutes') RETURNING id",[account.id]);
   if(!claimed.rowCount)fail(429,'Os dados acabaram de ser atualizados. Espere 2 minutos.');
   res.json(await graphSafe(account,()=>collectMetrics(account)));
@@ -151,9 +151,10 @@ export function installSocialInsights(app){
  app.post('/api/social/accounts/:id/subscribe',async(req,res)=>{
   authorize(req.user,'socialPosts',true);
   const account=await loadAccount(req.user,req.params.id);
-  if(!(account.scopes||[]).includes('pages_manage_metadata'))fail(422,'A conta não autorizou receber avisos (pages_manage_metadata). Reconecte a conta.');
+  const own=Boolean(account.encrypted_credentials?.instagramTokenCipher||account.encrypted_credentials?.unified);
+  if(!own&&!(account.scopes||[]).includes('pages_manage_metadata'))fail(422,'A conta não autorizou receber avisos (pages_manage_metadata). Reconecte a conta.');
   const {c,token}=await graphSafe(account,()=>accountToken(account));
-  await graphSafe(account,()=>graphPost(c,'/'+(account.page_id||account.provider_id)+'/subscribed_apps',{subscribed_fields:'feed'},token));
+  await graphSafe(account,()=>graphPost(c,'/'+(own?account.provider_id:account.page_id||account.provider_id)+'/subscribed_apps',{subscribed_fields:own?'comments':'feed'},token));
   const row=(await pool.query('UPDATE social_accounts SET capabilities=capabilities||$2::jsonb WHERE id=$1 RETURNING capabilities',[account.id,JSON.stringify({webhooks:true})])).rows[0];
   await audit(pool,req.user,'subscribed','social_accounts',null,{network:account.network,clientId:account.client_id});
   res.json({capabilities:row.capabilities});

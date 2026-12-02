@@ -37,6 +37,7 @@ import {installAgenda,installAgendaPublic} from './agenda.js';
 import {installGoogleIntegration} from './googleIntegration.js';
 import {installAgencyDrive} from './agencyDrive.js';
 import {installSocialMeta,installSocialMetaPublic} from './socialMeta.js';
+import {installSocialInstagram,refreshInstagramTokens} from './socialInstagram.js';
 import {installSocialPublishing,installSocialPublishingPublic,runSocialPublications} from './socialPublishing.js';
 import {installSocialInsights,installSocialWebhooks,runSocialMetrics} from './socialInsights.js';
 import {addComment,addMentions} from './comments.js';
@@ -103,6 +104,8 @@ export async function buildApp({runMigrations=true}={}) {
   const publicRate={windowMs:60000,limit:80,standardHeaders:'draft-8',legacyHeaders:false,message:{error:'Muitas solicitações. Tente novamente em um minuto.'}};
   const publicLimit=rateLimit(publicRate);
   const agendaLimit=rateLimit(publicRate);
+  // As chamadas da Meta (mídia, webhook, exclusão) não disputam cota com o portal.
+  const socialLimit=rateLimit(publicRate);
   installPasswordRecovery(app,{authLimit});
   const uploadLimit=rateLimit({...publicRate,limit:100});
   installBlobStorage(app,{uploadDir,limit:uploadLimit});
@@ -174,9 +177,9 @@ export async function buildApp({runMigrations=true}={}) {
   installPublicContractSigning(app,{publicLimit,uploadDir});
   installPublicServiceCatalog(app,publicLimit);
   installAgendaPublic(app,agendaLimit);
-  installSocialMetaPublic(app,{publicLimit});
-  installSocialPublishingPublic(app,{uploadDir,publicLimit});
-  installSocialWebhooks(app,{publicLimit});
+  installSocialMetaPublic(app,{publicLimit:socialLimit});
+  installSocialPublishingPublic(app,{uploadDir,publicLimit:socialLimit});
+  installSocialWebhooks(app,{publicLimit:socialLimit});
   app.use('/api',async(req,res,next)=>{
     const raw=cookie(req); if(!raw)fail(401,'Entre na sua conta para continuar.');
     const user=(await pool.query('SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>now() AND u.active',[digest(raw)])).rows[0];
@@ -237,6 +240,7 @@ export async function buildApp({runMigrations=true}={}) {
   installAgenda(app);
   installAgencyDrive(app,{uploadDir});
   installSocialMeta(app);
+  installSocialInstagram(app);
   installSocialPublishing(app,{uploadDir});
   installSocialInsights(app);
   installGoogleIntegration(app);
@@ -614,7 +618,7 @@ if(process.argv[1] && pathToFileURL(resolve(process.argv[1])).href===import.meta
   const server=app.listen(port,'0.0.0.0',()=>console.log(`88MarkPro disponível na porta ${port}`));
   attachRealtime(server);
   let runningRules=false;
-  const rulesInterval=setInterval(async()=>{if(runningRules)return;runningRules=true;try{const admin=(await pool.query("SELECT * FROM users WHERE active AND role='admin' ORDER BY created_at LIMIT 1")).rows[0];if(admin){for(const [name,job] of [['recompensas',()=>closeRewardDay()],['automações',()=>runAutomations(admin)],['cadências',()=>runCadences(admin)],['agenda',()=>generateOpenEndedSeries(admin)],['publicações sociais',()=>runSocialPublications()],['métricas sociais',()=>runSocialMetrics()]])try{await job();}catch(error){console.error('Falha na execução de '+name+':',error.message);}}}catch(error){console.error('Falha na execução de regras:',error.message);}finally{runningRules=false;}},60000);
+  const rulesInterval=setInterval(async()=>{if(runningRules)return;runningRules=true;try{const admin=(await pool.query("SELECT * FROM users WHERE active AND role='admin' ORDER BY created_at LIMIT 1")).rows[0];if(admin){for(const [name,job] of [['recompensas',()=>closeRewardDay()],['automações',()=>runAutomations(admin)],['cadências',()=>runCadences(admin)],['agenda',()=>generateOpenEndedSeries(admin)],['publicações sociais',()=>runSocialPublications()],['métricas sociais',()=>runSocialMetrics()],['acesso do Instagram',()=>refreshInstagramTokens()]])try{await job();}catch(error){console.error('Falha na execução de '+name+':',error.message);}}}catch(error){console.error('Falha na execução de regras:',error.message);}finally{runningRules=false;}},60000);
   rulesInterval.unref();
   for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{clearInterval(rulesInterval);server.close(()=>pool.end().then(()=>process.exit(0)));});
 }
