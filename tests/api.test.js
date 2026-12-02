@@ -519,6 +519,7 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
    Object.assign(process.env,env);
    const url=await start();assert.equal(url.hostname,'www.facebook.com');assert.equal(url.searchParams.get('config_id'),'333');assert.equal(url.searchParams.get('prompt'),'login');
    const location=await back(url.searchParams.get('state'));assert.match(location,/meta=connected&conexao=/);
+   assert.equal(calls.find(c=>c.path==='/oauth/access_token').params.redirect_uri,url.searchParams.get('redirect_uri'));
    const id=new URLSearchParams(location.split('?')[1]).get('conexao'),found=await req('/social/connections/'+id+'/assets');
    assert.equal(found.body.assets[0].kind,'instagram');assert.ok(!JSON.stringify(found.body).includes('SUAT'));
    assert.equal((await req('/social/accounts','POST',{connectionId:id,items:[{network:'Facebook',id:'17860'}]})).status,422);

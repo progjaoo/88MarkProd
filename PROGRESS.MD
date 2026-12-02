@@ -782,3 +782,12 @@ Detalhes e pendências do titular (variáveis na Vercel, deploy da fase 1, teste
 - Logs de runtime filtrados por `/api/cron`, no recorte consultado (12:46–13:15 BRT): nenhum registro correspondente e contagem de erros igual a zero. Isso não confirma uma execução bem-sucedida do cron.
 - **Falhas de teste em produção:** nenhuma observada nesta rodada. O HTTP 503 visto na API do Preview era esperado pelo plano e não é falha de produção.
 - Ainda sem comprovação real: OAuth/consentimento do testador, seleção e verificação da conta, publicação, métricas, comentários, webhooks e renovação de tokens. Nenhuma chamada real à Meta ou publicação social foi feita.
+
+## 2026-12-02 · Login real barrado pela Meta
+
+- O titular tentou "Só o Instagram" em produção. O sistema abriu o diálogo certo, com o `config_id` da configuração, e a Meta respondeu "O Login do Facebook está indisponível para este app no momento".
+- No painel, a conta de desenvolvedor João Gestão Mosaico aparece com "Confirmação de conta necessária" por atividade incomum. Causa provável da recusa; a confirmar depois do desbloqueio.
+- A confirmação é do titular. Nenhuma conta conectada; nada foi alterado no painel nesta checagem. Alertas, modo do app e permissões não puderam ser lidos.
+- Depois da confirmação de identidade pelo titular, o painel voltou sem ações pendentes. O app está em modo publicado. O perfil de teste do titular foi convidado como testador do Instagram (pendente de aceite; o aceite concorda com termos da Meta).
+- "Só o Instagram" em produção voltou a abrir a tela da Meta, com "Continuar com o Facebook" e "Continuar com o Instagram". O erro não apareceu até esse ponto; a etapa seguinte não foi testada. Nenhum acesso concedido.
+- Primeiro login real pelo titular (13:59): o diálogo concluiu e voltou ao sistema; a Meta recusou depois com código 100 (400). Causa provável: troca do código sem `redirect_uri`. Corrigido localmente; o log passa a informar a etapa e a mensagem sem segredos. Falta publicar e repetir.
