@@ -521,9 +521,9 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
    const location=await back(url.searchParams.get('state'));assert.match(location,/meta=connected&conexao=/);
    assert.equal(calls.find(c=>c.path==='/oauth/access_token').params.redirect_uri,url.searchParams.get('redirect_uri'));
    const id=new URLSearchParams(location.split('?')[1]).get('conexao'),found=await req('/social/connections/'+id+'/assets');
-   assert.equal(found.body.assets[0].kind,'instagram');assert.ok(!JSON.stringify(found.body).includes('SUAT'));
+   assert.equal(found.body.assets[0].kind,'instagram');assert.deepEqual(found.body.connection.missingScopes,['instagram_manage_insights']);assert.ok(!JSON.stringify(found.body).includes('SUAT'));
    assert.equal((await req('/social/accounts','POST',{connectionId:id,items:[{network:'Facebook',id:'17860'}]})).status,422);
-   const linked=await req('/social/accounts','POST',{connectionId:id,items:[{network:'Instagram',id:'17860'}]});assert.equal(linked.status,201,JSON.stringify(linked.body));assert.equal(linked.body[0].username,'cliente.unificado');assert.ok(!JSON.stringify(linked.body).includes('SUAT'));
+   const linked=await req('/social/accounts','POST',{connectionId:id,items:[{network:'Instagram',id:'17860'}]});assert.equal(linked.status,201,JSON.stringify(linked.body));assert.equal(linked.body[0].username,'cliente.unificado');assert.equal(linked.body[0].ownLogin,true);assert.ok(!JSON.stringify(linked.body).includes('SUAT'));
    assert.ok(!JSON.stringify((await pool.query('SELECT * FROM social_connections WHERE id=$1',[id])).rows).includes('SUAT'));
    assert.equal((await req('/social/accounts/'+linked.body[0].id+'/subscribe','POST',{})).status,200);
    const sub=calls.find(c=>c.path==='/17860/subscribed_apps');assert.equal(sub.params.subscribed_fields,'comments');assert.equal(sub.params.access_token,'SUAT-TOKEN');assert.ok(sub.params.appsecret_proof);

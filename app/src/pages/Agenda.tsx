@@ -2,6 +2,7 @@ import {useLayoutEffect,useRef,useState} from 'react';
 import {Link,useNavigate,useSearchParams} from 'react-router-dom';
 import {CalendarDays,CalendarCheck,ChevronLeft,ChevronRight,Plus,Clock,User,Building2,List,Check,Trash2,Download,CalendarHeart,ListFilter} from 'lucide-react';
 import {useData,byKey,editable,type Item} from '../lib/data';
+import {RecordModal} from './ModulePage';
 import {useAuth} from '../lib/session';
 import {api,json,today,localDateTime,downloadCsv} from '../lib/api';
 import {agendaDay,agendaTime,addDays,monthDays,occurrence,datesForDays} from '../../../shared/agenda.js';
@@ -40,6 +41,7 @@ export default function Agenda(){
   dayHeading.current?.focus({preventScroll:true});
   dayHeading.current?.scrollIntoView({block:'center'});
  },[date,mode]);
+ const [socialItem,setSocialItem]=useState<Item|null>(null);
  const activeEditing=editing||data.records.events.find(item=>item.id===params.get('item'))||null;
  const days=mode==='Dia'||mode==='Semana'?week(date):monthDays(date);const periodDays=mode==='Dia'?[date]:mode==='Mês'||mode==='Lista'?days.filter((d:string)=>d.slice(0,7)===date.slice(0,7)):days;
  const [googleCalendar,setGoogleCalendar]=useState('');
@@ -120,7 +122,7 @@ export default function Agenda(){
    {entry.time?<time>{entry.time}{!compact&&entry.endTime?' – '+entry.endTime:''}</time>:!compact&&entry.external.kind==='event'&&entry.external.allDay?<small>Dia inteiro</small>:null}
   </article>;
  };
- const openGridEntry=(e:GridEntry)=>{const entry=e as Entry|GoogleEntry;if(entry.resource==='google')return;if(entry.resource==='events')setEditing(entry.item);else navigate('/app/'+byKey[entry.resource].path+'?item='+entry.item.id);};
+ const openGridEntry=(e:GridEntry)=>{const entry=e as Entry|GoogleEntry;if(entry.resource==='google')return;if(entry.resource==='events')setEditing(entry.item);else if(entry.resource==='socialPosts')setSocialItem(entry.item);else navigate('/app/'+byKey[entry.resource].path+'?item='+entry.item.id);};
  // Arrastar na grade: mantém a duração, grava início/fim no fuso de São Paulo (UTC-3) e mostra o erro sem mudar a tela se falhar.
  const moveGridEntry=async(e:GridEntry,day:string,startMin:number)=>{const it=e.item;const dur=Date.parse(it.endAt)-Date.parse(it.startAt);const start=new Date(`${day}T${String(Math.floor(startMin/60)).padStart(2,'0')}:${String(startMin%60).padStart(2,'0')}:00-03:00`);
   try{await data.save('events',{...editable(byKey.events,it),startAt:start.toISOString(),endAt:new Date(start.getTime()+dur).toISOString()},it.id,it.version);data.toast(`${it.title} movida para ${dateLabel(day)} às ${agendaTime(start.toISOString())}.`);}
@@ -129,7 +131,7 @@ export default function Agenda(){
   <article className={'ag-entry ag-kind-special-date '+(compact?'ag-compact':'')} key={entry.key}>
    <CalendarHeart size={compact?12:16} aria-hidden="true"/>
    <button type="button" className="ag-entry-body" onClick={()=>setEditing(entry.item)}><strong>{entry.title}</strong>{!compact&&<small>Data comemorativa · Dia inteiro</small>}</button>
-  </article>:<article className={`ag-entry ag-kind-${entry.resource} ${entry.done?'ag-done':''} ${!entry.done&&entry.day<today()?'ag-overdue':''} ${compact?'ag-compact':''}`} key={entry.key}>{entry.resource==='events'?<><button className="ag-check" disabled={!canEdit} aria-label={`${entry.done?'Reabrir':'Concluir'} ${entry.title}`} onClick={()=>void complete(entry)}>{entry.done&&<Check size={13}/>}</button><button className="ag-entry-body" onClick={()=>setEditing(entry.item)}><strong>{entry.title}</strong>{!compact&&<small>{data.records.clients.find(c=>c.id===entry.client)?.title||'Sem cliente'} · {entry.kind}</small>}</button></>:<Link className="ag-entry-body" to={'/app/'+byKey[entry.resource].path+'?item='+entry.item.id}><strong>{entry.title}</strong>{!compact&&<small>{data.records.clients.find(c=>c.id===entry.client)?.title||'Sem cliente'} · {entry.kind}</small>}</Link>}{entry.time&&<time>{entry.time}{!compact&&entry.endTime?' – '+entry.endTime:''}</time>}{!compact&&<span className="ag-owner">{data.users.find(u=>u.id===entry.owner)?.name||'Sem responsável'}</span>}</article>;
+  </article>:<article className={`ag-entry ag-kind-${entry.resource} ${entry.done?'ag-done':''} ${!entry.done&&entry.day<today()?'ag-overdue':''} ${compact?'ag-compact':''}`} key={entry.key}>{entry.resource==='events'?<><button className="ag-check" disabled={!canEdit} aria-label={`${entry.done?'Reabrir':'Concluir'} ${entry.title}`} onClick={()=>void complete(entry)}>{entry.done&&<Check size={13}/>}</button><button className="ag-entry-body" onClick={()=>setEditing(entry.item)}><strong>{entry.title}</strong>{!compact&&<small>{data.records.clients.find(c=>c.id===entry.client)?.title||'Sem cliente'} · {entry.kind}</small>}</button></>:entry.resource==='socialPosts'?<button type="button" className="ag-entry-body" onClick={()=>setSocialItem(entry.item)}><strong>{entry.title}</strong>{!compact&&<small>{data.records.clients.find(c=>c.id===entry.client)?.title||'Sem cliente'} · {entry.kind}</small>}</button>:<Link className="ag-entry-body" to={'/app/'+byKey[entry.resource].path+'?item='+entry.item.id}><strong>{entry.title}</strong>{!compact&&<small>{data.records.clients.find(c=>c.id===entry.client)?.title||'Sem cliente'} · {entry.kind}</small>}</Link>}{entry.time&&<time>{entry.time}{!compact&&entry.endTime?' – '+entry.endTime:''}</time>}{!compact&&<span className="ag-owner">{data.users.find(u=>u.id===entry.owner)?.name||'Sem responsável'}</span>}</article>;
  if(!data.canResource('events'))return <div className="empty"><h1>Agenda</h1><p>Acesso não liberado para seu perfil.</p></div>;
 // Cabeçalho na ordem da referência: título e visualizações; depois escopo, Google Agenda, Disponibilidade e Nova atividade.
  return <div className="ag-page"><header className="ag-header ag-header-ref"><h1><CalendarDays/>Agenda</h1><div className="ag-segments" aria-label="Visualização da agenda">{modes.map((m,i)=><button key={m} aria-pressed={mode===m} onClick={()=>update({vista:m})}>{i===0?<CalendarDays size={14}/>:i===3?<List size={14}/>:<Clock size={14}/>}<span>{m}</span></button>)}</div></header>
@@ -159,6 +161,7 @@ export default function Agenda(){
  {confirmHolidayMonth&&<ConfirmAction title="Adicionar datas do mês?" message="As datas serão incluídas em Minha agenda como lembretes de dia inteiro." confirmLabel="Adicionar datas" danger={false}
   onClose={()=>setConfirmHolidayMonth('')} onConfirm={async()=>{await updateHolidays(confirmHolidayMonth,true);setConfirmHolidayMonth('');}}/>}
  <p className="ag-timezone">Fuso: America/Sao_Paulo (Brasília)</p>
+ {socialItem&&<RecordModal key={socialItem.id} mod={byKey.socialPosts} initial={socialItem} onClose={()=>setSocialItem(null)}/>}
  {activeEditing&&(activeEditing.specialDateKey?<SpecialDateDetails item={activeEditing as Item} onClose={()=>{setEditing(null);update({item:''});}}/>:<ActivityEditor key={activeEditing.id||activeEditing.startAt} initial={activeEditing} onClose={()=>{setEditing(null);update({item:''});}}/>)}{availability&&<Availability onClose={()=>setAvailability(false)}/>}</div>;
 }
 function ActivityEditor({initial,onClose}:{initial:Partial<Item>;onClose:()=>void}){

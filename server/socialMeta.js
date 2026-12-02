@@ -137,7 +137,7 @@ async function discoverAssets(c,userToken){
 }
 
 const publicAccount=row=>({id:row.id,clientId:row.client_id,network:row.network,providerId:row.provider_id,name:row.name,username:row.username||'',pictureUrl:row.picture_url||'',
- status:row.status,capabilities:row.capabilities||{},login:row.encrypted_credentials?.instagramTokenCipher?'instagram':'meta',lastCheckedAt:row.last_checked_at,lastError:row.last_error||'',createdAt:row.created_at,connectedBy:row.connected_by||''});
+ status:row.status,capabilities:row.capabilities||{},login:row.encrypted_credentials?.instagramTokenCipher?'instagram':'meta',ownLogin:Boolean(row.encrypted_credentials?.instagramTokenCipher||row.encrypted_credentials?.unified),lastCheckedAt:row.last_checked_at,lastError:row.last_error||'',createdAt:row.created_at,connectedBy:row.connected_by||''});
 
 // Rotas públicas que a Meta chama de servidor para servidor: cancelar autorização e exclusão de dados.
 export function installSocialMetaPublic(app,{publicLimit}){
@@ -256,7 +256,9 @@ export function installSocialMeta(app){
   const conn=await loadConnection(pool,req.user,req.params.id);
   const linked=(await pool.query('SELECT a.network,a.provider_id,a.client_id,c.title FROM social_accounts a JOIN m_clients c ON c.id=a.client_id')).rows;
   const owner=(network,id)=>{const r=linked.find(l=>l.network===network&&l.provider_id===id);return r?{clientId:r.client_id,clientTitle:r.client_id===conn.client_id||visibleClients(req.user)===null||visibleClients(req.user).includes(r.client_id)?r.title:'outro cliente'}:null;};
-  const missing=[...metaPermissions.connect,...metaPermissions.publish].filter(p=>!conn.scopes.includes(p));
+  // Login unificado traz só Instagram: cobrar permissões de Página seria um aviso falso.
+  const unified=(conn.assets||[]).length>0&&conn.assets.every(a=>a.kind==='instagram');
+  const missing=(unified?['instagram_basic','instagram_content_publish','instagram_manage_insights','instagram_manage_comments']:[...metaPermissions.connect,...metaPermissions.publish]).filter(p=>!conn.scopes.includes(p));
   res.set('Cache-Control','no-store').json({connection:{id:conn.id,clientId:conn.client_id,name:conn.name,missingScopes:missing},
    assets:(conn.assets||[]).map(p=>({id:p.id,kind:p.kind,name:p.name,pictureUrl:p.pictureUrl,canPublish:!p.tasks?.length||p.tasks.includes('CREATE_CONTENT'),linkedTo:owner('Facebook',p.id),
     instagram:p.instagram?{...p.instagram,linkedTo:owner('Instagram',p.instagram.id)}:null}))});
