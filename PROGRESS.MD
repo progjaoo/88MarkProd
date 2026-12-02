@@ -809,3 +809,6 @@ Detalhes e pendências do titular (variáveis na Vercel, deploy da fase 1, teste
 - 249 testes com a API simulada. Neo com banco descartável: todas as abas, detalhe, comentários e Página; 768 e 390 px sem rolagem lateral. Nenhum dado real coletado ainda; não publicado.
 - O Docker reiniciou durante o trabalho e o banco local se recuperou sozinho; o disco C: da máquina está quase cheio.
 - Deploy: docs/PROMPT_CODEX_DEPLOY_METRICAS_2026-12-02.md. A migração vem antes do código.
+
+
+- CI: o commit de reenvio foi criado, mas o GitHub Actions não iniciou Validate; nenhuma migração de produção foi aplicada.
