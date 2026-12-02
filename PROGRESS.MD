@@ -765,3 +765,10 @@ Detalhes e pendências do titular (variáveis na Vercel, deploy da fase 1, teste
 - A documentação da Meta mostra que o painel atual usa o **login unificado**. "Só o Instagram" passou a usá-lo quando há `INSTAGRAM_CONFIG_ID`; o login direto ficou como alternativa. 249 testes com a API simulada; nenhum login real.
 - Portfólio da agência não apareceu para o usuário do app, nem no Business Suite deste navegador (só um portfólio pessoal). Nada foi criado, ligado nem convidado.
 - Plano: plans/PLANO_SOCIAL_INSIGHTS_DADOS_2026-12-02.md. Deploy pelo Codex: docs/PROMPT_CODEX_DEPLOY_LOGIN_INSTAGRAM_2026-12-02.md.
+
+## 2026-12-02 · Configuração Meta do login unificado do Instagram
+
+- O titular confirmou que o portfólio empresarial **João Marcos Valente** está vinculado ao app Marketing88Pro e que a configuração de login unificado foi criada no painel da Meta. Essas etapas já estavam concluídas; não foram repetidas.
+- Na Vercel, `INSTAGRAM_CONFIG_ID` aparece configurada somente no ambiente **Production**. O valor não foi aberto nem copiado para a documentação.
+- Permissões da configuração: `instagram_basic`, `instagram_content_publish`, `instagram_manage_comments`, `instagram_manage_insights` e `instagram_manage_messages`; a permissão de mensagens é obrigatória conforme informado pelo titular.
+- O deploy da funcionalidade ainda depende da integração do PR de código à `main`. Não foi feito login real na Meta nem publicação social.
