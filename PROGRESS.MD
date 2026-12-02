@@ -769,6 +769,16 @@ Detalhes e pendências do titular (variáveis na Vercel, deploy da fase 1, teste
 ## 2026-12-02 · Configuração Meta do login unificado do Instagram
 
 - O titular confirmou que o portfólio empresarial **João Marcos Valente** está vinculado ao app Marketing88Pro e que a configuração de login unificado foi criada no painel da Meta. Essas etapas já estavam concluídas; não foram repetidas.
-- O titular informou que `INSTAGRAM_CONFIG_ID` foi definida somente em **Production**. Na conferência pelo filtro do Vercel, ela aparece em **Production e Preview**; nenhum valor foi aberto ou copiado e a configuração não foi alterada. A divergência precisa ser resolvida antes do deploy.
+- O titular informou que `INSTAGRAM_CONFIG_ID` deveria existir somente em **Production**. A conferência pelo Vercel encontrou uma cópia em **Preview**; após autorização do titular, essa cópia foi removida. Nova checagem confirmou a variável em Production e ausente em Preview. O valor não foi aberto ou registrado.
 - Permissões da configuração: `instagram_basic`, `instagram_content_publish`, `instagram_manage_comments`, `instagram_manage_insights` e `instagram_manage_messages`; a permissão de mensagens é obrigatória conforme informado pelo titular.
-- O deploy da funcionalidade ainda depende da integração do PR de código à `main`. Não foi feito login real na Meta nem publicação social.
+- PR de código #7 integrado à `main` no commit `bc50035`; o deploy de Production ficou **Ready**. Não foi feito login real na Meta nem publicação social.
+
+### Conferência em produção após o deploy
+
+- Vercel: deployment `FTXuAhe89vtYSFv3YKNzcqGCAefG` (commit `bc50035`, `main`) ficou **Ready** em 02/12/2026 às 13:14 BRT. Deploy anterior: `9G78jjb93yE2kc5PNFJsoDhvTi7w` (commit `6d19e8a`).
+- `GET /api/health`: HTTP 200; `status=ok`, banco `connected`, armazenamento `ok`.
+- `GET /api/social/oauth/instagram/callback`, sem credenciais: HTTP 401 JSON, como esperado.
+- Social → Contas → Adicionar nova conta: para um cliente de teste, “Só o Instagram” aparece habilitado. A tela externa da Meta não foi aberta.
+- Logs de runtime filtrados por `/api/cron`, no recorte consultado (12:46–13:15 BRT): nenhum registro correspondente e contagem de erros igual a zero. Isso não confirma uma execução bem-sucedida do cron.
+- **Falhas de teste em produção:** nenhuma observada nesta rodada. O HTTP 503 visto na API do Preview era esperado pelo plano e não é falha de produção.
+- Ainda sem comprovação real: OAuth/consentimento do testador, seleção e verificação da conta, publicação, métricas, comentários, webhooks e renovação de tokens. Nenhuma chamada real à Meta ou publicação social foi feita.
