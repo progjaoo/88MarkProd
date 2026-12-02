@@ -769,6 +769,6 @@ Detalhes e pendências do titular (variáveis na Vercel, deploy da fase 1, teste
 ## 2026-12-02 · Configuração Meta do login unificado do Instagram
 
 - O titular confirmou que o portfólio empresarial **João Marcos Valente** está vinculado ao app Marketing88Pro e que a configuração de login unificado foi criada no painel da Meta. Essas etapas já estavam concluídas; não foram repetidas.
-- Na Vercel, `INSTAGRAM_CONFIG_ID` aparece configurada somente no ambiente **Production**. O valor não foi aberto nem copiado para a documentação.
+- O titular informou que `INSTAGRAM_CONFIG_ID` foi definida somente em **Production**. Na conferência pelo filtro do Vercel, ela aparece em **Production e Preview**; nenhum valor foi aberto ou copiado e a configuração não foi alterada. A divergência precisa ser resolvida antes do deploy.
 - Permissões da configuração: `instagram_basic`, `instagram_content_publish`, `instagram_manage_comments`, `instagram_manage_insights` e `instagram_manage_messages`; a permissão de mensagens é obrigatória conforme informado pelo titular.
 - O deploy da funcionalidade ainda depende da integração do PR de código à `main`. Não foi feito login real na Meta nem publicação social.
