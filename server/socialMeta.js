@@ -22,19 +22,38 @@ export function metaConfig(){
  return {appId:process.env.META_APP_ID||'',appSecret:process.env.META_APP_SECRET||'',configId:process.env.META_CONFIG_ID||'',
   redirectUri:process.env.META_REDIRECT_URI||'',version:/^v\d{1,3}\.\d$/.test(version)?version:'v27.0'};
 }
+/** Login do próprio Instagram: outro app ID, outro segredo e outro servidor da API. */
+export function instagramConfig(){
+ const origin=String(process.env.PUBLIC_ORIGIN||'').replace(/\/$/,'');
+ return {appId:process.env.INSTAGRAM_APP_ID||'',appSecret:process.env.INSTAGRAM_APP_SECRET||'',redirectUri:origin?origin+'/api/social/oauth/instagram/callback':'',
+  version:metaConfig().version,host:'https://graph.instagram.com'};
+}
+/** Login unificado: mesmo app e segredo da Meta, outra configuração; o cliente entra com o Instagram ou o Facebook, sem Página. */
+export function unifiedConfig(){const c=metaConfig();return {...c,configId:process.env.INSTAGRAM_CONFIG_ID||'',redirectUri:instagramConfig().redirectUri};}
+export const instagramConfigured=c=>Boolean(c.appId&&c.appSecret&&c.redirectUri);
+export const socialConfigured=()=>metaConfigured(metaConfig())||instagramConfigured(instagramConfig());
+/** Configuração da API desta conta, conforme o login usado para conectá-la; null se o servidor não a tem. */
+export function accountConfig(account){
+ if(account?.encrypted_credentials?.instagramTokenCipher){const c=instagramConfig();return instagramConfigured(c)?c:null;}
+ const c=metaConfig();return metaConfigured(c)?c:null;
+}
+export const instagramContext=id=>'social:instagram:'+id;
 export const metaConfigured=c=>Boolean(c.appId&&c.appSecret&&c.configId&&c.redirectUri);
 const settingsPage='/app/social?aba=contas';
 const stateHash=(req,state)=>digest(state+':'+cookie(req));
 const connContext=id=>'social:meta:connection:'+id;
-const pageContext=id=>'social:meta:page:'+id;
+export const pageContext=id=>'social:meta:page:'+id;
+const apiBase=c=>(c.host||'https://graph.facebook.com')+(c.version?'/'+c.version:'');
+// appsecret_proof vale para o token da Página; o login do Instagram não usa.
+const proof=(c,token)=>c.host?{}:{appsecret_proof:createHmac('sha256',c.appSecret).update(token).digest('hex')};
 const graphId=z.string().regex(/^\d{1,40}$/,'Identificador inválido.');
 
 /** Erro da Graph API sem token nem segredo: só código e mensagem curta. */
 export class GraphError extends Error{constructor(status,code,message,uncertain=false){super(message);this.status=status;this.code=code;this.uncertain=uncertain;}}
 export async function graphGet(c,path,params={},token=''){
- const url=new URL(`https://graph.facebook.com/${c.version}${path}`);
+ const url=new URL(apiBase(c)+path);
  for(const [k,v] of Object.entries(params))url.searchParams.set(k,String(v));
- if(token){url.searchParams.set('access_token',token);url.searchParams.set('appsecret_proof',createHmac('sha256',c.appSecret).update(token).digest('hex'));}
+ if(token)for(const [k,v] of Object.entries({access_token:token,...proof(c,token)}))url.searchParams.set(k,v);
  let response;
  try{response=await fetch(url,{signal:AbortSignal.timeout(15000)});}catch{throw new GraphError(502,0,'A Meta não respondeu. Tente de novo.');}
  const body=await response.json().catch(()=>({}));
@@ -42,10 +61,10 @@ export async function graphGet(c,path,params={},token=''){
  return body;
 }
 export async function graphPost(c,path,params={},token=''){
- const url=new URL('https://graph.facebook.com/'+c.version+path);
+ const url=new URL(apiBase(c)+path);
  const body=new URLSearchParams();
  for(const [k,v] of Object.entries(params))if(v!==undefined&&v!==null)body.set(k,String(v));
- if(token){body.set('access_token',token);body.set('appsecret_proof',createHmac('sha256',c.appSecret).update(token).digest('hex'));}
+ if(token)for(const [k,v] of Object.entries({access_token:token,...proof(c,token)}))body.set(k,v);
  let response;
  try{response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body,signal:AbortSignal.timeout(30000)});}
  catch{throw new GraphError(502,0,'A Meta não respondeu. O resultado desta publicação é incerto.',true);}
@@ -54,8 +73,8 @@ export async function graphPost(c,path,params={},token=''){
  return result;
 }
 export async function graphDelete(c,path,token){
- const url=new URL('https://graph.facebook.com/'+c.version+path);
- url.searchParams.set('access_token',token);url.searchParams.set('appsecret_proof',createHmac('sha256',c.appSecret).update(token).digest('hex'));
+ const url=new URL(apiBase(c)+path);
+ for(const [k,v] of Object.entries({access_token:token,...proof(c,token)}))url.searchParams.set(k,v);
  let response;
  try{response=await fetch(url,{method:'DELETE',signal:AbortSignal.timeout(15000)});}catch{throw new GraphError(502,0,'A Meta não respondeu. Confira o comentário antes de repetir.',true);}
  const result=await response.json().catch(()=>({}));
@@ -67,6 +86,8 @@ async function releaseTargets(db,accountIds){
  if(accountIds.length)await db.query("UPDATE social_targets SET status='Cancelado',locked_at=NULL,last_error='A autorização foi removida na Meta.',updated_at=now() WHERE account_id=ANY($1::uuid[]) AND status IN ('Agendado','Falhou')",[accountIds]);
 }
 export async function openMetaPageToken(account){
+ const own=account?.encrypted_credentials?.instagramTokenCipher;
+ if(own)return openSecret(own,instagramContext(account.provider_id));
  const cipher=account?.encrypted_credentials?.pageTokenCipher;
  if(!cipher)throw new GraphError(401,190,'A autorização foi removida. Conecte de novo.');
  const pageId=String(account.page_id||account.provider_id);
@@ -116,17 +137,19 @@ async function discoverAssets(c,userToken){
 }
 
 const publicAccount=row=>({id:row.id,clientId:row.client_id,network:row.network,providerId:row.provider_id,name:row.name,username:row.username||'',pictureUrl:row.picture_url||'',
- status:row.status,capabilities:row.capabilities||{},lastCheckedAt:row.last_checked_at,lastError:row.last_error||'',createdAt:row.created_at,connectedBy:row.connected_by||''});
+ status:row.status,capabilities:row.capabilities||{},login:row.encrypted_credentials?.instagramTokenCipher?'instagram':'meta',lastCheckedAt:row.last_checked_at,lastError:row.last_error||'',createdAt:row.created_at,connectedBy:row.connected_by||''});
 
 // Rotas públicas que a Meta chama de servidor para servidor: cancelar autorização e exclusão de dados.
 export function installSocialMetaPublic(app,{publicLimit}){
  const form=express.urlencoded({extended:false,limit:'16kb'});
+ // O mesmo endereço atende os dois logins; cada um assina com o próprio segredo.
+ const signedRequest=req=>{for(const [provider,secret] of [['meta',metaConfig().appSecret],['instagram',instagramConfig().appSecret]]){const data=parseSignedRequest(req.body?.signed_request,secret);if(data)return {...data,provider};}return null;};
  const origin=req=>process.env.PUBLIC_ORIGIN||`${req.protocol}://${req.get('host')}`;
  app.post('/api/social/meta/deauthorize',publicLimit,form,async(req,res)=>{
-  const data=parseSignedRequest(req.body?.signed_request,metaConfig().appSecret);
+  const data=signedRequest(req);
   if(!data)fail(400,'Solicitação inválida.');
   await transaction(async db=>{
-   const ids=(await db.query("SELECT id FROM social_connections WHERE provider='meta' AND external_user_id=$1",[String(data.user_id)])).rows.map(r=>r.id);
+   const ids=(await db.query('SELECT id FROM social_connections WHERE provider=$2 AND external_user_id=$1',[String(data.user_id),data.provider])).rows.map(r=>r.id);
    if(ids.length){
     await releaseTargets(db,(await db.query('SELECT id FROM social_accounts WHERE connection_id=ANY($1::uuid[])',[ids])).rows.map(r=>r.id));
     await db.query("UPDATE social_accounts SET status='Reconectar',encrypted_credentials='{}'::jsonb,last_error='A autorização foi removida na Meta.' WHERE connection_id=ANY($1::uuid[])",[ids]);
@@ -136,11 +159,11 @@ export function installSocialMetaPublic(app,{publicLimit}){
   res.json({ok:true});
  });
  app.post('/api/social/meta/data-deletion',publicLimit,form,async(req,res)=>{
-  const data=parseSignedRequest(req.body?.signed_request,metaConfig().appSecret);
+  const data=signedRequest(req);
   if(!data)fail(400,'Solicitação inválida.');
   const code=randomBytes(12).toString('base64url');
   await transaction(async db=>{
-   const ids=(await db.query("SELECT id FROM social_connections WHERE provider='meta' AND external_user_id=$1",[String(data.user_id)])).rows.map(r=>r.id);
+   const ids=(await db.query('SELECT id FROM social_connections WHERE provider=$2 AND external_user_id=$1',[String(data.user_id),data.provider])).rows.map(r=>r.id);
    if(ids.length){
     const accounts=(await db.query('SELECT id FROM social_accounts WHERE connection_id=ANY($1::uuid[])',[ids])).rows.map(r=>r.id);
     await releaseTargets(db,accounts);
@@ -148,7 +171,7 @@ export function installSocialMetaPublic(app,{publicLimit}){
     await db.query('DELETE FROM social_accounts WHERE connection_id=ANY($1::uuid[])',[ids]);
     await db.query('DELETE FROM social_connections WHERE id=ANY($1::uuid[])',[ids]);
    }
-   await db.query('INSERT INTO social_deletion_requests(code_hash,provider,status) VALUES($1,$2,$3)',[digest(code),'meta','Concluída']);
+   await db.query('INSERT INTO social_deletion_requests(code_hash,provider,status) VALUES($1,$2,$3)',[digest(code),data.provider,'Concluída']);
   });
   res.json({url:origin(req)+'/api/public/social/deletion/'+code,confirmation_code:code});
  });
@@ -167,8 +190,8 @@ export function installSocialMetaPublic(app,{publicLimit}){
 export function installSocialMeta(app){
  app.get('/api/social/config',async(req,res)=>{
   authorize(req.user,'socialPosts');
-  const c=metaConfig();
-  res.json({meta:{configured:metaConfigured(c),version:c.version,redirectUri:req.user.role==='admin'?c.redirectUri:undefined,
+  const c=metaConfig(),i=instagramConfig();
+  res.json({instagram:{configured:metaConfigured(unifiedConfig())||instagramConfigured(i),redirectUri:req.user.role==='admin'?i.redirectUri:undefined,missing:req.user.role==='admin'&&!metaConfigured(unifiedConfig())&&!instagramConfigured(i)?['INSTAGRAM_CONFIG_ID'].filter(k=>!process.env[k]):[]},meta:{configured:metaConfigured(c),version:c.version,redirectUri:req.user.role==='admin'?c.redirectUri:undefined,
    missing:req.user.role==='admin'?['META_APP_ID','META_APP_SECRET','META_CONFIG_ID','META_REDIRECT_URI'].filter(k=>!process.env[k]):undefined,permissions:metaPermissions}});
  });
 
@@ -235,7 +258,7 @@ export function installSocialMeta(app){
   const owner=(network,id)=>{const r=linked.find(l=>l.network===network&&l.provider_id===id);return r?{clientId:r.client_id,clientTitle:r.client_id===conn.client_id||visibleClients(req.user)===null||visibleClients(req.user).includes(r.client_id)?r.title:'outro cliente'}:null;};
   const missing=[...metaPermissions.connect,...metaPermissions.publish].filter(p=>!conn.scopes.includes(p));
   res.set('Cache-Control','no-store').json({connection:{id:conn.id,clientId:conn.client_id,name:conn.name,missingScopes:missing},
-   assets:(conn.assets||[]).map(p=>({id:p.id,name:p.name,pictureUrl:p.pictureUrl,canPublish:!p.tasks?.length||p.tasks.includes('CREATE_CONTENT'),linkedTo:owner('Facebook',p.id),
+   assets:(conn.assets||[]).map(p=>({id:p.id,kind:p.kind,name:p.name,pictureUrl:p.pictureUrl,canPublish:!p.tasks?.length||p.tasks.includes('CREATE_CONTENT'),linkedTo:owner('Facebook',p.id),
     instagram:p.instagram?{...p.instagram,linkedTo:owner('Instagram',p.instagram.id)}:null}))});
  });
 
@@ -256,11 +279,11 @@ export function installSocialMeta(app){
    const out=[];
    for(const item of data.items){
     const page=(conn.assets||[]).find(p=>item.network==='Facebook'?p.id===item.id:p.instagram?.id===item.id);
-    if(!page)fail(422,'Esta conta não veio na autorização. Conecte de novo.');
+    if(!page||(page.kind==='instagram'&&item.network!=='Instagram'))fail(422,'Esta conta não veio na autorização. Conecte de novo.');
     const ig=item.network==='Instagram'?page.instagram:null;
     const taken=(await db.query('SELECT id,client_id FROM social_accounts WHERE network=$1 AND provider_id=$2 FOR UPDATE',[item.network,item.id])).rows[0];
     if(taken&&taken.client_id!==conn.client_id)fail(409,`${item.network==='Instagram'?'@'+(ig?.username||'conta'):page.name} já está ligada a outro cliente. Desconecte lá antes.`);
-    const credentials=JSON.stringify({pageTokenCipher:page.tokenCipher,pageId:page.id});
+    const credentials=JSON.stringify({pageTokenCipher:page.tokenCipher,pageId:page.id,...(page.kind==='instagram'?{unified:true}:{})});
     const values=[conn.client_id,item.network,item.id,ig?ig.name:page.name,ig?.username||'',ig?ig.pictureUrl:page.pictureUrl,page.id,credentials,conn.id,req.user.id];
     const row=taken
      ?(await db.query(`UPDATE social_accounts SET name=$4,username=$5,picture_url=$6,page_id=$7,encrypted_credentials=$8,connection_id=$9,status='Conectada',last_error='' WHERE id=$11 AND client_id=$1 AND network=$2 AND provider_id=$3 RETURNING *`,[...values,taken.id])).rows[0]
@@ -280,12 +303,11 @@ export function installSocialMeta(app){
   const row=(await pool.query('SELECT a.*,c.scopes FROM social_accounts a LEFT JOIN social_connections c ON c.id=a.connection_id WHERE a.id=$1',[req.params.id])).rows[0];
   if(!row)fail(404,'Conta não encontrada.');
   await assertClient(pool,req.user,row.client_id);
-  const c=metaConfig();if(!metaConfigured(c))fail(503,'A conexão com a Meta ainda não está configurada no servidor.');
+  const c=accountConfig(row);if(!c)fail(503,'A conexão desta conta não está configurada no servidor.');
   const scopes=row.scopes||[];
   let capabilities={...(row.capabilities||{})},status='Conectada',lastError='';
   try{
-   const cipher=row.encrypted_credentials?.pageTokenCipher;if(!cipher)throw new GraphError(401,190,'A autorização foi removida. Conecte de novo.');
-   const token=await openSecret(cipher,pageContext(row.page_id||row.provider_id));
+   const token=await openMetaPageToken(row);
    if(row.network==='Instagram'){
     const profile=await graphGet(c,'/'+row.provider_id,{fields:'username,name,followers_count,media_count'},token);
     let quota=null;try{const q=await graphGet(c,'/'+row.provider_id+'/content_publishing_limit',{fields:'config,quota_usage'},token);quota=q.data?.[0]||null;}catch{/* depende de instagram_content_publish */}

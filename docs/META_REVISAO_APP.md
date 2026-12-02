@@ -81,3 +81,15 @@ O usuário e a senha vão só no formulário da Meta, nunca neste repositório.
 - **Métricas:** números por dia e por publicação, apagados com a conta.
 - **Exclusão:** desconectar apaga tokens e métricas. O pedido pela Meta usa `/api/social/meta/data-deletion` e devolve um código de acompanhamento.
 - **Compartilhamento:** nenhum com terceiros além da hospedagem e do banco.
+
+## Instagram sem Página: login unificado (02/12/2026)
+
+Para apps novos a Meta recomenda o **login unificado**: o cliente entra com o Instagram ou o Facebook e não precisa de Página. Usa o mesmo app e segredo da Meta e um `config_id` próprio (`INSTAGRAM_CONFIG_ID`).
+
+1. Ligar o app a um portfólio empresarial. Sem isso a tela não abre.
+2. Criar a configuração com `instagram_basic`, `instagram_content_publish`, `instagram_manage_comments` e `instagram_manage_insights`. A configuração padrão pede mensagens e anúncios e não pede insights.
+3. Retorno: `https://DOMINIO/api/social/oauth/instagram/callback`.
+4. O cliente precisa de conta profissional e de acesso a um portfólio que contenha o Instagram.
+5. Acesso avançado e app publicado para clientes sem função no app.
+
+O login direto do Instagram (`INSTAGRAM_APP_ID` e `INSTAGRAM_APP_SECRET`) continua no código como alternativa, mas não apareceu no painel deste app.

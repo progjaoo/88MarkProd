@@ -741,3 +741,27 @@ Detalhes e pendências do titular (variáveis na Vercel, deploy da fase 1, teste
 - Corrigido na verificação: campo de resposta atrás do rodapé do modal; trilho de seções vazando em 390 px; comparação de métricas com período anterior incompleto.
 
 **Próximo.** Autorização para commit e deploy, variáveis `META_*`, teste real com Página de teste, portfólio empresarial.
+
+## 2026-12-02 · Migrações 38 e 39 aplicadas em produção
+
+- PR 6 (`6d19e8a`) foi publicado antes das migrações: conectar conta respondia 500 e o cron registrava erro a cada minuto.
+- Com autorização do titular, 38 e 39 foram aplicadas no SQL Editor do Neon (`production`), numa transação com a trava 884488, por volta das 11:18 BRT.
+- Conferido: versão 39, nove tabelas `social_*`, índice novo presente, restrição antiga ausente, 13 colunas novas. Branch de recuperação `social-pre-migration-2026-12-02` mantida.
+- Depois: "Instagram e Facebook" abre o diálogo da Meta com Continuar e Cancelar (não aceito); último erro do cron às 11:17:44, sem novos até 11:20.
+- Pendente: login e publicação reais, `META_WEBHOOK_VERIFY_TOKEN`, retirar o segredo de Preview. Plano: plans/PLANO_SOCIAL_CONTAS_CLIENTES_2026-12-02.md.
+- **Etapa 2 tentada pelo Neo em 02/12:** o diálogo da Meta respondeu "Você não tem Páginas" para a conta administradora do app. Encerrado sem conceder acesso; nenhuma conta ligada. Falta uma Página com Instagram profissional numa conta que tenha função no app. O segredo do app continua sem prova, porque o retorno não foi executado.
+
+## 2026-12-02 · Login do próprio Instagram
+
+**Estado: implementado e testado localmente com a API simulada (248 aprovados); não commitado nem publicado; nenhum login real.**
+
+- "Só o Instagram" abre o login do Instagram para o cliente entrar com a conta profissional dele (`server/socialInstagram.js`). Publicar, medir, comentar, avisos e exclusão de dados funcionam pelos dois logins. Sem migração nova.
+- O Social ganhou limitador de requisições próprio.
+- Painel da Meta: exige portfólio empresarial e, para o usuário logado, só oferece criar um novo. Nada foi criado.
+- Neo local: o modal mostra a opção e o que falta configurar, sem rolagem lateral. O estado configurado foi coberto só por teste.
+
+## 2026-12-02 · Login unificado e plano de insights
+
+- A documentação da Meta mostra que o painel atual usa o **login unificado**. "Só o Instagram" passou a usá-lo quando há `INSTAGRAM_CONFIG_ID`; o login direto ficou como alternativa. 249 testes com a API simulada; nenhum login real.
+- Portfólio da agência não apareceu para o usuário do app, nem no Business Suite deste navegador (só um portfólio pessoal). Nada foi criado, ligado nem convidado.
+- Plano: plans/PLANO_SOCIAL_INSIGHTS_DADOS_2026-12-02.md. Deploy pelo Codex: docs/PROMPT_CODEX_DEPLOY_LOGIN_INSTAGRAM_2026-12-02.md.

@@ -430,6 +430,106 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
    for(const [k,v] of Object.entries(previous)){if(v===undefined)delete process.env[k];else process.env[k]=v;}
   }
  });
+ await t.test('Social: login do próprio Instagram conecta, publica, renova e recusa o que não é do cliente',{timeout:30000},async()=>{
+  const {refreshInstagramTokens}=await import('../server/socialInstagram.js');
+  const env={INSTAGRAM_APP_ID:'555',INSTAGRAM_APP_SECRET:'ig-secret-test',PUBLIC_ORIGIN:'https://social.example.test'};
+  const previous=Object.fromEntries(Object.keys(env).map(k=>[k,process.env[k]])),realFetch=globalThis.fetch,calls=[];
+  const json=(b,status=200)=>new Response(JSON.stringify(b),{status,headers:{'content-type':'application/json'}});
+  let permissions='instagram_business_basic,instagram_business_content_publish,instagram_business_manage_comments',refresh=()=>json({access_token:'IG-RENOVADO',expires_in:5184000});
+  globalThis.fetch=async(input,init={})=>{
+   const url=String(input instanceof URL?input.href:input?.url||input);
+   if(!/^https:\/\/(graph|api)\.instagram\.com\//.test(url)){assert.ok(!url.startsWith('https://graph.facebook.com/'),'não pode usar o servidor do Facebook');return realFetch(input,init);}
+   const u=new URL(url),path=u.pathname.replace(/^\/v[\d.]+/,''),params=init.method==='POST'?Object.fromEntries(new URLSearchParams(String(init.body))):Object.fromEntries(u.searchParams);
+   calls.push({host:u.hostname,path,params});
+   if(path==='/oauth/access_token')return json({data:[{access_token:'IG-CURTO',user_id:'777',permissions}]});
+   if(path==='/access_token')return json({access_token:'IG-LONGO',expires_in:5184000});
+   if(path==='/refresh_access_token')return refresh();
+   if(path==='/me')return json({user_id:'17850',username:'cliente.ig',name:'Cliente IG'});
+   if(path==='/17850/media')return json({id:'901'});
+   if(path==='/901')return json({status_code:'FINISHED'});
+   if(path==='/17850/media_publish')return json({id:'9100'});
+   if(path==='/9100')return json({permalink:'https://www.instagram.com/p/ig/'});
+   if(path==='/17850/subscribed_apps')return json({success:true});
+   if(path==='/17850/content_publishing_limit')return json({data:[{quota_usage:0,config:{quota_total:100}}]});
+   if(path==='/17850')return json({username:'cliente.ig',followers_count:9,media_count:1});
+   return json({error:{message:'não simulado',code:100}},400);
+  };
+  const cli=await create('clients',{title:'Cliente login Instagram QA',status:'Ativo'}),other=await create('clients',{title:'Outro login Instagram QA',status:'Ativo'});
+  const start=async(id,who='admin')=>{const r=await req('/social/oauth/instagram/start','POST',{clientId:id},who);return r.status===200?new URL(r.body.url):r.status;};
+  const back=(query,who='admin')=>realFetch(base+'/social/oauth/instagram/callback?'+query,{headers:{Cookie:jar[who]},redirect:'manual'}).then(r=>r.headers.get('location'));
+  try{
+   for(const k of Object.keys(env))delete process.env[k];
+   assert.equal(await start(cli.id),503);
+   Object.assign(process.env,env);
+   assert.equal(await start(cli.id,'viewer'),403);assert.equal(await start(randomUUID()),404);
+   const url=await start(cli.id);
+   assert.equal(url.origin+url.pathname,'https://www.instagram.com/oauth/authorize');assert.equal(url.searchParams.get('client_id'),'555');assert.equal(url.searchParams.get('force_reauth'),'true');
+   assert.equal(url.searchParams.get('redirect_uri'),'https://social.example.test/api/social/oauth/instagram/callback');
+   const state=url.searchParams.get('state');
+   assert.match(await back('code=C&state='+state,'member'),/meta=invalid$/);
+   assert.match(await back('code=C&state='+state),/meta=instagram$/);
+   assert.match(await back('code=C&state='+state),/meta=invalid$/);
+   assert.match(await back('error=access_denied&state='+(await start(cli.id)).searchParams.get('state')),/meta=cancelled$/);
+   const list=(await req('/social/accounts?clientId='+cli.id)).body;assert.equal(list.length,1);assert.equal(list[0].username,'cliente.ig');assert.equal(list[0].login,'instagram');assert.ok(!JSON.stringify(list).includes('IG-LONGO'));
+   assert.ok(!JSON.stringify((await pool.query('SELECT * FROM social_accounts WHERE id=$1',[list[0].id])).rows).includes('IG-LONGO'));
+   assert.match(await back('code=C&state='+(await start(other.id)).searchParams.get('state')),/meta=taken$/);
+   assert.match(await back('code=C&state='+(await start(cli.id)).searchParams.get('state')),/meta=instagram$/);
+   assert.equal((await req('/social/accounts?clientId='+cli.id)).body.length,1);
+   permissions='';assert.match(await back('code=C&state='+(await start(cli.id)).searchParams.get('state')),/meta=scope$/);
+   const checked=await req('/social/accounts/'+list[0].id+'/check','POST',{});assert.equal(checked.body.status,'Conectada',JSON.stringify(checked.body));assert.equal(checked.body.capabilities.publish,true);assert.equal(checked.body.capabilities.insights,false);
+   assert.equal((await req('/social/accounts/'+list[0].id+'/subscribe','POST',{})).status,200);assert.equal(calls.find(c=>c.path==='/17850/subscribed_apps').params.subscribed_fields,'comments');
+   const form=new FormData();form.append('file',new Blob([new Uint8Array([0xff,0xd8,0xff,0xe0,1,2,3,4,5,6,7,8])],{type:'image/jpeg'}),'a.jpg');
+   const asset=await (await realFetch(base+'/social/assets/'+cli.id,{method:'POST',headers:{Cookie:jar.admin},body:form})).json();
+   const made=await req('/social/posts','POST',{clientId:cli.id,accountIds:[list[0].id],caption:'IG próprio',media:[{id:asset.id}],scheduledAt:null});
+   assert.equal(made.status,201,JSON.stringify(made.body));assert.equal(made.body.targets[0].status,'Publicado',JSON.stringify(made.body));
+   const container=calls.find(c=>c.path==='/17850/media');assert.equal(container.host,'graph.instagram.com');assert.equal(container.params.access_token,'IG-LONGO');assert.equal(container.params.appsecret_proof,undefined);
+   await pool.query("UPDATE social_connections SET expires_at=now()+interval '5 days',updated_at=now()-interval '1 day' WHERE provider='instagram'");
+   assert.equal((await refreshInstagramTokens()).refreshed,1);assert.equal((await refreshInstagramTokens()).refreshed,0);
+   refresh=()=>json({error:{message:'venceu',code:190}},400);
+   await pool.query("UPDATE social_connections SET expires_at=now()+interval '5 days',updated_at=now()-interval '1 day' WHERE provider='instagram'");
+   await refreshInstagramTokens();assert.equal((await req('/social/accounts?clientId='+cli.id)).body[0].status,'Reconectar');
+   const body=Buffer.from(JSON.stringify({algorithm:'HMAC-SHA256',user_id:'777'})).toString('base64url');
+   const gone=await realFetch(base+'/social/meta/data-deletion',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({signed_request:createHmac('sha256','ig-secret-test').update(body).digest('base64url')+'.'+body})});
+   assert.equal(gone.status,200);assert.equal((await req('/social/accounts?clientId='+cli.id)).body.length,0);
+  }finally{
+   globalThis.fetch=realFetch;
+   await pool.query('DELETE FROM social_targets');await pool.query('DELETE FROM m_social_posts WHERE client_id=$1',[cli.id]);
+   for(const [k,v] of Object.entries(previous)){if(v===undefined)delete process.env[k];else process.env[k]=v;}
+  }
+ });
+ await t.test('Social: login unificado liga o Instagram compartilhado, sem Página e sem expor token',async()=>{
+  const env={META_APP_ID:'111',META_APP_SECRET:'app-secret-test',META_CONFIG_ID:'222',META_REDIRECT_URI:'https://social.example.test/api/social/oauth/meta/callback',INSTAGRAM_CONFIG_ID:'333',PUBLIC_ORIGIN:'https://social.example.test'};
+  const previous=Object.fromEntries(Object.keys(env).map(k=>[k,process.env[k]])),realFetch=globalThis.fetch,calls=[];
+  const json=(b,status=200)=>new Response(JSON.stringify(b),{status,headers:{'content-type':'application/json'}});
+  let scopes=['instagram_basic','instagram_content_publish','instagram_manage_comments'];
+  globalThis.fetch=async(input,init={})=>{
+   const url=String(input instanceof URL?input.href:input?.url||input);if(!url.startsWith('https://graph.facebook.com/'))return realFetch(input,init);
+   const u=new URL(url),path=u.pathname.replace(/^\/v[\d.]+/,''),params=init.method==='POST'?Object.fromEntries(new URLSearchParams(String(init.body))):Object.fromEntries(u.searchParams);calls.push({path,params});
+   if(path==='/oauth/access_token')return json({access_token:'SUAT-TOKEN'});
+   if(path==='/debug_token')return json({data:{scopes,expires_at:0}});
+   if(path==='/me')return json({client_business_id:'8800',id:'1'});
+   if(path==='/me/assigned_instagram_accounts')return json({data:[{id:'17860',username:'cliente.unificado'}]});
+   if(path==='/17860/subscribed_apps')return json({success:true});
+   return json({error:{message:'não simulado',code:100}},400);
+  };
+  const cli=await create('clients',{title:'Cliente login unificado QA',status:'Ativo'});
+  const start=async()=>new URL((await req('/social/oauth/instagram/start','POST',{clientId:cli.id})).body.url);
+  const back=state=>realFetch(base+'/social/oauth/instagram/callback?code=C&state='+state,{headers:{Cookie:jar.admin},redirect:'manual'}).then(r=>r.headers.get('location'));
+  try{
+   Object.assign(process.env,env);
+   const url=await start();assert.equal(url.hostname,'www.facebook.com');assert.equal(url.searchParams.get('config_id'),'333');assert.equal(url.searchParams.get('prompt'),'login');
+   const location=await back(url.searchParams.get('state'));assert.match(location,/meta=connected&conexao=/);
+   const id=new URLSearchParams(location.split('?')[1]).get('conexao'),found=await req('/social/connections/'+id+'/assets');
+   assert.equal(found.body.assets[0].kind,'instagram');assert.ok(!JSON.stringify(found.body).includes('SUAT'));
+   assert.equal((await req('/social/accounts','POST',{connectionId:id,items:[{network:'Facebook',id:'17860'}]})).status,422);
+   const linked=await req('/social/accounts','POST',{connectionId:id,items:[{network:'Instagram',id:'17860'}]});assert.equal(linked.status,201,JSON.stringify(linked.body));assert.equal(linked.body[0].username,'cliente.unificado');assert.ok(!JSON.stringify(linked.body).includes('SUAT'));
+   assert.ok(!JSON.stringify((await pool.query('SELECT * FROM social_connections WHERE id=$1',[id])).rows).includes('SUAT'));
+   assert.equal((await req('/social/accounts/'+linked.body[0].id+'/subscribe','POST',{})).status,200);
+   const sub=calls.find(c=>c.path==='/17860/subscribed_apps');assert.equal(sub.params.subscribed_fields,'comments');assert.equal(sub.params.access_token,'SUAT-TOKEN');assert.ok(sub.params.appsecret_proof);
+   scopes=[];assert.match(await back((await start()).searchParams.get('state')),/meta=scope$/);
+   assert.equal((await req('/social/accounts/'+linked.body[0].id,'DELETE')).status,200);
+  }finally{globalThis.fetch=realFetch;for(const [k,v] of Object.entries(previous)){if(v===undefined)delete process.env[k];else process.env[k]=v;}}
+ });
  await t.test('assinatura pessoal aceita estilos e imagem privada sem exposição na equipe',async()=>{
   const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a1N8AAAAASUVORK5CYII=';
   const base={name:member.name,email:member.email};

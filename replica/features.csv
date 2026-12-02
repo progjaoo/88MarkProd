@@ -200,7 +200,7 @@ ADS-01 Área Ads,Plataforma,could,yes,no,QA 01/12 PAR-08: área nova na referên
 FLX-01 Área Fluxo,Plataforma,could,yes,no,QA 01/12 PAR-08: escopo a decidir
 UI-DARK Tema escuro legível em navegação e modais,Global,should,yes,yes,"QA 01/12: cores fixas trocadas por variáveis do tema; 40 telas e 5 modais sem texto abaixo de 3:1"
 DEM-PWR-CARD Power-ups deste card (regras que valem só para um card),Demandas,could,yes,yes,01/12: regra com taskId vale em qualquer coluna; testado na API
-SOC-CONN Conectar uma conta: cliente e depois a rede (Instagram e Facebook / Só Facebook / Só Instagram),Social,must,yes,partial,"02/12: app da Meta criado e fluxo pronto; falta o login real; Só Instagram (Login do Instagram) fica para depois"
+SOC-CONN Conectar uma conta: cliente e depois a rede (Instagram e Facebook / Só Facebook / Só Instagram),Social,must,yes,partial,"02/12: app da Meta criado e fluxo pronto; falta o login real; Só Instagram implementado localmente; falta portfólio no app e login real"
 SOC-ACC Aba Contas: contas por cliente com estado; verificar; reconectar e desconectar,Social,should,yes,yes,01/12: verificado no Neo com conexão fictícia
 SOC-PRIV Política de privacidade e exclusão de dados exigidas pela Meta,Social,must,no,yes,01/12: /privacidade e callbacks signed_request; texto para a agência revisar
 SOC-NOVO Novo agendamento: cliente e contas; legenda com contador e legendas padrão; mídia com texto alternativo; formato; data e atalhos; prévia e resumo,Social,must,yes,yes,"02/12: verificado no Neo com dados fictícios; localização e marcações e enquete e selos ficam de fora"

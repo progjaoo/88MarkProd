@@ -20,6 +20,8 @@ Nunca use prefixo VITE_ para segredos: valores VITE_ podem ir para o navegador.
 | META_APP_ID / META_APP_SECRET / META_CONFIG_ID | Social: OAuth da Meta (Facebook Login para Empresas) | Vercel; o segredo é digitado pelo titular |
 | META_WEBHOOK_VERIFY_TOKEN | Valor aleatório criado pelo titular e repetido no painel de webhooks da Meta | Vercel |
 | PUBLIC_ORIGIN (Social) | Precisa ser HTTPS público: a Meta baixa a mídia por ele. Sem isso, agendar com mídia responde 503 | Vercel |
+| INSTAGRAM_CONFIG_ID | Login unificado (Instagram sem Página); não é segredo e usa o app da Meta | Vercel |
+| INSTAGRAM_APP_ID / INSTAGRAM_APP_SECRET | Alternativa, só se o painel oferecer o login direto do Instagram. São do app do Instagram, diferentes dos da Meta. Retorno: `PUBLIC_ORIGIN` + `/api/social/oauth/instagram/callback` | Vercel; a chave é digitada pelo titular |
 | META_REDIRECT_URI | Callback exato cadastrado no app da Meta (`https://DOMINIO/api/social/oauth/meta/callback`) | Vercel |
 | META_GRAPH_VERSION | Versão da Graph API validada (padrão do código: v27.0) | Vercel, opcional |
 | GOOGLE_CALENDAR_CLIENT_ID/SECRET | OAuth Calendar | Vercel |

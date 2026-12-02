@@ -23,6 +23,7 @@ Comece por este índice e pelo [PROGRESS.MD](../PROGRESS.MD). Nenhuma funcionali
 | [Integrações](INTEGRACOES.md) | Provedores implementados, pendências e regras |
 | [Google Agenda, Tasks e Drive](GOOGLE_WORKSPACE.md) | OAuth, escopos, importação/exportação e Picker |
 | [Tarefa do Codex: deploy de 02/12](PROMPT_CODEX_DEPLOY_2026-12-02.md) | Publicação do lote pelo BrowserOS Neo, migrações 38 e 39, pontos de confirmação e volta atrás |
+| [Tarefa do Codex: login do Instagram](PROMPT_CODEX_DEPLOY_LOGIN_INSTAGRAM_2026-12-02.md) | Publicação, variáveis e teste em produção |
 | [Revisão do app da Meta](META_REVISAO_APP.md) | Justificativa por permissão, roteiro dos vídeos, instruções ao revisor e pendências |
 | [Social Media: contexto de implementação](SOCIAL_MEDIA_CONTEXTO_IMPLEMENTACAO.md) | Levantamento de Instagram/Facebook, YouTube/TikTok, telas, APIs e planejamento |
 | [Arquivos privados em produção](ARMAZENAMENTO_BLOB.md) | Upload direto, permissões, limites e operação do Blob |

@@ -28,7 +28,7 @@ export default function SocialComposer(){
  const [uploading,setUploading]=useState(0),[dragging,setDragging]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[confirmNow,setConfirmNow]=useState(false),[templates,setTemplates]=useState(false);
  const fileInput=useRef<HTMLInputElement>(null),alive=useRef(true);
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
- useEffect(()=>{let live=true;Promise.all([api<SocialAccount[]>('/social/accounts'),api<{meta:{configured:boolean}}>('/social/config')]).then(([list,cfg])=>{if(!live)return;setAccounts(list);setConfigured(cfg.meta.configured);}).catch(e=>{if(live){setError(e.message);setAccounts([]);}});return()=>{live=false;};},[]);
+ useEffect(()=>{let live=true;Promise.all([api<SocialAccount[]>('/social/accounts'),api<{meta:{configured:boolean};instagram:{configured:boolean}}>('/social/config')]).then(([list,cfg])=>{if(!live)return;setAccounts(list);setConfigured(cfg.meta.configured||cfg.instagram.configured);}).catch(e=>{if(live){setError(e.message);setAccounts([]);}});return()=>{live=false;};},[]);
  const draft=postId?data.records.socialPosts?.find(p=>p.id===postId):undefined;
  // Edição: publicação já agendada (com destinos) ou rascunho do planejamento.
  useEffect(()=>{if(!postId)return;let live=true;
