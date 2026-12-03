@@ -812,3 +812,25 @@ Detalhes e pendências do titular (variáveis na Vercel, deploy da fase 1, teste
 
 
 - CI: o commit de reenvio foi criado, mas o GitHub Actions não iniciou Validate; nenhuma migração de produção foi aplicada.
+
+## 2026-12-03 · Paridade da tela de login
+
+Plano: plans/PLANO_LOGIN_PARIDADE_2026-12-03.md. Branch `feat/login-parity`, sem push nem publicação.
+
+- Nova moldura de acesso (login, recuperação, redefinição e preparação da agência), com marca, textos e captura próprios (`app/public/access/`, só dados fictícios).
+- "Manter-me conectado": 7 dias marcado (padrão); desmarcado, cookie de sessão e 12 h no servidor.
+- Código do autenticador em segundo passo, pedido apenas com a senha certa.
+- 250 testes aprovados. Neo local: medidas em 1092, 1440, 768 e 390 px sem rolagem lateral; claro e escuro; senha errada, segundo passo, código errado, Voltar, código de recuperação, recuperar senha, link incompleto e preparação num banco vazio. Bancos descartáveis apagados.
+- Disco C: quase cheio: os testes rodaram copiando o código para o contêiner no ar, sem reconstruir a imagem. A imagem local não foi reconstruída.
+
+Diferenças que ficam em relação à referência:
+
+| Item | Motivo |
+|---|---|
+| Logo, frases e captura | Marca própria |
+| Sem "Ver os planos", Sobre e Termos | Fora do escopo; só existe a Privacidade |
+| Formulário um pouco mais baixo a 1440 px | Efeito de faltar a linha dos planos |
+| Atalhos quebram em 3, 3 e 2 | Nomes das nossas áreas |
+| Borda dos campos com pouco contraste | Mesmo tom da referência; fica abaixo de 3:1 |
+
+Não verificado: envio real do e-mail de recuperação, link de redefinição válido, ordem completa só por teclado com leitor de tela e a produção.

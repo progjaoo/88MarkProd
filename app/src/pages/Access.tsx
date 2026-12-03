@@ -1,15 +1,40 @@
 import {useState} from 'react';
 import {Link} from 'react-router-dom';
-import {Eye,EyeOff,ArrowRight,AudioLines,KanbanSquare,Calendar,CheckCircle2} from 'lucide-react';
+import {ArrowLeft,Eye,EyeOff,LogIn} from 'lucide-react';
+import AccessShell from '../components/AccessShell';
+import {ApiError} from '../lib/api';
 import {useAuth} from '../lib/session';
-import './RecoveryAccess.css';
+
 export default function Access(){
- const {login,setup,needsSetup}=useAuth();const [form,setForm]=useState({name:'',agency:'88MarkPro',email:'',password:''}),[show,setShow]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false);
- const [otp,setOtp]=useState('');
- const set=(key:string,value:string)=>setForm({...form,[key]:value});
- return <div className="access-layout"><main className="access-main"><Link className="brand" to="/login"><AudioLines/> 88MarkPro</Link><div className="access-form"><span className="eyebrow">SUA AGÊNCIA, EM SINTONIA</span><h1>{needsSetup?'Prepare sua agência':'Bom ter você por aqui'}</h1><p className="muted">{needsSetup?'Crie a conta administradora desta instalação para começar.':'Entre para acompanhar sua equipe e suas entregas.'}</p><form onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');try{if(needsSetup)await setup(form);else await login(form.email,form.password,otp);}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}>
- {needsSetup&&<><label>Seu nome<input required value={form.name} onChange={e=>set('name',e.target.value)} autoComplete="name"/></label><label>Nome da agência<input required value={form.agency} onChange={e=>set('agency',e.target.value)}/></label></>}
- <label>E-mail<input type="email" required autoComplete="username" value={form.email} onChange={e=>set('email',e.target.value)} placeholder="voce@agencia.com"/></label><label>Senha<div className="password-wrap"><input type={show?'text':'password'} required minLength={needsSetup?12:1} autoComplete={needsSetup?'new-password':'current-password'} value={form.password} onChange={e=>set('password',e.target.value)}/><button type="button" className="icon-btn" aria-label={show?'Ocultar senha':'Mostrar senha'} onClick={()=>setShow(!show)}>{show?<EyeOff size={18}/>:<Eye size={18}/>}</button></div></label>
- {!needsSetup&&<label>Código do autenticador (se ativado)<input autoComplete="one-time-code" maxLength={50} value={otp} onChange={e=>setOtp(e.target.value.trim())} placeholder="Código ou recuperação"/></label>}
- {needsSetup&&<p className="small muted">Use uma senha com pelo menos 12 caracteres. Você poderá cadastrar a equipe nas configurações.</p>}{error&&<p className="error" role="alert">{error}</p>}<button className="btn primary access-submit" disabled={busy}>{busy?'Entrando…':needsSetup?'Criar agência':'Entrar'}<ArrowRight size={18}/></button></form>{!needsSetup&&<Link className="access-forgot" to="/forgot-password">Esqueceu sua senha?</Link>}</div><footer className="small muted">88MarkPro · Gestão da sua agência</footer></main><aside className="access-visual"><span className="pill">Da ideia à entrega</span><h2>Todo o seu trabalho.<br/>No mesmo compasso.</h2><p>Planeje, produza e acompanhe o que move a sua agência.</p><div className="preview-window"><div className="preview-dots">● ● ●</div><div className="row"><KanbanSquare size={20}/><strong>Seu próximo grande projeto</strong></div><div className="preview-columns">{['A fazer','Fazendo','Feito'].map((x,i)=><div key={x}><span className="small muted">{x}</span><div className="preview-ticket">{['Planejamento de conteúdo','Campanha da semana','Briefing aprovado'][i]}<div className="row small muted"><Calendar size={13}/> Tudo no seu tempo {i===2&&<CheckCircle2 size={14}/>}</div></div></div>)}</div></div><div className="visual-caption"><span className="brand-mark">88</span><span>Mais clareza para a equipe.<br/>Mais espaço para criar.</span></div></aside></div>;
+ const {login,setup,needsSetup}=useAuth();
+ const [form,setForm]=useState({name:'',agency:'88MarkPro',email:'',password:''}),[show,setShow]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ const [remember,setRemember]=useState(true),[askCode,setAskCode]=useState(false),[otp,setOtp]=useState('');
+ const set=(key:string,value:string)=>setForm(current=>({...current,[key]:value}));
+ const back=()=>{setAskCode(false);setOtp('');setError('');};
+ const submit=async(event:React.FormEvent)=>{
+  event.preventDefault();if(busy)return;setBusy(true);setError('');
+  try{if(needsSetup)await setup(form);else await login(form.email,form.password,askCode?otp:undefined,remember);}
+  catch(failure){
+   if(failure instanceof ApiError&&failure.needsCode&&!askCode)setAskCode(true);
+   else setError((failure as Error).message);
+  }finally{setBusy(false);}
+ };
+ const title=needsSetup?'Prepare sua agência':askCode?'Confirme que é você':'Bom ter você por aqui';
+ const subtitle=needsSetup?'Crie a conta administradora desta instalação para começar.':askCode?'Digite o código do aplicativo autenticador ou um código de recuperação.':'Acesse com o e-mail e a senha da sua equipe.';
+ return <AccessShell title={title} subtitle={subtitle} compact={!needsSetup&&!askCode}>
+  <form className="auth-form" onSubmit={event=>void submit(event)}>
+   {askCode?<label><span className="auth-label">Código do autenticador ou de recuperação</span><input autoFocus required autoComplete="one-time-code" maxLength={50} value={otp} onChange={e=>setOtp(e.target.value.trim())}/></label>:<>
+    {needsSetup&&<><label><span className="auth-label">Seu nome</span><input required autoComplete="name" value={form.name} onChange={e=>set('name',e.target.value)}/></label><label><span className="auth-label">Nome da agência</span><input required value={form.agency} onChange={e=>set('agency',e.target.value)}/></label></>}
+    <label><span className="auth-label">E-mail</span><input type="email" required autoComplete="username" value={form.email} onChange={e=>set('email',e.target.value)}/></label>
+    <div className="auth-field"><div className="auth-field-head"><label className="auth-label" htmlFor="auth-password">Senha</label>{!needsSetup&&<Link className="auth-forgot-inline" to="/forgot-password">Esqueci a senha</Link>}</div><span className="auth-password"><input id="auth-password" type={show?'text':'password'} required minLength={needsSetup?12:1} autoComplete={needsSetup?'new-password':'current-password'} value={form.password} onChange={e=>set('password',e.target.value)}/><button type="button" aria-label={show?'Ocultar senha':'Mostrar senha'} aria-pressed={show} onClick={()=>setShow(!show)}>{show?<EyeOff size={17}/>:<Eye size={17}/>}</button></span></div>
+    {needsSetup?<p className="auth-note">Use uma senha com pelo menos 12 caracteres. Você poderá cadastrar a equipe nas configurações.</p>:<>
+     <label className="auth-check"><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/>Manter-me conectado neste aparelho</label>
+     <Link className="auth-link auth-forgot-below" to="/forgot-password">Esqueci minha senha</Link>
+    </>}
+   </>}
+   {error&&<p className="error" role="alert">{error}</p>}
+   <button className="auth-submit" disabled={busy}><LogIn size={16} aria-hidden="true"/>{busy?'Entrando…':needsSetup?'Criar agência':'Entrar'}</button>
+  </form>
+  {askCode&&<button type="button" className="auth-link auth-back" onClick={back}><ArrowLeft size={14} aria-hidden="true"/>Voltar</button>}
+ </AccessShell>;
 }

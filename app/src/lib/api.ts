@@ -1,5 +1,5 @@
 import {workbookXlsx} from '../../../shared/xlsx.js';
-export class ApiError extends Error { status:number; constructor(message:string,status:number){super(message);this.status=status;} }
+export class ApiError extends Error { status:number; needsCode?:boolean; constructor(message:string,status:number){super(message);this.status=status;} }
 const apiBase=import.meta.env.VITE_API_BASE_URL || (['127.0.0.1','localhost'].includes(location.hostname)&&location.port==='56252'?`http://${location.hostname}:8088/api`:'/api');
 export const apiUrl=(path:string)=>apiBase+path;
 export async function api<T=any>(path:string, options:RequestInit={}):Promise<T>{
@@ -15,7 +15,7 @@ export async function api<T=any>(path:string, options:RequestInit={}):Promise<T>
   catch(error){if((error as Error)?.name==='AbortError')throw error;throw new ApiError('Não foi possível falar com o servidor. Confira a conexão e tente de novo.',0);}
   if(!response.headers.get('content-type')?.includes('application/json'))throw new ApiError('O servidor não respondeu com JSON. Confira o endereço da API e os containers.',502);
   const data=await response.json();
-  if(!response.ok){if(response.status===401&&!['/auth/','/portal/','/public/'].some(prefix=>path.startsWith(prefix)))window.dispatchEvent(new Event('session-expired'));throw new ApiError(data.error||'Falha na solicitação.',response.status);}
+  if(!response.ok){if(response.status===401&&!['/auth/','/portal/','/public/'].some(prefix=>path.startsWith(prefix)))window.dispatchEvent(new Event('session-expired'));const failure=new ApiError(data.error||'Falha na solicitação.',response.status);if(data.needsCode)failure.needsCode=true;throw failure;}
   return data;
 }
 export const json=(method:string,body?:unknown):RequestInit=>({method,...(body===undefined?{}:{body:JSON.stringify(body)})});

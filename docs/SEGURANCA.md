@@ -53,3 +53,6 @@ Gestão de pessoas exige sessão por senha e área Acessos efetiva (interseção
 
 Remoção lógica conserva IDs de autoria para não transformar notas privadas em conteúdo sem dono. Conta fica desativada, senha removida, e-mail liberado por anonimização técnica e convites/links/sessões revogados. Convite expira em sete dias, é de uso único e só seu hash permanece no banco. Não incluir URL/token em logs ou relatórios.
 
+## Sessão e segundo fator (03/12/2026)
+
+O segundo passo informa que a senha está correta, como em qualquer login em duas etapas; o limite de tentativas do login continua valendo. Sem "manter conectado", a sessão vence em 12 h no servidor.
