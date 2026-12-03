@@ -858,3 +858,9 @@ Não verificado: instalação em iPhone e Android reais, recorte do iPhone, logi
 - A branch Neon schema-only `pwa-preview-schema-2026-12-03` expira em 04/12/2026 às 15:44 BRT. Há outra branch temporária `pwa-preview-2026-12-03` com cópia não anonimizada de Production; ela não foi conectada ao Preview e expira em até 7 dias. Não foi excluída.
 - Nenhuma migration, alteração em Production, ação no painel Meta/Google, instalação PWA ou publicação social ocorreu.
 
+### Primeiro administrador do Preview
+
+- Após o titular pedir a criação de um acesso de agência, o primeiro administrador foi criado no banco Preview isolado (HTTP 201). O bootstrap usou temporariamente `SETUP_TOKEN`, somente para a branch `feat/pwa`; a variável foi removida do Vercel antes do redeploy final `dpl_CytWYfiJYuJYoCqibnpQ9ac9KAV8` e não aparece mais na lista de variáveis.
+- Login validado no deploy sem token (HTTP 200); `/app` carregou com o perfil administrador João Marcos Valente e a agência 88Labs. `GET /api/health` confirmou banco conectado e armazenamento `ok`. Credenciais e token não são registrados neste arquivo.
+- A branch Neon permanece temporária/schema-only, com expiração indicada para 04/12/2026 às 15:44 BRT. O administrador e os dados de Preview dependem da permanência dessa branch.
+
