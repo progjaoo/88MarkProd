@@ -841,7 +841,8 @@ Plano: plans/PLANO_PWA_2026-12-03.md. Branch `feat/pwa`, sem push nem publicaç�
 
 - Instalação nas telas da equipe (`/login` e `/app`): manifesto, ícones, botão "Instalar aplicativo" (passos próprios no iPhone) e aviso "Sem conexão".
 - Barra do topo fixa até 767 px. O menu aberto passou a travar a rolagem só no `<html>`.
-- 256 testes aprovados no contêiner, sem reconstruir a imagem.
+- 257 testes aprovados no contêiner, sem reconstruir a imagem.
+- Revisão independente do ramo: nada crítico; corrigido o caso de arquivo sob demanda ausente depois de uma publicação (o app pergunta antes de atualizar), reproduzido no QA removendo o arquivo.
 - Neo local, 375 a 390 px: barra em 0 após rolar, com menu e busca; foco no conteúdo para abaixo da barra; 768 e 1440 px sem mudança; claro e escuro; botão de instalação oferecido pelo navegador; marcas ausentes em privacidade e portal; aviso sem internet e "Tentar de novo".
 - Decisão de tela: o responsivo geral (`feat/responsive`) ficou fora a pedido.
 

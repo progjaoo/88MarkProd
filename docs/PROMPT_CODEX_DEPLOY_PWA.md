@@ -35,7 +35,7 @@ git diff --stat origin/main...feat/pwa
 
 - A árvore precisa estar limpa e no ramo `feat/pwa`.
 - Se a `main` tiver commits que o ramo não tem (`git log --oneline feat/pwa..origin/main`), pare e avise.
-- O diff só pode ter: documentos do PWA, `PROGRESS.MD`, `docs/SEGURANCA.md`, `scripts/pwa-icons.py`, `shared/pwaRoutes.js`, `shared/pwaInstall.js`, `tests/pwa.test.js`, `app/public/` (manifesto, `sw.js`, `offline.html`, `icons/`) e, em `app/src/`, `App.tsx`, `main.tsx`, `lib/pwa.ts`, `components/InstallApp.*`, `components/ProductionSidebar.tsx`, `components/WorkspaceLayout.css` e `components/WorkspaceShell.tsx`. Qualquer outro arquivo: pare.
+- O diff só pode ter: documentos do PWA, `PROGRESS.MD`, `docs/SEGURANCA.md`, `scripts/pwa-icons.py`, `shared/pwaRoutes.js`, `shared/pwaInstall.js`, `shared/pwaUpdate.js`, `tests/pwa.test.js`, `app/public/` (manifesto, `sw.js`, `offline.html`, `icons/`) e, em `app/src/`, `App.tsx`, `main.tsx`, `lib/pwa.ts`, `components/InstallApp.*`, `components/ProductionSidebar.tsx`, `components/WorkspaceLayout.css` e `components/WorkspaceShell.tsx`. Qualquer outro arquivo: pare.
 
 ```powershell
 npm --prefix app run build
@@ -45,7 +45,7 @@ npm --prefix app run build
 node --test tests/pwa.test.js
 ```
 
-Esperado: 6 aprovados. A suíte completa (**256**) já passou localmente e roda de novo no check **Validate**. O disco C: está quase cheio: **não** reconstrua a imagem Docker.
+Esperado: 7 aprovados. A suíte completa (**257**) já passou localmente e roda de novo no check **Validate**. O disco C: está quase cheio: **não** reconstrua a imagem Docker.
 
 ## 3. Publicar
 
@@ -78,6 +78,8 @@ Peça que o titular faça e registre o que ele disser; sem a resposta, marque **
 **iPhone (Safari):** abrir o site em `/login` → Compartilhar → Adicionar à Tela de Início → abrir pelo ícone → entrar (o app instalado pede login de novo) → rolar uma tela longa e conferir a barra do topo abaixo do recorte → abrir e fechar o menu.
 
 **Android (Chrome):** entrar → menu → "Instalar aplicativo" → abrir pelo ícone → mesmas conferências.
+
+**Depois de cada publicação:** o app instalado que ficou aberto continua na versão antiga; fechar por completo e abrir de novo. Se aparecer a pergunta "Atualizar agora?", é o app avisando disso.
 
 **Nos dois:** ligar o modo avião e abrir o app (aparece "Sem conexão"), desligar e tocar em "Tentar de novo". Depois, tentar conectar uma conta Meta ou Google de dentro do app instalado e dizer se voltou para o app. Não publicar nada em rede social.
 

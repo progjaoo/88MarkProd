@@ -2,6 +2,7 @@
 import {useSyncExternalStore} from 'react';
 import {isTeamRoute} from '../../../shared/pwaRoutes.js';
 import {installMode} from '../../../shared/pwaInstall.js';
+import {watchStaleBuild} from '../../../shared/pwaUpdate.js';
 
 type InstallPrompt=Event&{prompt:()=>Promise<unknown>};
 let deferred:InstallPrompt|null=null,installed=false;
@@ -22,6 +23,7 @@ const syncThemeColor=()=>document.querySelector('meta[name="theme-color"][data-p
 
 /** Chamar antes de renderizar: o navegador pode oferecer a instalação logo no carregamento. */
 export function startPwa(){
+ watchStaleBuild(window,{online:()=>navigator.onLine,ask:message=>window.confirm(message),reload:()=>window.location.reload()});
  window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferred=event as InstallPrompt;notify();});
  window.addEventListener('appinstalled',()=>{deferred=null;installed=true;notify();});
  new MutationObserver(syncThemeColor).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});

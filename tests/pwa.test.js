@@ -4,6 +4,7 @@ import {existsSync,readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {isTeamRoute} from '../shared/pwaRoutes.js';
 import {installMode} from '../shared/pwaInstall.js';
+import {watchStaleBuild} from '../shared/pwaUpdate.js';
 
 test('só as telas da equipe são instaláveis',()=>{
   for(const path of ['/app','/app/','/app/clientes','/login'])assert.equal(isTeamRoute(path),true,path);
@@ -76,4 +77,17 @@ test('sem internet mostra o aviso, a única página guardada',async()=>{
   const page=asset('offline.html').toString();
   assert.match(page,/Sem conexão/);assert.match(page,/Tentar de novo/);
   assert.doesNotMatch(page,/<script|<img|<link/i); // tem de funcionar sozinha e sob a CSP
+});
+
+test('depois de uma publicação, arquivo ausente oferece atualizar sem forçar',()=>{
+  const target=new EventTarget(),asked=[];let reloads=0,answer=false,online=true;
+  watchStaleBuild(target,{online:()=>online,ask:message=>{asked.push(message);return answer;},reload:()=>{reloads++;}});
+  const fail=()=>{const event=new Event('vite:preloadError',{cancelable:true});target.dispatchEvent(event);return event;};
+  assert.equal(fail().defaultPrevented,false); // o erro continua chegando a quem pediu o arquivo
+  assert.equal(reloads,0);
+  assert.match(asked[0],/versão nova/);assert.match(asked[0],/não foi salvo/);
+  online=false;answer=true;fail(); // sem internet não é versão nova, e recarregar perderia a tela
+  assert.deepEqual([asked.length,reloads],[1,0]);
+  online=true;fail();
+  assert.equal(reloads,1);
 });
