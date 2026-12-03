@@ -834,3 +834,16 @@ Diferenças que ficam em relação à referência:
 | Borda dos campos com pouco contraste | Mesmo tom da referência; fica abaixo de 3:1 |
 
 Não verificado: envio real do e-mail de recuperação, link de redefinição válido, ordem completa só por teclado com leitor de tela e a produção.
+
+## 2026-12-03 · PWA da equipe e barra fixa no celular
+
+Plano: plans/PLANO_PWA_2026-12-03.md. Branch `feat/pwa`, sem push nem publicação. Publicação: docs/PROMPT_CODEX_DEPLOY_PWA.md.
+
+- Instalação nas telas da equipe (`/login` e `/app`): manifesto, ícones, botão "Instalar aplicativo" (passos próprios no iPhone) e aviso "Sem conexão".
+- Barra do topo fixa até 767 px. O menu aberto passou a travar a rolagem só no `<html>`.
+- 256 testes aprovados no contêiner, sem reconstruir a imagem.
+- Neo local, 375 a 390 px: barra em 0 após rolar, com menu e busca; foco no conteúdo para abaixo da barra; 768 e 1440 px sem mudança; claro e escuro; botão de instalação oferecido pelo navegador; marcas ausentes em privacidade e portal; aviso sem internet e "Tentar de novo".
+- Decisão de tela: o responsivo geral (`feat/responsive`) ficou fora a pedido.
+
+Não verificado: instalação em iPhone e Android reais, recorte do iPhone, login no app instalado, conexão Meta/Google de dentro dele e a produção. O ícone da aba do navegador continua o padrão do Vite.
+
