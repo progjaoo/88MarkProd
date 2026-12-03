@@ -1,5 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {existsSync,readFileSync} from 'node:fs';
+import vm from 'node:vm';
 import {isTeamRoute} from '../shared/pwaRoutes.js';
 import {installMode} from '../shared/pwaInstall.js';
 
@@ -18,4 +20,60 @@ test('modo de instalação por aparelho',()=>{
   assert.equal(installMode({...base,userAgent:mac,maxTouchPoints:0}),'unavailable');
   assert.equal(installMode(base),'unavailable');
   assert.equal(installMode({...base,userAgent:iphone,standalone:true}),'installed');
+});
+
+// O contêiner só tem app/dist; o repositório só tem app/public antes do build.
+const asset=name=>{
+  const file=['app/public/','app/dist/'].map(dir=>new URL('../'+dir+name,import.meta.url)).find(url=>existsSync(url));
+  assert.ok(file,name+' ausente');return readFileSync(file);
+};
+const pngSize=name=>{const body=asset(name);return [body.readUInt32BE(16),body.readUInt32BE(20)];};
+
+test('manifesto abre o app da equipe em tela cheia',()=>{
+  const m=JSON.parse(asset('manifest.webmanifest'));
+  assert.deepEqual(
+    [m.name,m.short_name,m.id,m.start_url,m.scope,m.display,m.lang,m.background_color,m.theme_color],
+    ['88MarkPro','88MarkPro','/app','/app','/','standalone','pt-BR','#111113','#ffffff']);
+  assert.deepEqual(m.icons.map(i=>[i.src,i.sizes,i.purpose]),[
+    ['/icons/icon-192.png','192x192','any'],
+    ['/icons/icon-512.png','512x512','any'],
+    ['/icons/icon-maskable-512.png','512x512','maskable']]);
+  for(const icon of m.icons){const size=Number(icon.sizes.split('x')[0]);assert.deepEqual(pngSize(icon.src.slice(1)),[size,size]);}
+  assert.deepEqual(pngSize('icons/apple-touch-icon.png'),[180,180]);
+});
+
+function worker({network}){
+  const listeners={},stored=[];
+  const context={URL,Promise,
+    self:{addEventListener:(type,fn)=>{listeners[type]=fn;},skipWaiting:async()=>{},clients:{claim:async()=>{}}},
+    fetch:network,
+    caches:{open:async()=>({addAll:async urls=>stored.push(...urls),put:async url=>stored.push(url)}),
+      match:async url=>'cache:'+url,keys:async()=>[],delete:async()=>true}};
+  vm.runInNewContext(asset('sw.js').toString(),context);
+  const request=(mode,path)=>{let response;listeners.fetch({request:{mode,url:'https://exemplo.test'+path},respondWith:value=>{response=value;}});return response;};
+  const install=async()=>{let done;listeners.install({waitUntil:value=>{done=value;}});await done;};
+  return {request,install,stored};
+}
+
+test('sw não intercepta API nem arquivos do app',()=>{
+  const sw=worker({network:async()=>'rede'});
+  assert.equal(sw.request('cors','/api/me'),undefined);
+  assert.equal(sw.request('navigate','/api/google/callback'),undefined);
+  assert.equal(sw.request('no-cors','/assets/index.js'),undefined);
+});
+
+test('navegação usa a rede e não guarda páginas',async()=>{
+  const sw=worker({network:async()=>'rede'});
+  assert.equal(await sw.request('navigate','/app/clientes'),'rede');
+  assert.deepEqual(sw.stored,[]);
+});
+
+test('sem internet mostra o aviso, a única página guardada',async()=>{
+  const sw=worker({network:async()=>{throw new TypeError('offline');}});
+  await sw.install();
+  assert.deepEqual([...sw.stored],['/offline.html']);
+  assert.equal(await sw.request('navigate','/app'),'cache:/offline.html');
+  const page=asset('offline.html').toString();
+  assert.match(page,/Sem conexão/);assert.match(page,/Tentar de novo/);
+  assert.doesNotMatch(page,/<script|<img|<link/i); // tem de funcionar sozinha e sob a CSP
 });
