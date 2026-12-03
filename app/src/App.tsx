@@ -14,7 +14,9 @@ import Forms from './pages/Forms';
 import Services from './pages/Services';
 import Onboarding from './pages/Onboarding';
 import ProductionDesign from './pages/ProductionDesign';
-import {BrowserRouter,Navigate,Route,Routes,Link} from 'react-router-dom';
+import {BrowserRouter,Navigate,Route,Routes,Link,useLocation} from 'react-router-dom';
+import {applyPwaRoute} from './lib/pwa';
+import {useEffect} from 'react';
 import {AuthProvider,useAuth} from './lib/session';
 import {DataProvider,modules} from './lib/data';
 import Access from './pages/Access';
@@ -88,7 +90,8 @@ function AppRoutes(){const {user,ready}=useAuth();return <Routes>
  <Route path="*" element={<div className="empty"><h1>Página não encontrada</h1><Link className="btn" to="/app">Ir para o início</Link></div>}/>
  </Route><Route path="/" element={<Navigate to="/app" replace/>}/>{modules.map(m=><Route key={m.key} path={'/'+m.path} element={<Navigate to={'/app/'+m.path} replace/>}/>)}{['meu-dia','maestro','aprovacoes','comunicacao','configuracoes','timesheet','desempenho','ferramentas','ajuda','arquivos'].map(path=><Route key={path} path={'/'+path} element={<Navigate to={'/app/'+path} replace/>}/>)}<Route path="*" element={<Navigate to="/app" replace/>}/>
  </Routes>;}
-export default function App(){return <BrowserRouter><AuthProvider><AppRoutes/></AuthProvider></BrowserRouter>;}
+function PwaRoute(){const {pathname}=useLocation();useEffect(()=>{applyPwaRoute(pathname);},[pathname]);return null;}
+export default function App(){return <BrowserRouter><PwaRoute/><AuthProvider><AppRoutes/></AuthProvider></BrowserRouter>;}
 
 
 
