@@ -43,3 +43,9 @@ Referências consultadas em 27/11/2026: [OWASP Forgot Password](https://cheatshe
 Plano implementado no pacote. Build aprovado; 212 testes isolados passaram, incluindo expiração, invalidação, concorrência, fingerprint, revogação de sessões e transporte com mock. Credenciais externas são removidas do processo de testes. Banco local recebeu migration 35 pelo startup; testes usaram somente marketing88_test.
 
 BrowserOS Neo confirmou o link no login e as telas de pedido/redefinição, inclusive em 390×760; correção de navegação para novo fragmento no mesmo documento aplicada. Ao final, contêiner local confirmou chave e remetente presentes. O domínio resend.grupogtf.com.br foi consultado no Resend e estava verificado/com envio ativo; MAIL_FROM definido como 88MarkPro <nao-responda@resend.grupogtf.com.br>. Segredo não foi recuperado, exibido ou versionado. Nenhum e-mail real foi enviado; recebimento e redefinição reais continuam pendentes de teste autorizado.
+
+## Atualização 03/12/2026
+
+- Login com `remember` (padrão verdadeiro): falso gera cookie de sessão do navegador e sessão de 12 h.
+- Autenticador em segundo passo: sem código, a API responde 401 com `needsCode: true` somente depois de a senha conferir.
+- As telas de pedido e redefinição usam a mesma moldura do login. As regras de token não mudaram.

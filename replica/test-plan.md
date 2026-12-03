@@ -49,3 +49,16 @@ Não há Playwright no repositório. A varredura rodou como scripts no Neo, salv
 - Portal do cliente e links públicos (cobertos em rodadas anteriores).
 - Leitor de tela de verdade (só os rótulos foram conferidos).
 - Duas abas ao mesmo tempo e sessão expirada no meio do fluxo.
+
+## Acesso · 03/12/2026
+
+| Caso | Resultado |
+|---|---|
+| Senha errada | passou |
+| Conta com autenticador: pede o código | passou |
+| Código errado; Voltar | passou |
+| Código de recuperação | passou |
+| Recuperar senha; link incompleto | passou |
+| Preparar agência em banco vazio | passou |
+| Sem rolagem lateral em 390, 768, 1092 e 1440 px | passou |
+| Sessão curta sem manter conectado | coberto por teste de API |

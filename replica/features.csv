@@ -207,3 +207,4 @@ SOC-NOVO Novo agendamento: cliente e contas; legenda com contador e legendas pad
 SOC-PUB Publicar por conta: Publicar agora; Cancelar nesta rede; reagendar; resultado incerto sem repetir envio,Social,must,yes,partial,02/12: testado com a Graph API simulada; falta a primeira publicação real confirmada pela Meta
 SOC-MET Métricas por conta: períodos e comparação; gráfico e tabela; zero diferente de indisponível,Social,should,yes,partial,02/12: testado com respostas simuladas; períodos livres e exportação ficam de fora
 SOC-COM Comentários: ler; responder; ocultar; excluir e avisos por webhook,Social,should,no,yes,02/12: não observado na referência; testado com respostas simuladas
+AUTH-VIS-01 Login da equipe: layout em cartão; painel de destaques; manter conectado; código em segundo passo,Acesso,should,yes,yes,"03/12: medido no Neo a 1440; 1092; 768 e 390 px; marca própria; sem links de planos e termos"

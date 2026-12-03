@@ -52,6 +52,14 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
   assert.ok(result.completed.includes('automations'));
  });
  await t.test('senha incorreta e e-mail arbitrário não autenticam',async()=>{assert.equal((await req('/auth/login','POST',{email:'admin@example.test',password:'errada'},'bad')).status,401);assert.equal((await req('/auth/login','POST',{email:'unknown@example.test',password:'1234'},'bad')).status,401);});
+ await t.test('login: manter conectado define validade da sessão e do cookie',async()=>{
+  const login=remember=>fetch(base+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'admin@example.test',password:'Teste-Local-12345',...(remember===undefined?{}:{remember})})});
+  assert.match((await login(true)).headers.get('set-cookie'),/Max-Age=604800/);
+  assert.match((await login()).headers.get('set-cookie'),/Max-Age=604800/);
+  const short=await login(false);assert.equal(short.status,200);assert.doesNotMatch(short.headers.get('set-cookie'),/Max-Age|Expires/);
+  const hours=Number((await pool.query('SELECT round(extract(epoch FROM min(expires_at)-now())/3600) AS h FROM sessions')).rows[0].h);assert.ok(hours<=12,String(hours));
+  assert.equal((await login('sim')).status,422);
+ });
  await t.test('origem externa não pode alterar dados autenticados',async()=>assert.equal((await req('/records/clients','POST',{title:'Bloqueado',status:'Ativo'},'admin',{Origin:'https://evil.example'})).status,403));
  await t.test('frontend estático do Craft recebe CORS com credenciais somente na origem prevista',async()=>{
   const headers={Origin:'http://127.0.0.1:56252'};const preflight=await req('/auth/login','OPTIONS',undefined,'anon',headers);assert.equal(preflight.status,204);assert.equal(preflight.headers.get('access-control-allow-origin'),headers.Origin);assert.equal(preflight.headers.get('access-control-allow-credentials'),'true');
@@ -1503,7 +1511,9 @@ await t.test('CRM: configurações, contatos e conversão preservam permissões,
   const setup=await req('/auth/two-factor/setup','POST',{password:'Autenticador-QA-12345'},'mfa');assert.equal(setup.status,200);
   assert.equal((await req('/auth/two-factor/confirm','POST',{code:'000000'},'mfa')).status,422);
   const counter=Math.floor(Date.now()/30000),confirmed=await req('/auth/two-factor/confirm','POST',{code:totp(setup.body.secret,counter)},'mfa');assert.equal(confirmed.status,200);assert.equal(confirmed.body.backupCodes.length,10);
-  assert.equal((await req('/auth/login','POST',{email:'mfa@example.test',password:'Autenticador-QA-12345'},'mfaMissing')).status,401);
+  const missing=await req('/auth/login','POST',{email:'mfa@example.test',password:'Autenticador-QA-12345'},'mfaMissing');assert.equal(missing.status,401);assert.equal(missing.body.needsCode,true);
+  const wrongPassword=await req('/auth/login','POST',{email:'mfa@example.test',password:'senha-errada'},'mfaMissing');assert.equal(wrongPassword.status,401);assert.equal(wrongPassword.body.needsCode,undefined);
+  const wrongCode=await req('/auth/login','POST',{email:'mfa@example.test',password:'Autenticador-QA-12345',otp:'000000'},'mfaMissing');assert.equal(wrongCode.status,401);assert.equal(wrongCode.body.needsCode,undefined);
   const input={email:'mfa@example.test',password:'Autenticador-QA-12345',otp:totp(setup.body.secret,counter+1)};assert.equal((await req('/auth/login','POST',input,'mfaOtp')).status,200);assert.equal((await req('/auth/login','POST',input,'mfaReplay')).status,401);
   const backup={...input,otp:confirmed.body.backupCodes[0]};assert.equal((await req('/auth/login','POST',backup,'mfaRecovery')).status,200);assert.equal((await req('/auth/login','POST',backup,'mfaReuse')).status,401);
   assert.equal((await req('/auth/two-factor','DELETE',{password:'Autenticador-QA-12345',code:confirmed.body.backupCodes[1]},'mfa')).status,200);assert.equal((await req('/auth/login','POST',{email:'mfa@example.test',password:'Autenticador-QA-12345'},'mfaNoCode')).status,200);

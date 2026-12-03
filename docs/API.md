@@ -309,3 +309,7 @@ Com `INSTAGRAM_CONFIG_ID`, `start` abre o **login unificado** da Meta (`facebook
 | GET /api/social/library?accountId=&days= | Postagens da conta (do sistema e de fora) com a última medição, público e resultado da última coleta |
 | GET /api/social/items/:id | Uma postagem com a evolução por dia |
 | GET /api/social/items/:id/comments e POST …/:comment/:action | Comentários de qualquer postagem da biblioteca |
+
+## Autenticação · login (03/12/2026)
+
+`POST /api/auth/login` aceita `{email, password, otp?, remember?}`. Resposta 401 com `needsCode: true` pede o código do autenticador.

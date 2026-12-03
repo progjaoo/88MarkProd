@@ -12,7 +12,8 @@ export function totp(secret,counter){const buffer=Buffer.alloc(8);buffer.writeBi
 function counterFor(secret,code,last=-1){if(!/^\d{6}$/.test(code))return null;const now=Math.floor(Date.now()/30000);for(const counter of [now,now-1,now+1])if(counter>Number(last)&&timingSafeEqual(Buffer.from(totp(secret,counter)),Buffer.from(code)))return counter;return null;}
 export async function consumeFactor(db,userId,code){
  const row=(await db.query('SELECT * FROM user_two_factor WHERE user_id=$1 FOR UPDATE',[userId])).rows[0];if(!row?.enabled)return;
- if(!code)fail(401,'Informe o código do autenticador ou um código de recuperação.');
+ // Só chega aqui com a senha certa: a tela usa needsCode para pedir o código em um segundo passo.
+ if(!code)throw Object.assign(new Error('Informe o código do autenticador ou um código de recuperação.'),{status:401,needsCode:true});
  const backupHash=digest(code.toUpperCase()),backups=row.backup_hashes||[];
  if(backups.includes(backupHash)){await db.query('UPDATE user_two_factor SET backup_hashes=$2 WHERE user_id=$1',[userId,JSON.stringify(backups.filter(h=>h!==backupHash))]);return;}
  const counter=counterFor(await openSecret(row.secret_cipher,'totp:'+userId),code,row.last_counter);if(counter===null)fail(401,'Código inválido ou já utilizado.');await db.query('UPDATE user_two_factor SET last_counter=$2 WHERE user_id=$1',[userId,counter]);
