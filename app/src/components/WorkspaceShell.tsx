@@ -26,8 +26,9 @@ export default function WorkspaceShell(){
  useEffect(()=>{
   if(!drawerOpen)return;
   const node=sidebarRef.current!,opener=mobileTrigger.current;
-  const bodyOverflow=document.body.style.overflow,htmlOverflow=document.documentElement.style.overflow;
-  document.body.style.overflow='hidden';document.documentElement.style.overflow='hidden';
+  // Só o <html>: overflow no <body> o torna área de rolagem e solta a barra fixa.
+  const htmlOverflow=document.documentElement.style.overflow;
+  document.documentElement.style.overflow='hidden';
   const frame=requestAnimationFrame(()=>node.querySelector<HTMLButtonElement>('.sidebar-mobile-close')?.focus());
   const keyboard=(event:KeyboardEvent)=>{
    if(event.defaultPrevented||document.querySelector('dialog[open],.ref-popover'))return;
@@ -40,7 +41,7 @@ export default function WorkspaceShell(){
    else if(!event.shiftKey&&(document.activeElement===last||!node.contains(document.activeElement))){event.preventDefault();first.focus();}
   };
   document.addEventListener('keydown',keyboard);
-  return()=>{cancelAnimationFrame(frame);document.removeEventListener('keydown',keyboard);document.body.style.overflow=bodyOverflow;document.documentElement.style.overflow=htmlOverflow;if(opener?.getClientRects().length)opener.focus();};
+  return()=>{cancelAnimationFrame(frame);document.removeEventListener('keydown',keyboard);document.documentElement.style.overflow=htmlOverflow;if(opener?.getClientRects().length)opener.focus();};
  },[drawerOpen]);
  useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light';localStorage.setItem('m88_theme',dark?'dark':'light');},[dark]);
  useEffect(()=>{const handler=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setSearch('');}};window.addEventListener('keydown',handler);return()=>window.removeEventListener('keydown',handler);},[]);
