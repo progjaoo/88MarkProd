@@ -55,7 +55,7 @@ import {installBlobStorage,removeStoredFile} from './blobStorage.js';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const uploadDir=resolve(process.env.UPLOAD_DIR||resolve(root,'uploads'));
 const strongPassword=z.string().min(12,'Use pelo menos 12 caracteres.').max(200);
-const credentials=z.object({email:z.email().transform(v=>v.toLowerCase().trim()),password:z.string().min(1).max(200),otp:z.string().max(50).optional()}).strict();
+const credentials=z.object({email:z.email().transform(v=>v.toLowerCase().trim()),password:z.string().min(1).max(200),otp:z.string().max(50).optional(),remember:z.boolean().default(true)}).strict();
 const contractTemplateNames=['Gestão de Redes Sociais','Gestão de Tráfego Pago','Gestão de Instagram','Gestão de Redes Sociais + Tráfego Pago','Gestão de Marketing 360','Criação de Conteúdo','Produção Audiovisual','Identidade Visual e Branding','Criação de Site e Landing Page'];
 const proposalTemplateNames=['Serviços mensais','Projeto pontual','Plano de mídia'];
 const starterContractText=name=>`<h1>Contrato — {{Serviço}}</h1><h2>Partes</h2><p>Cliente: {{Cliente}}</p><p>Agência: {{Agência}}</p><h2>Objeto e escopo</h2><p>{{Escopo}}</p><h2>Entregas e cronograma</h2><p>{{Entregas e prazos}}</p><h2>Investimento</h2><p>{{Valor}} · {{Período}}</p><h2>Vigência</h2><p>{{Data de início}} — {{Data de renovação}}</p><h2>Condições acordadas</h2><p>{{Condições}}</p><h2>Assinaturas</h2><p>{{Representantes e forma de assinatura}}</p>`.replace('{{Serviço}}',name);
@@ -68,9 +68,10 @@ async function storageState(){
   catch{return 'unavailable';}
   finally{clearTimeout(timer);}
 }
-function issueCookie(res,raw) {res.cookie('m88_session',raw,{httpOnly:true,sameSite:'lax',secure:process.env.COOKIE_SECURE==='true',maxAge:7*86400000,path:'/'});}
-async function session(res,user) {
-  const raw=token(); await pool.query('INSERT INTO sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval \'7 days\')',[digest(raw),user.id]); issueCookie(res,raw);
+// Sem "manter conectado", o cookie morre ao fechar o navegador e a sessão vence em 12 h no servidor.
+function issueCookie(res,raw,remember=true) {res.cookie('m88_session',raw,{httpOnly:true,sameSite:'lax',secure:process.env.COOKIE_SECURE==='true',...(remember?{maxAge:7*86400000}:{}),path:'/'});}
+async function session(res,user,remember=true) {
+  const raw=token(); await pool.query('INSERT INTO sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+$3::interval)',[digest(raw),user.id,remember?'7 days':'12 hours']); issueCookie(res,raw,remember);
 }
 export async function buildApp({runMigrations=true}={}) {
   if(runMigrations) await migrate(); await mkdir(uploadDir,{recursive:true});
@@ -150,7 +151,7 @@ export async function buildApp({runMigrations=true}={}) {
     const valid=verifyPassword(data.password,user?.password_hash||'00000000000000000000000000000000:'+ '00'.repeat(64));
     if(!user||!valid)fail(401,'E-mail ou senha inválidos.');
     await transaction(db=>consumeFactor(db,user.id,data.otp));
-    await session(res,user);await audit(pool,user,'login','users',user.id);res.json(currentUser(user));
+    await session(res,user,data.remember);await audit(pool,user,'login','users',user.id);res.json(currentUser(user));
   });
   app.get('/api/public/approval/:token',publicLimit,async(req,res)=>{
     const row=(await pool.query(`SELECT a.id,a.task_id AS "taskId",a.round,a.snapshot,a.status,a.created_at AS "createdAt",u.name AS "sentBy",c.title AS "clientName",d.id AS "decisionId",d.name AS "decidedBy",d.reason,d.components,d.created_at AS "decidedAt",(a.id=(SELECT latest.id FROM approvals latest WHERE latest.task_id=a.task_id ORDER BY latest.round DESC LIMIT 1)) AS "canRevise" FROM approvals a LEFT JOIN users u ON u.id=a.created_by LEFT JOIN m_clients c ON c.id=nullif(a.snapshot->>'clientId','')::uuid LEFT JOIN approval_decisions d ON d.approval_id=a.id WHERE a.token_hash=$1 AND a.expires_at>now()`,[digest(req.params.token)])).rows[0];
@@ -611,7 +612,7 @@ export async function buildApp({runMigrations=true}={}) {
     if(storageErrors.has(err.code)){console.error('Armazenamento:',err.code);return res.status(503).json({error:'O armazenamento de arquivos está indisponível. Nada foi perdido; tente de novo em instantes.'});}
     const status=err.status||500;
     if(status>=500)console.error(err);
-    res.status(status).json({error:status>=500?'Erro interno ao processar a solicitação.':err.message});
+    res.status(status).json({error:status>=500?'Erro interno ao processar a solicitação.':err.message,...(err.needsCode?{needsCode:true}:{})});
   });
   return app;
 }
