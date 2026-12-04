@@ -877,3 +877,10 @@ Não verificado: instalação em iPhone e Android reais, recorte do iPhone, logi
 
 
 - Ao abrir “Adicionar à análise do app” para `instagram_basic`, o painel informou que o app precisa entrar no programa Provedor de Tecnologia para solicitar permissões em App Review, com verificação empresarial e revisão; a tela alerta que a adesão ao programa não pode ser revertida. O diálogo foi fechado sem continuar: nenhum pedido de acesso avançado nem adesão foi enviado. Avanço depende de autorização específica do titular para essa decisão irreversível.
+
+
+### Verificação empresarial Meta — início para a Rádio 88 FM (2026-12-04)
+
+- O portfólio vinculado ao app Marketing88Pro é “João Marcos Valente” (ID 150936326174774). A Central de Segurança o mostra “Qualificada para verificação”, mas não verificado. Em Informações do portfólio, razão social, endereço, telefone comercial e site estão vazios; não há localização principal. As listas do portfólio não têm Página nem perfil do Instagram da Rádio.
+- O país Brasil foi escolhido no formulário de verificação; a etapa seguinte pede o tipo jurídico da organização. Não foram preenchidos nem enviados dados legais, documentos ou solicitação de verificação. Aguarda-se a razão social, tipo jurídico e CNPJ corretos do titular legal do portfólio/app; não presumir que sejam os dados da Rádio, que é a conta alvo.
+- O objetivo informado é conectar Instagram e Facebook da Rádio 88 FM. O OAuth do Instagram já foi validado em Production com a conta autorizada @valente.joaomarcos, mas ainda não com a conta da Rádio; a conexão da Página do Facebook também não foi validada. Nenhum post foi publicado e nenhum pedido de App Review/acesso avançado foi enviado.
