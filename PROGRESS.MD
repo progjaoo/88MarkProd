@@ -875,3 +875,5 @@ Não verificado: instalação em iPhone e Android reais, recorte do iPhone, logi
 - Ainda não verificado: barra fixa com viewport estreita, instalação e recorte em iPhone real, instalação Android real, uso offline em aparelhos e retorno OAuth Meta/Google a partir de um app instalado. Nenhuma migration, variável de Production, configuração Meta/Google ou deploy de Docker foi alterado nesta promoção.
 
 
+
+- Ao abrir “Adicionar à análise do app” para `instagram_basic`, o painel informou que o app precisa entrar no programa Provedor de Tecnologia para solicitar permissões em App Review, com verificação empresarial e revisão; a tela alerta que a adesão ao programa não pode ser revertida. O diálogo foi fechado sem continuar: nenhum pedido de acesso avançado nem adesão foi enviado. Avanço depende de autorização específica do titular para essa decisão irreversível.
