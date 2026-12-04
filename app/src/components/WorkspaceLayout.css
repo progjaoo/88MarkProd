@@ -55,7 +55,10 @@
  .workspace .production-sidebar .production-bottom{margin-top:12px;flex-shrink:0}
  .workspace .sidebar-scrim{position:fixed;inset:0;background:#11111170;backdrop-filter:blur(3px);z-index:39}
  .workspace:has(.production-sidebar)>.workspace-body{margin-left:0;width:100%}
- .workspace>.workspace-body>.topbar{min-height:58px;height:58px;gap:8px;padding:0 16px}
+ .workspace>.workspace-body>.topbar{min-height:58px;height:58px;gap:8px;padding:0 16px;position:sticky;top:0;z-index:20}
+ /* A barra fica fixa: rolagem automática e foco no conteúdo param abaixo dela. Não usar scroll-padding no <html>:
+    ele faz a página pular quando um botão da própria barra recebe foco. */
+ .workspace .workspace-content :not(dialog,dialog *){scroll-margin-top:58px}
  .workspace-header-start{gap:8px}
  .workspace-header-actions{gap:4px}
  .workspace-mobile-brand{display:block;font-size:14px;font-weight:650;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0}

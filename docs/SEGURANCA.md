@@ -56,3 +56,8 @@ Remoção lógica conserva IDs de autoria para não transformar notas privadas e
 ## Sessão e segundo fator (03/12/2026)
 
 O segundo passo informa que a senha está correta, como em qualquer login em duas etapas; o limite de tentativas do login continua valendo. Sem "manter conectado", a sessão vence em 12 h no servidor.
+
+## Aplicativo instalado (03/12/2026)
+
+O service worker trata apenas a abertura de páginas, não intercepta `/api` e guarda somente `offline.html`: telas, respostas e dados de clientes não ficam no aparelho. A instalação não é oferecida no portal do cliente nem em páginas públicas. A sessão segue as regras do login.
+

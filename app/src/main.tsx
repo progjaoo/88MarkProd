@@ -5,6 +5,9 @@ import '@fontsource-variable/geist'
 import './index.css'
 import './workspace.css'
 import App from './App.tsx'
+import { startPwa } from './lib/pwa'
+
+startPwa()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

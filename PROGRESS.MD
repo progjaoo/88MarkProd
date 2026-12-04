@@ -834,3 +834,33 @@ Diferenças que ficam em relação à referência:
 | Borda dos campos com pouco contraste | Mesmo tom da referência; fica abaixo de 3:1 |
 
 Não verificado: envio real do e-mail de recuperação, link de redefinição válido, ordem completa só por teclado com leitor de tela e a produção.
+
+## 2026-12-03 · PWA da equipe e barra fixa no celular
+
+Plano: plans/PLANO_PWA_2026-12-03.md. Branch `feat/pwa`, PR #15 aberto para Preview; não integrado à `main` e sem publicação em Production. Publicação: docs/PROMPT_CODEX_DEPLOY_PWA.md.
+
+- Instalação nas telas da equipe (`/login` e `/app`): manifesto, ícones, botão "Instalar aplicativo" (passos próprios no iPhone) e aviso "Sem conexão".
+- Barra do topo fixa até 767 px. O menu aberto passou a travar a rolagem só no `<html>`.
+- 257 testes aprovados no contêiner, sem reconstruir a imagem.
+- Revisão independente do ramo: nada crítico; corrigido o caso de arquivo sob demanda ausente depois de uma publicação (o app pergunta antes de atualizar), reproduzido no QA removendo o arquivo.
+- Neo local, 375 a 390 px: barra em 0 após rolar, com menu e busca; foco no conteúdo para abaixo da barra; 768 e 1440 px sem mudança; claro e escuro; botão de instalação oferecido pelo navegador; marcas ausentes em privacidade e portal; aviso sem internet e "Tentar de novo".
+- Decisão de tela: o responsivo geral (`feat/responsive`) ficou fora a pedido.
+
+Não verificado: instalação em iPhone e Android reais, recorte do iPhone, login no app instalado, conexão Meta/Google de dentro dele e a produção. O ícone da aba do navegador continua o padrão do Vite.
+
+### Preview do PR #15 — 2026-12-03
+
+- Primeiro deploy manual após configurar o banco, `dpl_9qwh87bcpJorQciFU6U1AKNFvdkX`, ficou Ready, mas `/api/health` retornava 500: o hostname salvo em `DATABASE_URL` estava truncado. O titular corrigiu diretamente no Vercel, mantendo a variável restrita ao Preview e à branch `feat/pwa`; nenhum segredo foi lido ou registrado.
+- Redeploy de Preview validado: `dpl_JDfSRfFFkRCYj3qf2sFhcpa1Du3t`, URL `https://marketingprod-mozh9njgf-mosaicolabs-4518s-projects.vercel.app`, estado Ready. O deploy anterior com falha era `dpl_9qwh87bcpJorQciFU6U1AKNFvdkX`.
+- `GET /api/health`: `status=ok`, banco `connected`, armazenamento `ok`. `GET /api/auth/status`: `needsSetup=true`; o banco temporário contém apenas o schema. `/login` exibe a configuração inicial do administrador; nenhuma conta foi criada. `/app` retorna ao fluxo de configuração.
+- Manifesto com `start_url=/app`, `sw.js`, `offline.html` (“Sem conexão”) e os dois ícones carregam no Preview. Em `/login` há `link[rel=manifest]`; em `/privacidade` e `/portal` não há. Service worker ativo. Sem erro CSP observado.
+- O console também reportou erro React de hidratação #418 em script servido por `vercel.com`; a tela de configuração carregou, mas a origem desse erro não foi determinada. A área autenticada e a barra móvel não foram conferidas, pois este banco não tem administrador.
+- A branch Neon schema-only `pwa-preview-schema-2026-12-03` expira em 04/12/2026 às 15:44 BRT. Há outra branch temporária `pwa-preview-2026-12-03` com cópia não anonimizada de Production; ela não foi conectada ao Preview e expira em até 7 dias. Não foi excluída.
+- Nenhuma migration, alteração em Production, ação no painel Meta/Google, instalação PWA ou publicação social ocorreu.
+
+### Primeiro administrador do Preview
+
+- Após o titular pedir a criação de um acesso de agência, o primeiro administrador foi criado no banco Preview isolado (HTTP 201). O bootstrap usou temporariamente `SETUP_TOKEN`, somente para a branch `feat/pwa`; a variável foi removida do Vercel antes do redeploy final `dpl_CytWYfiJYuJYoCqibnpQ9ac9KAV8` e não aparece mais na lista de variáveis.
+- Login validado no deploy sem token (HTTP 200); `/app` carregou com o perfil administrador João Marcos Valente e a agência 88Labs. `GET /api/health` confirmou banco conectado e armazenamento `ok`. Credenciais e token não são registrados neste arquivo.
+- A branch Neon permanece temporária/schema-only, com expiração indicada para 04/12/2026 às 15:44 BRT. O administrador e os dados de Preview dependem da permanência dessa branch.
+
