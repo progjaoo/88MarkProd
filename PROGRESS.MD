@@ -864,3 +864,13 @@ Não verificado: instalação em iPhone e Android reais, recorte do iPhone, logi
 - Login validado no deploy sem token (HTTP 200); `/app` carregou com o perfil administrador João Marcos Valente e a agência 88Labs. `GET /api/health` confirmou banco conectado e armazenamento `ok`. Credenciais e token não são registrados neste arquivo.
 - A branch Neon permanece temporária/schema-only, com expiração indicada para 04/12/2026 às 15:44 BRT. O administrador e os dados de Preview dependem da permanência dessa branch.
 
+### Promoção do PWA para Production — 2026-12-04
+
+- PR #15 foi integrado após autorização do titular; commit de merge `a5920eb`. A validação do PR apresentou 4 checks aprovados e sem conflitos.
+- Vercel: Production `dpl_Gb47cWLhMfVBut6vzcAPYAV3dhkK` ficou **Ready** em 04/12/2026 às 08:36 BRT (commit `a5920eb`). Deploy anterior: `dpl_5B7GYG6F6iHZXKXEjrh7fAGtu5pB`.
+- No domínio de Production, os assets do PWA responderam HTTP 200: manifesto (`application/manifest+json`, `start_url=/app`), service worker (JavaScript, `Cache-Control: public, max-age=0, must-revalidate`), página offline (“Sem conexão”) e os dois ícones PNG. `/api/health` retornou `status=ok`, banco `connected` e armazenamento `ok`.
+- Em `/app`, manifesto presente e service worker ativo; em `/privacidade` e `/portal`, manifesto ausente como esperado. Nenhum erro CSP observado. O console registrou React #418 vindo de script servido por `vercel.com`; a origem não foi determinada. A área autenticada carregou.
+- **Google, leitura de estado em Production:** as credenciais OAuth estão configuradas. Google Agenda pessoal está conectada e sem reconexão pendente; a leitura da agenda de 04/12 respondeu HTTP 200, sem eventos nesse intervalo. A sincronização de Google Tasks está desligada. Google Drive pessoal não está conectado; o Drive da agência está configurado no servidor, mas sem uma conta conectada. Nenhum evento ou arquivo foi criado ou alterado.
+- **Meta, leitura de estado em Production:** a API do app informa Instagram e Meta configurados e nenhuma variável obrigatória ausente. A conta Instagram já ligada foi verificada pela tela Social; a Meta respondeu “API access blocked”, e o app marcou a conta como `Erro`/`Reconectar`. Nenhuma reconexão OAuth, alteração no painel Meta ou publicação social foi iniciada. O teste atual não identifica se a recusa vem das permissões/estado do app na Meta ou do acesso daquela conta.
+- Ainda não verificado: barra fixa com viewport estreita, instalação e recorte em iPhone real, instalação Android real, uso offline em aparelhos e retorno OAuth Meta/Google a partir de um app instalado. Nenhuma migration, variável de Production, configuração Meta/Google ou deploy de Docker foi alterado nesta promoção.
+
