@@ -864,3 +864,23 @@ Não verificado: instalação em iPhone e Android reais, recorte do iPhone, logi
 - Login validado no deploy sem token (HTTP 200); `/app` carregou com o perfil administrador João Marcos Valente e a agência 88Labs. `GET /api/health` confirmou banco conectado e armazenamento `ok`. Credenciais e token não são registrados neste arquivo.
 - A branch Neon permanece temporária/schema-only, com expiração indicada para 04/12/2026 às 15:44 BRT. O administrador e os dados de Preview dependem da permanência dessa branch.
 
+### Promoção do PWA para Production — 2026-12-04
+
+- PR #15 foi integrado após autorização do titular; commit de merge `a5920eb`. A validação do PR apresentou 4 checks aprovados e sem conflitos.
+- Vercel: Production `dpl_Gb47cWLhMfVBut6vzcAPYAV3dhkK` ficou **Ready** em 04/12/2026 às 08:36 BRT (commit `a5920eb`). Deploy anterior: `dpl_5B7GYG6F6iHZXKXEjrh7fAGtu5pB`.
+- No domínio de Production, os assets do PWA responderam HTTP 200: manifesto (`application/manifest+json`, `start_url=/app`), service worker (JavaScript, `Cache-Control: public, max-age=0, must-revalidate`), página offline (“Sem conexão”) e os dois ícones PNG. `/api/health` retornou `status=ok`, banco `connected` e armazenamento `ok`.
+- Em `/app`, manifesto presente e service worker ativo; em `/privacidade` e `/portal`, manifesto ausente como esperado. Nenhum erro CSP observado. O console registrou React #418 vindo de script servido por `vercel.com`; a origem não foi determinada. A área autenticada carregou.
+- **Google, leitura de estado em Production:** o titular confirma que a integração Google está funcionando; a leitura da Google Agenda também respondeu HTTP 200 e a conexão não indicou reconexão pendente. Não havia eventos em 04/12 e a sincronização Google Tasks está desligada. Na tela administrativa consultada, Drive pessoal e Drive da agência não tinham uma conta vinculada; esse estado de vínculo não foi classificado como falha da integração Google. Nenhum evento ou arquivo foi criado ou alterado.
+- **Meta, leitura de estado em Production:** a API do app informa Instagram e Meta configurados e nenhuma variável obrigatória ausente. A conta Instagram já ligada foi verificada pela tela Social; a Meta respondeu “API access blocked”, e o app marcou a conta como `Erro`/`Reconectar`. Na rota OAuth de Instagram que estava aberta, a Meta também mostrou “O Login do Facebook está indisponível para este app no momento”, antes de retornar ao Marketing88Pro. Isso confirma o bloqueio no fluxo Meta, mas não identifica qual configuração/status/role no app o causa. Nenhuma reconexão foi concluída, alteração no painel Meta ou publicação social foi feita.
+- Ainda não verificado: barra fixa com viewport estreita, instalação e recorte em iPhone real, instalação Android real, uso offline em aparelhos e retorno OAuth Meta/Google a partir de um app instalado. Nenhuma migration, variável de Production, configuração Meta/Google ou deploy de Docker foi alterado nesta promoção.
+
+
+
+- Ao abrir “Adicionar à análise do app” para `instagram_basic`, o painel informou que o app precisa entrar no programa Provedor de Tecnologia para solicitar permissões em App Review, com verificação empresarial e revisão; a tela alerta que a adesão ao programa não pode ser revertida. O diálogo foi fechado sem continuar: nenhum pedido de acesso avançado nem adesão foi enviado. Avanço depende de autorização específica do titular para essa decisão irreversível.
+
+
+### Verificação empresarial Meta — início para a Rádio 88 FM (2026-12-04)
+
+- O portfólio vinculado ao app Marketing88Pro é “João Marcos Valente” (ID 150936326174774). A Central de Segurança o mostra “Qualificada para verificação”, mas não verificado. Em Informações do portfólio, razão social, endereço, telefone comercial e site estão vazios; não há localização principal. As listas do portfólio não têm Página nem perfil do Instagram da Rádio.
+- O país Brasil foi escolhido no formulário de verificação; a etapa seguinte pede o tipo jurídico da organização. Não foram preenchidos nem enviados dados legais, documentos ou solicitação de verificação. Aguarda-se a razão social, tipo jurídico e CNPJ corretos do titular legal do portfólio/app; não presumir que sejam os dados da Rádio, que é a conta alvo.
+- O objetivo informado é conectar Instagram e Facebook da Rádio 88 FM. O OAuth do Instagram já foi validado em Production com a conta autorizada @valente.joaomarcos, mas ainda não com a conta da Rádio; a conexão da Página do Facebook também não foi validada. Nenhum post foi publicado e nenhum pedido de App Review/acesso avançado foi enviado.
