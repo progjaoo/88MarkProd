@@ -19,7 +19,7 @@ dialog.modal.fin-entry-modal .fin-entry-body small{font-size:12px;color:var(--mu
 .fin-amount-field{display:flex;align-items:center;gap:10px;min-height:54px;margin-top:6px;padding:0 20px;border:1px solid var(--line);border-radius:999px;background:var(--bg3)}
 .fin-amount-field>span{font-size:24px;font-weight:600;color:var(--muted)}
 .fin-amount-field input{flex:1;min-width:0;border:0!important;background:transparent!important;font-size:24px!important;font-weight:600;padding:0!important;min-height:0!important;height:auto!important;box-shadow:none!important}
-.fin-amount-field input:focus{outline:none}
+.fin-amount-field input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .fin-amount-field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
 .fin-amount-field input{-moz-appearance:textfield;appearance:textfield}
 .fin-amount-field input::-webkit-inner-spin-button,.fin-amount-field input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}

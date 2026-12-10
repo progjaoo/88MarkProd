@@ -15,7 +15,7 @@
 .task-file-btn:hover:not(:disabled){color:var(--text)}
 .task-file-btn:disabled{opacity:.4;cursor:not-allowed}
 .task-file-remove{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:999px;background:none;color:var(--muted);opacity:0;cursor:pointer;transition:opacity .15s}
-.task-file-row:hover .task-file-remove,.task-file-remove:focus-visible{opacity:1}
+.task-file-row:hover .task-file-remove,.task-file-row:focus-within .task-file-remove,.task-file-remove:focus-visible{opacity:1}
 .task-file-remove:hover:not(:disabled){color:#dc2626}
 @media (hover:none){.task-file-remove{opacity:1;width:36px;height:36px}.task-file-btn{width:36px;height:36px}}
 .task-file-rename{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
@@ -73,7 +73,7 @@ button.drive-name{padding:0;border:0;background:none;font:inherit;text-align:lef
 .production-demands .production-ticket>.ticket-done-row{margin-top:10px}
 /* Menu "…" só aparece ao passar o mouse ou com foco, como na referência; em telas de toque fica visível. */
 .production-demands .production-ticket .production-ticket-top>.ref-action-trigger{opacity:0;transition:opacity .15s}
-.production-demands .production-ticket:hover .production-ticket-top>.ref-action-trigger,.production-demands .production-ticket .production-ticket-top>.ref-action-trigger:focus-visible,.production-demands .production-ticket .production-ticket-top>.ref-action-trigger[aria-expanded=true]{opacity:1}
+.production-demands .production-ticket:hover .production-ticket-top>.ref-action-trigger,.production-demands .production-ticket:focus-within .production-ticket-top>.ref-action-trigger,.production-demands .production-ticket .production-ticket-top>.ref-action-trigger:focus-visible,.production-demands .production-ticket .production-ticket-top>.ref-action-trigger[aria-expanded=true]{opacity:1}
 @media (hover:none){.production-demands .production-ticket .production-ticket-top>.ref-action-trigger{opacity:1}}
 .task-drive-choice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);font-size:12px}
 .task-drive-choice .btn{min-height:32px;border-radius:999px;font-size:12px}

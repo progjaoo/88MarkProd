@@ -40,5 +40,5 @@ dialog.modal.crm-lead-modal label :is(input,textarea){font-size:14px}
 dialog.modal.crm-lead-modal:not(.crm-lead-existing) label>input:not([type=checkbox]):not([type=radio]),dialog.modal.crm-lead-modal:not(.crm-lead-existing) label>textarea{width:100%;min-height:42px;padding:10px 20px;border:1px solid var(--line);border-radius:999px;background:var(--bg3);font-size:14px;font-weight:400;color:var(--text)}
 dialog.modal.crm-lead-modal:not(.crm-lead-existing) label>textarea{border-radius:12px;min-height:96px;padding:12px 20px}
 dialog.modal.crm-lead-modal:not(.crm-lead-existing) label>:is(input,textarea):focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
-.crm-money-field input:focus,.contract-money-field input:focus,.fin-amount-field input:focus{outline:none!important;box-shadow:none!important}
+.crm-money-field input:focus-visible,.contract-money-field input:focus-visible,.fin-amount-field input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 dialog.modal.crm-lead-modal .ref-trigger{font-weight:400}

@@ -264,7 +264,7 @@ html:has(dialog.task-composer[open]){scrollbar-gutter:auto}
 .rich-editable.is-empty{position:relative}
 dialog.modal.task-composer .task-compose-columns{column-gap:28px}
 @media(min-width:900px){dialog.modal.task-composer .task-compose-columns{gap:28px!important;grid-template-columns:minmax(0,1fr) 288px!important}}
-dialog.modal.task-composer input[aria-label="Título da demanda"]:focus{outline:none!important;box-shadow:none!important;border-color:transparent!important}
+dialog.modal.task-composer input[aria-label="Título da demanda"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(min-width:481px){dialog.modal.task-composer.new-task-composer{height:auto!important;max-height:calc(100dvh - 90px)}}
 @media(min-width:481px){dialog.modal.task-composer.new-task-composer>.task-composer-scroll{flex:0 1 auto;padding-bottom:24px!important}dialog.modal.task-composer.new-task-composer .task-compose-columns,dialog.modal.task-composer.new-task-composer form{min-height:0!important}}
 @media(min-width:481px){dialog.modal.task-composer.new-task-composer{height:fit-content!important}}
