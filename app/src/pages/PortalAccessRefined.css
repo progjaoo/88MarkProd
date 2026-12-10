@@ -53,3 +53,5 @@
 .portal-workspace.anonymous{box-sizing:border-box}
 @media(max-width:1023px){.portal-workspace.anonymous>main.portal-access{width:auto;margin:0 16px 48px;padding:24px}.portal-workspace.anonymous>.portal-access-mobile-brand .brand{font-size:24px}}
 @media(min-width:480px) and (max-width:1023px){.portal-workspace.anonymous>main.portal-access{margin:0 auto 48px;padding:40px;width:100%}}
+/* Evita o zoom automático do iOS: mantém os campos do acesso em 16px no celular. */
+@media(max-width:767px){.portal-workspace .portal-access input:not([type=checkbox]){font-size:16px}}

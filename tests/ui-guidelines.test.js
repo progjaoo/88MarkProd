@@ -66,3 +66,8 @@ test('indicador de foco: sem remoções, presente nos alvos e sem anéis empilha
     '.fin-amount-field input:focus-visible duplicado entre CommercialCRM.css e FinanceWorkspace.css'
   );
 });
+
+test('inputs usam pelo menos 16px em telas estreitas', async () => {
+  const css = await readFile(new URL('app/src/workspace.css', root), 'utf8');
+  assert.match(css, /@media\s*\(max-width:\s*767px\)[\s\S]*input,select,textarea[\s\S]*font-size:\s*16px/);
+});
