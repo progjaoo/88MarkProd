@@ -16,8 +16,6 @@
 .approval-history-batch{border:1px solid var(--line);border-radius:12px;background:var(--bg3);padding:10px}
 .approval-history-batch summary{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;cursor:pointer;padding:5px}
 .approval-history-batch summary span{display:flex;align-items:center;gap:7px;font-weight:600}
-.approval-history-batch summary::after{content:'+';color:var(--muted)}
-.approval-history-batch[open] summary::after{content:'−'}
 .approval-history-batch button{width:100%;margin-top:7px}
 
 .approval-controls .approval-inline-search{flex:1 1 210px;max-width:340px;min-width:0}

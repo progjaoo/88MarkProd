@@ -35,3 +35,6 @@
 .contract-create-dialog .ref-form-stack input:not([type=checkbox]):not([type=file]){font-size:14px}
 @media(max-width:520px){.contract-create-dialog .ref-two-fields{grid-template-columns:1fr}}
 .contract-create-dialog .ref-two-fields>label{align-content:start;grid-auto-rows:min-content}
+
+.proposal-internal{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:var(--bg2)}
+.proposal-internal summary{font-size:14px;font-weight:500}

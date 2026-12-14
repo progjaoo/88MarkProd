@@ -43,3 +43,12 @@ dialog.modal.crm-lead-modal:not(.crm-lead-existing) label>:is(input,textarea):fo
 /* O anel de foco é o do container (:focus-within); o input só suprime o outline global. */
 .crm-money-field input:focus-visible,.contract-money-field input:focus-visible{outline-color:transparent}
 dialog.modal.crm-lead-modal .ref-trigger{font-weight:400}
+
+/* Quadro comercial: arrastar fundo e cards, sem vazar para a pagina */
+.crm-board-wrap{position:relative;min-width:0;max-width:100%}
+.crm-pipeline{max-width:100%;min-width:0}
+.crm-pipeline.board-pan{scrollbar-width:none;cursor:grab;user-select:none}
+.crm-pipeline.board-pan::-webkit-scrollbar{display:none}
+.crm-pipeline.board-pan.is-panning{cursor:grabbing}
+.crm-pipeline.board-pan .crm-lead-card{cursor:pointer;user-select:text}
+.crm-stage.crm-stage-droppable{outline:2px dashed color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:-4px;border-radius:18px}

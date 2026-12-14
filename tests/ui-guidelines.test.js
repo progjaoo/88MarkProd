@@ -79,6 +79,21 @@ test('inputs usam pelo menos 16px em telas estreitas', async () => {
   assert.match(ref, /@media\s*\(max-width:\s*767px\)[\s\S]*\.ref-date>input[\s\S]*font-size:\s*16px/);
 });
 
+test('funil comercial arrasta cards e o fundo como o quadro de demandas', async () => {
+  const crm = await readFile(new URL('app/src/pages/CommercialCRM.tsx', root), 'utf8');
+  assert.match(crm, /BoardScroller\s+selector="\.crm-pipeline"/, 'CRM sem BoardScroller no funil');
+  assert.match(crm, /setData\('text\/plain'/, 'cards do CRM sem drag text/plain');
+  const css = await readFile(new URL('app/src/pages/CommercialCRM.css', root), 'utf8');
+  assert.match(css, /\.crm-pipeline\.board-pan/, 'CRM sem estado de pan');
+  assert.match(css, /\.crm-board-wrap/, 'CRM sem wrapper de contenção');
+});
+
+test('divulgação details/summary tem base global consistente', async () => {
+  const css = await readFile(new URL('app/src/workspace.css', root), 'utf8');
+  assert.match(css, /summary::-webkit-details-marker\{display:none\}/, 'marcador nativo não removido');
+  assert.match(css, /summary:focus-visible\{outline:2px solid var\(--accent\)/, 'foco do summary sem anel da marca');
+});
+
 test('imagens declaram dimensões e loading', async () => {
   const {readdir} = await import('node:fs/promises');
   const {join} = await import('node:path');
