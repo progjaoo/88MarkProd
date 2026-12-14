@@ -35,3 +35,10 @@ InventÃ¡rio completo, decisÃµes e fases em [PLANO_PARIDADE_MAPA_FUNIL_2026-11-30
   - 8 modelos;
   - editor com paleta de 91 elementos em 6 grupos, pÃ¡ginas como mini telas e conexÃµes com seta;
   - painel Editar etapa, minimapa, Apresentar, PNG e JSON.
+
+## Componentes globais (14/12/2026)
+
+- Recon de calendário (dia/mês), hora, dinheiro, selects, inputs, upload e estados em 1440/768/390.
+- Especificações em [design-components.md](design-components.md).
+- Referência respondeu em https://orkestrya.com.br/agenda (Orkestrya, Geist, fundo rgb(240,240,242)); sem leitura de código/assets.
+- <select>, 	ype=date e 	ype=time já estão em 0 no app; resta métrica/composição/estados.

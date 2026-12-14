@@ -208,3 +208,14 @@ SOC-PUB Publicar por conta: Publicar agora; Cancelar nesta rede; reagendar; resu
 SOC-MET MÃ©tricas por conta: perÃ­odos e comparaÃ§Ã£o; grÃ¡fico e tabela; zero diferente de indisponÃ­vel,Social,should,yes,partial,02/12: testado com respostas simuladas; perÃ­odos livres e exportaÃ§Ã£o ficam de fora
 SOC-COM ComentÃ¡rios: ler; responder; ocultar; excluir e avisos por webhook,Social,should,no,yes,02/12: nÃ£o observado na referÃªncia; testado com respostas simuladas
 AUTH-VIS-01 Login da equipe: layout em cartÃ£o; painel de destaques; manter conectado; cÃ³digo em segundo passo,Acesso,should,yes,yes,"03/12: medido no Neo a 1440; 1092; 768 e 390 px; marca prÃ³pria; sem links de planos e termos"
+
+DSG-GLB-01 Calendário: visão de dia,Global,must,yes,no,paridade global
+DSG-GLB-02 Calendário: visão de mês,Global,must,yes,no,paridade global
+DSG-GLB-03 Calendário: rodapé Hoje/Limpar,Global,must,yes,no,paridade global
+DSG-GLB-04 Hora: popover próprio e métrica,Global,must,yes,no,paridade global
+DSG-GLB-05 Dinheiro: pílula e centavos,Global,must,yes,no,paridade global
+DSG-GLB-06 Selects: popover e métrica,Global,must,yes,no,paridade global
+DSG-GLB-07 Inputs/textareas: métrica e estados,Global,must,yes,no,paridade global
+DSG-GLB-08 Upload: botão único,Global,should,yes,no,paridade global
+DSG-GLB-09 Modais: padding e rodapé,Global,must,yes,no,paridade global
+DSG-GLB-10 Matriz 1440/768/390,Global,must,yes,no,paridade global
