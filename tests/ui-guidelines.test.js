@@ -202,6 +202,19 @@ sourceTest('valores usam MoneyField', async () => {
   }
 });
 
+sourceTest('horários e calendário usam componentes do design system', async () => {
+  for (const f of ['app/src/pages/Agenda.tsx', 'app/src/components/PostingDate.tsx']) {
+    const src = await readFile(new URL(f, root), 'utf8');
+    assert.ok(!src.includes('type="time"'), `${f}: input de hora nativo`);
+    assert.match(src, /TimePicker/, `${f}: sem TimePicker`);
+  }
+  const av = await readFile(new URL('app/src/components/AgendaAvailability.tsx', root), 'utf8');
+  assert.ok(!av.includes('size={6}'), 'AgendaAvailability: lista nativa');
+  const dp = await readFile(new URL('app/src/components/DatePicker.tsx', root), 'utf8');
+  assert.ok(!/<select/.test(dp), 'DatePicker com select nativo');
+  assert.match(dp, /SelectMenu/);
+});
+
 sourceTest('imagens declaram dimensões e loading', async () => {
   const {readdir} = await import('node:fs/promises');
   const {join} = await import('node:path');
