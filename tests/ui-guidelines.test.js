@@ -68,6 +68,12 @@ test('indicador de foco: sem remoções, presente nos alvos e sem anéis empilha
 });
 
 test('inputs usam pelo menos 16px em telas estreitas', async () => {
-  const css = await readFile(new URL('app/src/workspace.css', root), 'utf8');
-  assert.match(css, /@media\s*\(max-width:\s*767px\)[\s\S]*input,select,textarea[\s\S]*font-size:\s*16px/);
+  const workspace = await readFile(new URL('app/src/workspace.css', root), 'utf8');
+  assert.match(workspace, /@media\s*\(max-width:\s*767px\)[\s\S]*input,select,textarea[\s\S]*font-size:\s*16px/);
+
+  const composer = await readCss('app/src/components/TaskComposer.css');
+  assert.match(composer, /@media\s*\(max-width:\s*767px\)[\s\S]*\.caption-editor\s*textarea[\s\S]*font-size:\s*16px/);
+
+  const ref = await readCss('app/src/components/ReferenceUI.css');
+  assert.match(ref, /@media\s*\(max-width:\s*767px\)[\s\S]*\.ref-date>input[\s\S]*font-size:\s*16px/);
 });
