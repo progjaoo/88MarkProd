@@ -145,6 +145,12 @@ sourceTest('upload de arquivo é consistente e a nota do lead não quebra', asyn
   }
 });
 
+sourceTest('modal do lead mantém padding lateral no estado salvo', async () => {
+  const css = await readFile(new URL('app/src/pages/CommercialCRM.css', root), 'utf8');
+  assert.match(css, /dialog\.modal\.crm-lead-modal>form>\.plain-fieldset\{[^}]*padding-left:32px/, 'sem padding lateral no modal do lead');
+  assert.ok(!/crm-lead-existing\)>form/.test(css), 'padding ainda depende de crm-lead-existing');
+});
+
 sourceTest('imagens declaram dimensões e loading', async () => {
   const {readdir} = await import('node:fs/promises');
   const {join} = await import('node:path');

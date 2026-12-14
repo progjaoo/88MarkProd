@@ -28,7 +28,7 @@
 .crm-sections>button,.crm-sections .ref-trigger{font-size:13px;font-weight:600}
 
 /* Modal Nova oportunidade (referência: margem 32, rótulos 13px/500, R$ dentro do campo, dicas de contrato) */
-dialog.modal.crm-lead-modal:not(.crm-lead-existing)>form,dialog.modal.crm-lead-modal:not(.crm-lead-existing)>.ref-modal-body{margin-left:32px!important;margin-right:32px!important}
+dialog.modal.crm-lead-modal>form{margin-left:0!important;margin-right:0!important}
 dialog.modal.crm-lead-modal label{font-size:13px;font-weight:500;color:var(--muted)}
 dialog.modal.crm-lead-modal label :is(input,textarea){font-size:14px}
 .crm-hint{display:block;padding-left:6px;font-size:12px;font-weight:400;color:var(--muted-2)}
@@ -59,3 +59,10 @@ dialog.modal.crm-lead-modal .ref-trigger{font-weight:400}
 .crm-note-compose>.btn{flex:none;min-width:44px;padding:10px}
 .crm-activity>h3{margin-top:24px}
 .crm-activity>.file-label{margin-top:6px}
+
+/* Padding lateral do conteudo do modal do lead e do contato (qualquer estado, inclusive salvo) */
+dialog.modal.crm-lead-modal>form>.plain-fieldset{padding-left:32px;padding-right:32px}
+dialog.modal.crm-lead-modal>.crm-detail-tabs,dialog.modal.crm-lead-modal>.crm-activity,dialog.modal.crm-lead-modal>.error{margin-left:32px;margin-right:32px}
+dialog.modal.crm-contact-modal>form>.plain-fieldset{padding-left:32px;padding-right:32px}
+dialog.modal.crm-contact-modal>form>p,dialog.modal.crm-contact-modal>form>.error{margin-left:32px;margin-right:32px}
+@media(max-width:700px){dialog.modal.crm-lead-modal>form>.plain-fieldset{padding-left:20px;padding-right:20px}dialog.modal.crm-lead-modal>.crm-detail-tabs,dialog.modal.crm-lead-modal>.crm-activity,dialog.modal.crm-lead-modal>.error{margin-left:20px;margin-right:20px}dialog.modal.crm-contact-modal>form>.plain-fieldset{padding-left:20px;padding-right:20px}dialog.modal.crm-contact-modal>form>p,dialog.modal.crm-contact-modal>form>.error{margin-left:20px;margin-right:20px}}
