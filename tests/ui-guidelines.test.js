@@ -195,6 +195,13 @@ sourceTest('filtros principais usam SelectMenu e máscaras estão ligadas', asyn
   assert.match(lead, /formatDocument\(value\.document\)/, 'documento do lead sem máscara');
 });
 
+sourceTest('valores usam MoneyField', async () => {
+  for (const f of ['app/src/components/LeadDetail.tsx', 'app/src/pages/Contracts.tsx', 'app/src/pages/FinanceEntryModal.tsx', 'app/src/pages/FinanceCategories.tsx']) {
+    const src = await readFile(new URL(f, root), 'utf8');
+    assert.match(src, /MoneyField/, `${f}: valor sem MoneyField`);
+  }
+});
+
 sourceTest('imagens declaram dimensões e loading', async () => {
   const {readdir} = await import('node:fs/promises');
   const {join} = await import('node:path');
