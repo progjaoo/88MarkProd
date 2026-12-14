@@ -52,3 +52,10 @@ dialog.modal.crm-lead-modal .ref-trigger{font-weight:400}
 .crm-pipeline.board-pan.is-panning{cursor:grabbing}
 .crm-pipeline.board-pan .crm-lead-card{cursor:pointer;user-select:text}
 .crm-stage.crm-stage-droppable{outline:2px dashed color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:-4px;border-radius:18px}
+
+/* Nota interna e anexos do lead: linha unica, sem quebra de botao */
+.crm-note-compose{display:flex;gap:8px;align-items:center;width:100%;margin:12px 0}
+.crm-note-compose>input{flex:1;min-width:0}
+.crm-note-compose>.btn{flex:none;min-width:44px;padding:10px}
+.crm-activity>h3{margin-top:24px}
+.crm-activity>.file-label{margin-top:6px}

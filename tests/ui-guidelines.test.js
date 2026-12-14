@@ -131,6 +131,20 @@ sourceTest('tema escuro tem overrides e filhos flex podem encolher', async () =>
   }
 });
 
+sourceTest('upload de arquivo é consistente e a nota do lead não quebra', async () => {
+  const ws = await readFile(new URL('app/src/workspace.css', root), 'utf8');
+  assert.match(ws, /\.file-label\{[^}]*cursor:pointer/, 'componente .file-label ausente');
+  assert.match(ws, /\.file-label input\{[^}]*opacity:0/, 'input nativo do .file-label não é ocultado');
+  const crm = await readFile(new URL('app/src/pages/CommercialCRM.css', root), 'utf8');
+  assert.match(crm, /\.crm-note-compose\{/, 'nota interna do lead sem layout próprio');
+  const lead = await readFile(new URL('app/src/components/LeadDetail.tsx', root), 'utf8');
+  assert.match(lead, /className="crm-note-compose"/, 'nota do lead ainda usa form.row');
+  for (const f of ['app/src/components/LeadDetail.tsx', 'app/src/pages/ClientDetail.tsx', 'app/src/pages/ModulePage.tsx', 'app/src/pages/NotesWorkspace.tsx', 'app/src/pages/Contracts.tsx', 'app/src/components/ImportPanel.tsx', 'app/src/components/ContractDetail.tsx', 'app/src/components/Rewards.tsx', 'app/src/pages/EditorialPlanning.tsx']) {
+    const src = await readFile(new URL(f, root), 'utf8');
+    assert.match(src, /className="file-label"/, `${f}: anexo sem o componente file-label`);
+  }
+});
+
 sourceTest('imagens declaram dimensões e loading', async () => {
   const {readdir} = await import('node:fs/promises');
   const {join} = await import('node:path');
