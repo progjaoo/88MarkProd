@@ -209,13 +209,13 @@ SOC-MET MÃ©tricas por conta: perÃ­odos e comparaÃ§Ã£o; grÃ¡fico e tabela; zero d
 SOC-COM ComentÃ¡rios: ler; responder; ocultar; excluir e avisos por webhook,Social,should,no,yes,02/12: nÃ£o observado na referÃªncia; testado com respostas simuladas
 AUTH-VIS-01 Login da equipe: layout em cartÃ£o; painel de destaques; manter conectado; cÃ³digo em segundo passo,Acesso,should,yes,yes,"03/12: medido no Neo a 1440; 1092; 768 e 390 px; marca prÃ³pria; sem links de planos e termos"
 
-DSG-GLB-01 Calendário: visão de dia,Global,must,yes,no,paridade global
-DSG-GLB-02 Calendário: visão de mês,Global,must,yes,no,paridade global
-DSG-GLB-03 Calendário: rodapé Hoje/Limpar,Global,must,yes,no,paridade global
-DSG-GLB-04 Hora: popover próprio e métrica,Global,must,yes,no,paridade global
-DSG-GLB-05 Dinheiro: pílula e centavos,Global,must,yes,no,paridade global
-DSG-GLB-06 Selects: popover e métrica,Global,must,yes,no,paridade global
-DSG-GLB-07 Inputs/textareas: métrica e estados,Global,must,yes,no,paridade global
-DSG-GLB-08 Upload: botão único,Global,should,yes,no,paridade global
-DSG-GLB-09 Modais: padding e rodapé,Global,must,yes,no,paridade global
-DSG-GLB-10 Matriz 1440/768/390,Global,must,yes,no,paridade global
+DSG-GLB-01 Calendï¿½rio: visï¿½o de dia,Global,must,yes,yes,paridade global
+DSG-GLB-02 Calendï¿½rio: visï¿½o de mï¿½s,Global,must,yes,yes,paridade global
+DSG-GLB-03 Calendï¿½rio: rodapï¿½ Hoje/Limpar,Global,must,yes,yes,paridade global
+DSG-GLB-04 Hora: popover prï¿½prio e mï¿½trica,Global,must,yes,yes,paridade global
+DSG-GLB-05 Dinheiro: pï¿½lula e centavos,Global,must,yes,yes,paridade global
+DSG-GLB-06 Selects: popover e mï¿½trica,Global,must,yes,yes,paridade global
+DSG-GLB-07 Inputs/textareas: mï¿½trica e estados,Global,must,yes,yes,paridade global
+DSG-GLB-08 Upload: botï¿½o ï¿½nico,Global,should,yes,yes,paridade global
+DSG-GLB-09 Modais: padding e rodapï¿½,Global,must,yes,yes,paridade global
+DSG-GLB-10 Matriz 1440/768/390,Global,must,yes,yes,paridade global

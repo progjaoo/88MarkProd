@@ -42,3 +42,10 @@ InventÃ¡rio completo, decisÃµes e fases em [PLANO_PARIDADE_MAPA_FUNIL_2026-11-30
 - Especificações em [design-components.md](design-components.md).
 - Referência respondeu em https://orkestrya.com.br/agenda (Orkestrya, Geist, fundo rgb(240,240,242)); sem leitura de código/assets.
 - <select>, 	ype=date e 	ype=time já estão em 0 no app; resta métrica/composição/estados.
+
+### Fechamento de componentes globais (14/12/2026)
+
+- Calendário com visão de dia e mês, pílula de título, seleção laranja e rodapé Hoje/Limpar.
+- Campos de modal a 48 px, pílula e foco accent; hora/dinheiro/select alinhados.
+- BrowserOS: meses Jan..Dez, ativo Dez, altura 48; select/date/	ime nativos = 0.
+- DSG-GLB-01..10 marcados como atendidos em [features.csv](features.csv).

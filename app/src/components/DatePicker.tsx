@@ -6,7 +6,7 @@ import {DATE_INPUT_PATTERN,dateInputCaretPosition,formatDateInput,parseDateInput
 import './DatePicker.css';
 const key=(d:Date)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const monthNames=Array.from({length:12},(_,index)=>new Intl.DateTimeFormat('pt-BR',{month:'long'}).format(new Date(2020,index,1)));
-const monthShort=monthNames.map(name=>name.charAt(0).toUpperCase()+name.slice(1));
+const monthShort=monthNames.map(name=>name.slice(0,3).replace(/^./,c=>c.toUpperCase()));
 export default function DatePicker({label,value,onChange,disabled=false,required=false}:{label:string;value:string;onChange:(value:string)=>void;disabled?:boolean;required?:boolean}){
  const [open,setOpen]=useState(false),[draft,setDraft]=useState<string|null>(null),[month,setMonth]=useState(()=>value?.slice(0,7)||today().slice(0,7)),[view,setView]=useState<'day'|'month'>('day');
  const inputRef=useRef<HTMLInputElement>(null),pendingCaret=useRef<number|null>(null);
