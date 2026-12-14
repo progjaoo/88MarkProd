@@ -208,14 +208,13 @@ SOC-PUB Publicar por conta: Publicar agora; Cancelar nesta rede; reagendar; resu
 SOC-MET Métricas por conta: períodos e comparação; gráfico e tabela; zero diferente de indisponível,Social,should,yes,partial,02/12: testado com respostas simuladas; períodos livres e exportação ficam de fora
 SOC-COM Comentários: ler; responder; ocultar; excluir e avisos por webhook,Social,should,no,yes,02/12: não observado na referência; testado com respostas simuladas
 AUTH-VIS-01 Login da equipe: layout em cartão; painel de destaques; manter conectado; código em segundo passo,Acesso,should,yes,yes,"03/12: medido no Neo a 1440; 1092; 768 e 390 px; marca própria; sem links de planos e termos"
-
-DSG-GLB-01 Calend�rio: vis�o de dia,Global,must,yes,yes,paridade global
-DSG-GLB-02 Calend�rio: vis�o de m�s,Global,must,yes,yes,paridade global
-DSG-GLB-03 Calend�rio: rodap� Hoje/Limpar,Global,must,yes,yes,paridade global
-DSG-GLB-04 Hora: popover pr�prio e m�trica,Global,must,yes,yes,paridade global
-DSG-GLB-05 Dinheiro: p�lula e centavos,Global,must,yes,yes,paridade global
-DSG-GLB-06 Selects: popover e m�trica,Global,must,yes,yes,paridade global
-DSG-GLB-07 Inputs/textareas: m�trica e estados,Global,must,yes,yes,paridade global
-DSG-GLB-08 Upload: bot�o �nico,Global,should,yes,yes,paridade global
-DSG-GLB-09 Modais: padding e rodap�,Global,must,yes,yes,paridade global
+DSG-GLB-01 Calendário: visão de dia,Global,must,yes,yes,paridade global
+DSG-GLB-02 Calendário: visão de mês,Global,must,yes,yes,paridade global
+DSG-GLB-03 Calendário: rodapé Hoje/Limpar,Global,must,yes,yes,paridade global
+DSG-GLB-04 Hora: popover próprio e métrica,Global,must,yes,yes,paridade global
+DSG-GLB-05 Dinheiro: pílula e centavos,Global,must,yes,yes,paridade global
+DSG-GLB-06 Selects: popover e métrica,Global,must,yes,yes,paridade global
+DSG-GLB-07 Inputs/textareas: métrica e estados,Global,must,yes,yes,paridade global
+DSG-GLB-08 Upload: botão único,Global,should,yes,yes,paridade global
+DSG-GLB-09 Modais: padding e rodapé,Global,must,yes,yes,paridade global
 DSG-GLB-10 Matriz 1440/768/390,Global,must,yes,yes,paridade global

@@ -27,3 +27,10 @@ test('places the caret after the same number of date digits after formatting',()
  assert.equal(dateInput.dateInputCaretPosition(formatted,4),5);
  assert.equal(dateInput.dateInputCaretPosition(formatted,8),10);
 });
+
+test('navega meses e anos sem gerar datas inválidas',()=>{
+ assert.deepEqual(dateInput.shiftMonth?.(2026,11,1),{year:2027,monthIndex:0});
+ assert.deepEqual(dateInput.shiftMonth?.(2026,0,-1),{year:2025,monthIndex:11});
+ assert.deepEqual(dateInput.shiftMonth?.(2026,11,12),{year:2027,monthIndex:11});
+ assert.deepEqual(dateInput.shiftMonth?.(2026,0,-12),{year:2025,monthIndex:0});
+});

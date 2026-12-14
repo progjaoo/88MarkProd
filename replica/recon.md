@@ -38,14 +38,15 @@ InventÃ¡rio completo, decisÃµes e fases em [PLANO_PARIDADE_MAPA_FUNIL_2026-11-30
 
 ## Componentes globais (14/12/2026)
 
-- Recon de calendário (dia/mês), hora, dinheiro, selects, inputs, upload e estados em 1440/768/390.
-- Especificações em [design-components.md](design-components.md).
-- Referência respondeu em https://orkestrya.com.br/agenda (Orkestrya, Geist, fundo rgb(240,240,242)); sem leitura de código/assets.
-- <select>, 	ype=date e 	ype=time já estão em 0 no app; resta métrica/composição/estados.
+- Recon de calendï¿½rio (dia/mï¿½s), hora, dinheiro, selects, inputs, upload e estados em 1440/768/390.
+- Especificaï¿½ï¿½es em [design-components.md](design-components.md).
+- Referï¿½ncia respondeu em https://orkestrya.com.br/agenda (Orkestrya, Geist, fundo rgb(240,240,242)); sem leitura de cï¿½digo/assets.
+- <select>, 	ype=date e 	ype=time jï¿½ estï¿½o em 0 no app; resta mï¿½trica/composiï¿½ï¿½o/estados.
 
 ### Fechamento de componentes globais (14/12/2026)
 
-- Calendário com visão de dia e mês, pílula de título, seleção laranja e rodapé Hoje/Limpar.
-- Campos de modal a 48 px, pílula e foco accent; hora/dinheiro/select alinhados.
+- CalendÃ¡rio com visÃ£o de dia e mÃªs, pÃ­lula de tÃ­tulo, seleÃ§Ã£o laranja e rodapÃ© Hoje/Limpar.
+- NavegaÃ§Ã£o de mÃªs e ano normalizada (sem datas invÃ¡lidas); corrigido bug de tela em branco ao trocar de ano.
+- Campos de modal a 48 px, pÃ­lula e foco accent; hora/dinheiro/select alinhados.
 - BrowserOS: meses Jan..Dez, ativo Dez, altura 48; select/date/	ime nativos = 0.
 - DSG-GLB-01..10 marcados como atendidos em [features.csv](features.csv).

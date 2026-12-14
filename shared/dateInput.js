@@ -28,8 +28,12 @@ export function parseDateInput(value) {
   return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
-export function dateInputCaretPosition(formatted, digitsBeforeCaret) {
-  if (digitsBeforeCaret <= 0) return 0;
+export function shiftMonth(year, monthIndex, delta) {
+  const date = new Date(year, monthIndex + delta, 1, 12);
+  return {year: date.getFullYear(), monthIndex: date.getMonth()};
+}
+
+export function dateInputCaretPosition(formatted, digitsBeforeCaret) {  if (digitsBeforeCaret <= 0) return 0;
   let digits = 0;
   for (let index = 0; index < formatted.length; index += 1) {
     if (/\d/.test(formatted[index])) digits += 1;
