@@ -874,3 +874,49 @@ Não verificado: instalação em iPhone e Android reais, recorte do iPhone, logi
 - **Meta, leitura de estado em Production:** a API do app informa Instagram e Meta configurados e nenhuma variável obrigatória ausente. A conta Instagram já ligada foi verificada pela tela Social; a Meta respondeu “API access blocked”, e o app marcou a conta como `Erro`/`Reconectar`. Na rota OAuth de Instagram que estava aberta, a Meta também mostrou “O Login do Facebook está indisponível para este app no momento”, antes de retornar ao Marketing88Pro. Isso confirma o bloqueio no fluxo Meta, mas não identifica qual configuração/status/role no app o causa. Nenhuma reconexão foi concluída, alteração no painel Meta ou publicação social foi feita.
 - Ainda não verificado: barra fixa com viewport estreita, instalação e recorte em iPhone real, instalação Android real, uso offline em aparelhos e retorno OAuth Meta/Google a partir de um app instalado. Nenhuma migration, variável de Production, configuração Meta/Google ou deploy de Docker foi alterado nesta promoção.
 
+
+### Correção Meta em Production — 2026-12-04
+
+- No painel do app Marketing88Pro, a configuração unificada do Instagram não tinha cadastrado o callback enviado pelo OAuth de Production (`https://marketingprod.vercel.app/api/social/oauth/instagram/callback`); estava cadastrado o callback Meta (`.../api/social/oauth/meta/callback`). O callback do Instagram foi registrado na configuração unificada, mantendo o callback Meta existente.
+- Fluxo real repetido em `https://marketingprod.vercel.app/app/social?aba=contas`: a autorização unificada abriu, o titular concluiu a etapa de login da Meta no BrowserOS neo e o retorno OAuth voltou ao 88MarkPro. A conta existente `@valente.joaomarcos` (cliente Emilly) ficou **Ativa**; `Verificar` retornou “Conta verificada”, 832 seguidores e atualização em 04/12/2026 às 09:29 BRT. Nenhum conteúdo foi publicado.
+- A página de permissões do app ainda mostra **Pronto para teste** (acesso padrão) para `instagram_basic`, `instagram_content_publish`, `instagram_manage_comments`, `instagram_manage_insights`, `instagram_manage_messages`, `pages_show_list`, `pages_read_engagement` e `business_management`. A Meta informa que acesso avançado é necessário para usuários sem função no app. Portanto, o teste comprova o login com a conta autorizada, mas o uso por clientes externos continua pendente de App Review/acesso avançado. Nenhum pedido de revisão foi enviado.
+- Não foi necessário mudar código, variáveis, banco, migration ou fazer novo deploy; a alteração foi na configuração do app da Meta. O retorno de leitura/verificação da API foi bem-sucedido. A conexão de Página do Facebook ainda não foi validada.
+- Ao abrir “Adicionar à análise do app” para `instagram_basic`, o painel informou que o app precisa entrar no programa Provedor de Tecnologia para solicitar permissões em App Review, com verificação empresarial e revisão; a tela alerta que a adesão ao programa não pode ser revertida. O diálogo foi fechado sem continuar: nenhum pedido de acesso avançado nem adesão foi enviado. Avanço depende de autorização específica do titular para essa decisão irreversível.
+
+
+### Verificação empresarial Meta — início para a Rádio 88 FM (2026-12-04)
+
+- O portfólio vinculado ao app Marketing88Pro é “João Marcos Valente” (ID 150936326174774). A Central de Segurança o mostra “Qualificada para verificação”, mas não verificado. Em Informações do portfólio, razão social, endereço, telefone comercial e site estão vazios; não há localização principal. As listas do portfólio não têm Página nem perfil do Instagram da Rádio.
+- O país Brasil foi escolhido no formulário de verificação; a etapa seguinte pede o tipo jurídico da organização. Não foram preenchidos nem enviados dados legais, documentos ou solicitação de verificação. Aguarda-se a razão social, tipo jurídico e CNPJ corretos do titular legal do portfólio/app; não presumir que sejam os dados da Rádio, que é a conta alvo.
+- O objetivo informado é conectar Instagram e Facebook da Rádio 88 FM. O OAuth do Instagram já foi validado em Production com a conta autorizada @valente.joaomarcos, mas ainda não com a conta da Rádio; a conexão da Página do Facebook também não foi validada. Nenhum post foi publicado e nenhum pedido de App Review/acesso avançado foi enviado.
+
+### Tentativa de conexão da Rádio 88 FM — 2026-12-04
+
+- Confirmado pelo titular: ele é funcionário da Rádio 88 FM, e as contas da Rádio são o alvo da conexão. Em Production, foi criado o cliente “Rádio 88 FM” sem dados legais ou de contato além do nome.
+- O OAuth combinado Instagram + Facebook concluiu o consentimento com o perfil Meta “João Gestão Mosaico” e retornou ao 88MarkPro. A etapa de seleção informou que nenhuma Página veio na autorização; nenhuma conta da Rádio foi vinculada. A tela Social continua sem contas conectadas.
+- Conferência somente leitura do caso de uso “Gerenciar tudo na sua Página”: `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `read_insights` e `business_management` estão configuradas como **Pronto para teste**. No caso de uso Instagram também aparecem `instagram_basic`, `instagram_content_publish`, `instagram_manage_comments`, `instagram_manage_insights` e `instagram_manage_messages` como **Pronto para teste**. Isso comprova a configuração visível no app, mas não que o perfil autorizador recebeu ou marcou cada permissão na autorização usada.
+- O portfólio “João Marcos Valente” (ID 150936326174774) segue sem Página nem Instagram da Rádio. A hipótese mais provável é que o perfil “João Gestão Mosaico” ainda não tenha acesso aos ativos da Rádio ou que eles não tenham sido selecionados no consentimento; falta confirmar com o administrador Meta da Rádio. Não transferir a propriedade dos ativos para o portfólio pessoal do funcionário.
+- Próxima ação: o administrador da empresa que controla os ativos deve conceder ao perfil Meta do titular acesso à Página da Rádio e ao Instagram profissional vinculado (mantendo a propriedade com a Rádio). Depois, repetir a conexão combinada e selecionar os dois ativos no consentimento. Nenhuma publicação, alteração de permissões no painel, verificação legal, adesão ao programa Provedor de Tecnologia ou pedido de App Review ocorreu nesta tentativa.
+
+
+## 2026-12-09 — P3/P4 — Exclusões seguras e anonimização no Docker local
+
+- P3: a exclusão de demandas agora exige confirmação explícita e remove anexos, rodadas/decisões/snapshots de aprovação, apontamentos de horas, cronômetros, pedidos do portal, comentários e revisões locais; links públicos são revogados e o registro de auditoria permanece. A exclusão de posts remove destinos e métricas locais sem apagar publicações já enviadas às redes; destinos em processamento, incertos ou desconhecidos bloqueiam a exclusão.
+- P4: a exclusão de cliente passa por prévia que resume demandas, posts, anexos, aprovações, horas, comentários, vínculos e mídias sociais, calcula hash de impacto e bloqueia a confirmação quando restam vínculos não tratados. A exclusão de usuário revoga sessões, convites, 2FA, integrações e preferências, inutiliza a senha e preserva a autoria histórica como "Usuário excluído".
+- Correção de tooling: scripts/test.ps1 passou a tratar stderr do Docker como não terminante, mantendo todas as verificações explicitas de `$LASTEXITCODE`.
+- Validacao local: `npm test` 265/265 em Docker com banco exclusivo marketing88_test; `npm --prefix app run build` aprovado; `npm --prefix app run lint` sem erros (apenas avisos preexistentes); `npm run check:package` executado na etapa final.
+- Usuario ficticio "Convite UI QA" (invite-ui-qa-20261209@example.test) foi anonimizado no banco local: sessao e convite apagados, nome "Usuario excluido", e-mail aleatorio invalido, acesso inativo. Nenhuma publicacao ou alteracao de producao ocorreu; nenhuma migration de banco foi necessaria.
+### Verificação final P4 — 2026-12-09
+
+- `npm run check:package` aprovado: 547 arquivos, nenhum artefato privado ou padrão de segredo. O diretório `.tmp` antigo (PNG de rascunho, ignorado pelo Git) foi movido integralmente para o temporário aprovado, sem exclusão.
+- BrowserOS no Docker local confirmou: menu admin de Equipe expõe "Excluir conta", o modal avisa sobre perda de acesso e autoria como "Usuário excluído", e o modal de cliente mostra título, contadores de demandas/posts e campo de bloqueios. Nenhuma exclusão real foi confirmada durante essa inspeção.
+- `scripts/test.ps1` passou com 265/265 e `EXIT=0`; build e lint sem erros.
+## Auditoria de componentes � Tarefas 4 a 8 (2026-12-14)
+
+- Tarefa 4: .approval-tile com content-visibility:auto e contain-intrinsic-size em ApprovalsParity.css (listas grandes sem custo de renderiza��o).
+- Tarefa 5: spellCheck={false} nos e-mails de Access.tsx e Agenda.tsx; reordena��o por teclado (ArrowLeft/Right) em Clientes e CanvasLibrary.
+- Tarefa 6: bloco global prefers-reduced-motion em workspace.css (0,01ms, itera��o �nica).
+- Tarefa 7: overrides de tema escuro para .avatar, .error e switch de .task-switch-row; min-width:0 confirmado nos quatro arquivos de flex.
+- Tarefa 8: 	ests/ui-guidelines.test.js 9/9; build e lint sem erros; BrowserOS com overflow 0 em 390/1024 em /app, Demandas, Comercial, Aprova��es, Clientes e Configura��es; prefers-reduced-motion ativo via CDP (transition 0,01ms).
+- Kanban comercial (commit 6c30d56): BoardScroller + .crm-board-wrap; cards arrastam entre etapas e o fundo arrasta para rolar; drop imediato exceto Perdido (motivo). Disclosure <details>/<summary> com base global e chevron.
+- Pend�ncia: revis�o de qualidade da Tarefa 3 (spec v3 j� aprovada).
