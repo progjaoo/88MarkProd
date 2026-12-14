@@ -90,3 +90,10 @@ summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-
 .money-field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
 
 .answer-select{display:block}
+
+/* Paridade global de campos em modais (48px, pilula, foco accent) */
+dialog.modal .ref-date{min-height:48px}
+dialog.modal :is(.money-field,.time-field){min-height:48px}
+dialog.modal .ref-select-trigger{min-height:48px}
+dialog.modal label>input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),dialog.modal label>textarea{min-height:48px}
+dialog.modal :is(.money-field,.time-field):focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}

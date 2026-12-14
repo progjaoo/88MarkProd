@@ -205,7 +205,9 @@ sourceTest('horários e calendário usam componentes do design system', async ()
   assert.ok(!av.includes('size={6}'), 'AgendaAvailability: lista nativa');
   const dp = await readFile(new URL('app/src/components/DatePicker.tsx', root), 'utf8');
   assert.ok(!/<select/.test(dp), 'DatePicker com select nativo');
-  assert.match(dp, /SelectMenu/);
+  assert.match(dp, /ref-calendar-months/, 'DatePicker sem visão de mês');
+  assert.match(dp, /ref-calendar-title/, 'DatePicker sem pílula de título');
+  assert.match(dp, /ref-calendar-today/, 'DatePicker sem ação Hoje');
 });
 
 sourceTest('datas e valores fora de modais usam componentes padrão', async () => {
