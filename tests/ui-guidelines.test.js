@@ -180,6 +180,21 @@ sourceTest('dropdowns e datas de modal usam os componentes do design system', as
   assert.match(med, /<DatePicker label="Término"/, 'Mídia: término sem máscara');
 });
 
+sourceTest('filtros principais usam SelectMenu e máscaras estão ligadas', async () => {
+  for (const [f, needle] of [
+    ['app/src/pages/Overview.tsx', '<SelectMenu label="Filtrar por cliente"'],
+    ['app/src/pages/Operations.tsx', '<SelectMenu label="Período"'],
+    ['app/src/pages/Agenda.tsx', '<SelectMenu label="Filtrar por pessoa"'],
+    ['app/src/pages/ModulePage.tsx', '<SelectMenu label="Quadro"']
+  ]) {
+    const src = await readFile(new URL(f, root), 'utf8');
+    assert.ok(src.includes(needle), `${f}: ${needle} ausente`);
+  }
+  const lead = await readFile(new URL('app/src/components/LeadDetail.tsx', root), 'utf8');
+  assert.match(lead, /formatPhoneBR\(value\.phone\)/, 'telefone do lead sem máscara');
+  assert.match(lead, /formatDocument\(value\.document\)/, 'documento do lead sem máscara');
+});
+
 sourceTest('imagens declaram dimensões e loading', async () => {
   const {readdir} = await import('node:fs/promises');
   const {join} = await import('node:path');

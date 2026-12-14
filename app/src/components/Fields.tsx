@@ -5,6 +5,7 @@ import {useData,type Field} from '../lib/data';
 import {localDateTime} from '../lib/api';
 import {RichTextEditor} from './RichText';
 import {normaliseTags} from '../../../shared/tags.js';
+import {onlyDigits,formatPhoneBR,formatDocument,formatCep} from '../../../shared/masks.js';
 import {SelectMenu,MultiSelectMenu} from './ReferenceUI';
 import DatePicker from './DatePicker';
 import TaskChecklistEditor,{type ChecklistTransferContext} from './TaskChecklistEditor';
@@ -33,6 +34,9 @@ export default function Fields({fields,value,onChange,disabled=false,resource,ch
   else if(['textarea','lines'].includes(field.type)) input=<textarea {...common} rows={field.type==='textarea'?5:3} value={field.type==='lines'?(Array.isArray(v)?v.join('\n'):v||''):v||''} onChange={e=>onChange(field.key,field.type==='lines'?e.target.value.split('\n'):e.target.value)}/>;
   else if(field.type==='items') input=<ItemFields items={v||[]} disabled={disabled} onChange={x=>onChange(field.key,x)}/>;
   else if(field.type==='questions') input=<Questions questions={v||[]} disabled={disabled} onChange={x=>onChange(field.key,x)}/>;
+  else if(field.key==='phone') input=<input {...common} type="tel" inputMode="numeric" maxLength={16} placeholder="(00) 00000-0000" value={formatPhoneBR(v||'')} onChange={e=>onChange(field.key,onlyDigits(e.target.value))}/>;
+  else if(field.key==='document') input=<input {...common} inputMode="numeric" maxLength={18} placeholder="00.000.000/0000-00" value={formatDocument(v||'')} onChange={e=>onChange(field.key,onlyDigits(e.target.value))}/>;
+  else if(field.key==='cep') input=<input {...common} inputMode="numeric" maxLength={9} placeholder="00000-000" value={formatCep(v||'')} onChange={e=>onChange(field.key,onlyDigits(e.target.value))}/>;
   else input=<input {...common} type={field.type} min={field.min} max={field.max} step={field.type==='number'?'0.01':undefined} value={field.type==='datetime-local'?localDateTime(v||''):v??''} onChange={e=>onChange(field.key,field.type==='number'?(e.target.value===''?undefined:Number(e.target.value)):field.type==='datetime-local'?(e.target.value?new Date(e.target.value+':00-03:00').toISOString():''):e.target.value)}/>;
   return <div className={['textarea','lines','richtext','checklists','items','questions','cadenceSteps','tagList'].includes(field.type)?'field full':'field'} key={field.key}>{['items','questions','checklists','cadenceSteps','tagList'].includes(field.type)?<>{field.type!=='checklists'&&<span className="field-label">{field.label}</span>}{input}</>:<label>{field.label}{field.required&&<span className="required"> *</span>}{input}</label>}</div>;
  })}</div>;
