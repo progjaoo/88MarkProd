@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
 
 const root = new URL('../', import.meta.url);
 const cache = new Map();
@@ -76,4 +77,27 @@ test('inputs usam pelo menos 16px em telas estreitas', async () => {
 
   const ref = await readCss('app/src/components/ReferenceUI.css');
   assert.match(ref, /@media\s*\(max-width:\s*767px\)[\s\S]*\.ref-date>input[\s\S]*font-size:\s*16px/);
+});
+
+test('imagens declaram dimensões e loading', async () => {
+  const {readdir} = await import('node:fs/promises');
+  const {join} = await import('node:path');
+  const dir = fileURLToPath(new URL('../app/src', import.meta.url));
+  const files = [];
+  async function walk(p) {
+    for (const e of await readdir(p, {withFileTypes: true})) {
+      const full = join(p, e.name);
+      if (e.isDirectory()) await walk(full);
+      else if (/\.tsx$/.test(e.name)) files.push(full);
+    }
+  }
+  await walk(dir);
+  for (const file of files) {
+    const src = await readFile(file, 'utf8');
+    for (const m of src.matchAll(/<img\b[^>]*>/g)) {
+      assert.match(m[0], /\bwidth=/, `${file}: img sem width`);
+      assert.match(m[0], /\bheight=/, `${file}: img sem height`);
+      assert.match(m[0], /\bloading=/, `${file}: img sem loading`);
+    }
+  }
 });

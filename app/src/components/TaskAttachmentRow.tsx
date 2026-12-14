@@ -16,7 +16,7 @@ export const previewSrc=(id:string)=>apiUrl('/attachments/'+id+'?preview=1');
 // Prévia ampliada como na referência: título com o nome, a mídia inteira e o botão Baixar.
 export function MediaPreview({name,src,download,video,onClose}:{name:string;src:string;download:string;video?:boolean;onClose:()=>void}){
  return <Modal wide title={name} className="media-preview-modal" onClose={onClose} headerAction={<a className="btn" href={download} download={name}><ArrowDownToLine size={15}/>Baixar</a>}>
-  <div className="media-preview-stage">{video?<video controls autoPlay src={src} aria-label={name}/>:<img src={src} alt={name}/>}</div>
+  <div className="media-preview-stage">{video?<video controls autoPlay src={src} aria-label={name}/>:<img src={src} alt={name} width={800} height={600} loading="lazy"/>}</div>
  </Modal>;
 }
 
@@ -33,7 +33,7 @@ export default function TaskAttachmentRow({file,taskId,canEdit,disabled,onChange
  // Cópia para Clientes/<cliente>/<mês>/<demanda> no Drive da agência; o anexo continua na demanda.
  const copyToDrive=async()=>{setBusy(true);onError('');try{await api('/attachments/'+file.id+'/copy-to-drive',json('POST'));data.toast('Cópia salva no Drive da equipe.');}catch(e){onError((e as Error).message);}finally{setBusy(false);}};
  const remove=()=>void act(async()=>{await api('/attachments/'+file.id,json('DELETE'));data.toast('Anexo removido.');});
- const thumb=<span className="task-file-thumb" aria-hidden="true">{image?<img src={previewSrc(file.id)} alt="" loading="lazy" draggable={false}/>:file.url?<Link2 size={15}/>:video?<Film size={15}/>:<FileText size={15}/>}</span>;
+ const thumb=<span className="task-file-thumb" aria-hidden="true">{image?<img src={previewSrc(file.id)} alt="" loading="lazy" draggable={false} width={32} height={32}/>:file.url?<Link2 size={15}/>:video?<Film size={15}/>:<FileText size={15}/>}</span>;
  const others=data.records.tasks.filter(t=>t.id!==taskId&&t.status!=='Arquivada');
  return <div className="task-file-row" data-kind={image?'image':video?'video':file.url?'link':'file'}>
   {renaming!==null?<div className="task-file-rename" role="group" aria-label={'Renomear '+file.name}>{thumb}<input autoFocus aria-label={'Novo nome de '+file.name} maxLength={250} value={renaming} disabled={locked} onChange={e=>setRenaming(e.target.value)} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setRenaming(null);}else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();void saveName();}}}/><button type="button" className="btn primary" disabled={locked||!renaming.trim()} onClick={()=>void saveName()}>Salvar</button><button type="button" className="btn" disabled={locked} onClick={()=>setRenaming(null)}>Cancelar</button></div>

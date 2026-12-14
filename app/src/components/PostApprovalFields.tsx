@@ -31,7 +31,7 @@ export function ScheduleDialog({initial,media,title,caption,accountName,onClose,
   <div className="approval-schedule-body">
    <article className="approval-schedule-preview">
     <header><span className="approval-schedule-avatar">{accountName.slice(0,1).toLocaleUpperCase()}</span><strong title={accountName}>{accountName||'Conta social'}</strong><MoreHorizontal size={15}/></header>
-    <div className="approval-schedule-preview-media">{preview&&previewIsImage?<img src={apiUrl('/attachments/'+preview.id)+'?preview=1'} alt={preview.name}/>:preview&&previewIsVideo?<video src={apiUrl('/attachments/'+preview.id)+'?preview=1'} muted preload="metadata"/>:<FileText size={28}/>}</div>
+    <div className="approval-schedule-preview-media">{preview&&previewIsImage?<img src={apiUrl('/attachments/'+preview.id)+'?preview=1'} alt={preview.name} width={200} height={200} loading="lazy"/>:preview&&previewIsVideo?<video src={apiUrl('/attachments/'+preview.id)+'?preview=1'} muted preload="metadata"/>:<FileText size={28}/>}</div>
     <div className="approval-schedule-preview-actions"><span><Heart size={15}/><MessageCircle size={15}/><Send size={15}/></span><Bookmark size={15}/></div>
     <p className="approval-schedule-preview-title">{title||'Título do post'}</p>
     <p className="approval-schedule-preview-caption">{caption||'A legenda e a mídia vêm do post. Para mudar, edite o post.'}</p>
