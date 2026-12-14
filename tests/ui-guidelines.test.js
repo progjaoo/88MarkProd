@@ -189,7 +189,7 @@ sourceTest('filtros principais usam SelectMenu e máscaras estão ligadas', asyn
 });
 
 sourceTest('valores usam MoneyField', async () => {
-  for (const f of ['app/src/components/LeadDetail.tsx', 'app/src/pages/Contracts.tsx', 'app/src/pages/FinanceEntryModal.tsx', 'app/src/pages/FinanceCategories.tsx']) {
+  for (const f of ['app/src/components/LeadDetail.tsx', 'app/src/pages/Contracts.tsx', 'app/src/pages/FinanceEntryModal.tsx', 'app/src/pages/FinanceCategories.tsx', 'app/src/components/ClientEditor.tsx']) {
     const src = await readFile(new URL(f, root), 'utf8');
     assert.match(src, /MoneyField/, `${f}: valor sem MoneyField`);
   }

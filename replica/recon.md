@@ -50,3 +50,10 @@ Inventário completo, decisões e fases em [PLANO_PARIDADE_MAPA_FUNIL_2026-11-30
 - Campos de modal a 48 px, pílula e foco accent; hora/dinheiro/select alinhados.
 - BrowserOS: meses Jan..Dez, ativo Dez, altura 48; select/date/	ime nativos = 0.
 - DSG-GLB-01..10 marcados como atendidos em [features.csv](features.csv).
+
+## Reconciliação da matriz e POR-08 (14/12/2026)
+
+- CLI-02 fechado: MoneyField no ClientEditor; telefone/documento com máscara no cadastro de cliente.
+- Matriz reconciliada: duplicatas MD-01, AG-04 e DEM-ED-01 marcadas como atendidas; RT-01 corrigido (original yes, clone partial).
+- Score: 87,4/100; must-haves 80/83. Restam parciais: PUB-02, SOC-CONN e SOC-PUB.
+- POR-08: local implementado e testado (convite, senha, pessoas adicionais e delegação; suíte 291 testes, 273 pass, 0 fail). Observação da referência pendente (exige e-mail/senha real).

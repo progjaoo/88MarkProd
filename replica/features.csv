@@ -18,17 +18,17 @@ DEM-BOARD-01 Modo Selecionar no quadro,Demandas,should,yes,yes,barra Selecionar 
 DEM-BOARD-02 Ordenar e filtrar por coluna,Demandas,should,yes,partial,ordenar por coluna existe; filtros valem para o quadro inteiro
 DEM-BOARD-03 Power-ups da coluna,Demandas,could,yes,yes,15 gatilhos e 32 ações por coluna
 DEM-BOARD-04 Remover coluna pelo cabeçalho,Demandas,could,yes,yes,Remover coluna nas opções do cabeçalho
-DEM-ED-01 Anexar por Link e Google Drive no editor,Demandas,should,yes,no,
+DEM-ED-01 Anexar por Link e Google Drive no editor,Demandas,should,yes,yes,coberto por VIS-DEM-04 e DEM-VIS-10
 DEM-ED-02 Ferramentas da legenda (iniciais maiúsculas; desabilitar sem seleção; salvar padrão),Demandas,could,yes,yes,maiúsculas/minúsculas/iniciais; Salvar como padrão por cliente
 DEM-ED-03 Seletor de cliente com avatar e favoritos,Demandas,could,yes,no,primitiva já existe em DemandApprovalClientFilter
 CLI-01 Novo cliente: dados cores segmento painel,Clientes,must,yes,yes,ref Neo · local Neo
-CLI-02 Mensalidade com máscara de moeda,Clientes,could,yes,no,
+CLI-02 Mensalidade com máscara de moeda,Clientes,could,yes,yes,MoneyField no cadastro de cliente (14/12)
 PUB-01 Cliente aprova/pede alteração/reprova com nome e motivo,Link público,must,yes,yes,ref Neo · local Neo duas rodadas
 PUB-02 Link antigo leva à versão atual,Link público,must,yes,partial,ref mantém o mesmo link; local avisa e leva à rodada atual (diferença intencional)
 PUB-03 Comentário para a agência sem mudar a decisão,Link público,should,yes,no,exige rota pública nova e revisão de segurança
 PUB-04 Campo de motivo com rótulo acessível,Link público,should,yes,yes,local antes rótulo incluía o botão · depois yes
 PUB-05 Alterar a decisão depois de responder,Link público,should,yes,partial,existe no código; não retestado nesta rodada
-MD-01 Meu Dia: personalizar,Meu Dia,could,yes,no,comparação de tela
+MD-01 Meu Dia: personalizar,Meu Dia,could,yes,yes,equivalente a MDL-FUN-02
 AG-01 Agenda: visões e cabeçalho,Agenda,must,yes,yes,comparação de tela; reservas públicas pendentes
 ACV-01 Acervo de Pauta: filtros e criação rápida,Acervo,should,yes,yes,comparação de tela
 SOC-01 Social: contas agendamentos métricas,Social,should,yes,partial,"02/12: fases 1 a 4 implementadas e testadas com a Graph API simulada; falta deploy; variáveis META_* e uma resposta real da Meta"
@@ -55,10 +55,10 @@ POR-04 Aba Planejamento nas aprovações do portal,Portal,should,yes,no,
 POR-05 Anexos em pedidos e mensagens do cliente,Portal,should,yes,no,área Arquivos do portal ainda é implementação futura
 POR-06 Em andamento Calendário Anotações Métricas Conta,Portal,must,yes,yes,ref Neo · local Neo · conteúdos e estados vazios equivalentes
 POR-07 Pular para o conteúdo e rótulos do calendário com o mês,Portal,should,yes,yes,local antes ausente · depois yes · retestado com teclado
-POR-08 Senha de cliente convite por e-mail e pessoas adicionais,Portal,must,yes,no,pendente de observação no Neo: exige senha ou e-mail real na referência
+POR-08 Senha de cliente convite por e-mail e pessoas adicionais,Portal,must,yes,yes,local implementado e testado (convite/senha/pessoas/delegação); observação da referência pendente (exige e-mail/senha real)
 AG-02 Agenda: Mês Semana Dia Lista e Minha agenda/Agência,Agenda,must,yes,yes,ref Neo · local Neo · Dia local traz faixa da semana e resumo
 AG-03 Nova atividade: seletor de dia igual ao resto do sistema,Agenda,should,yes,yes,local antes campo nativo · depois DatePicker; gravação 02/12 confirmada no banco
-AG-04 Ícone da atividade,Agenda,could,yes,no,referência oferece 31 ícones
+AG-04 Ícone da atividade,Agenda,could,yes,yes,coberto por GAP-AGENDA-FIELDS
 AG-05 Convidado por e-mail na atividade,Agenda,should,yes,no,exige envio de convite (Integrações)
 AG-06 Datas comemorativas recolhidas e expandidas com adicionar,Agenda,should,yes,yes,ref Neo · local Neo
 AG-07 Disponibilidade: ativar link preset salvar e reabrir,Agenda,must,yes,yes,ref observada sem salvar · local salvo e reaberto
@@ -154,7 +154,7 @@ DEM-FUN-11 Colunas do kanban: ordenar por coluna; power-ups; remover; recolher,D
 DEM-FUN-12 Quadro arrastável com o mouse e setas nas bordas sem barra de rolagem,Demandas,must,yes,yes,clique anda uma coluna; segurar corre
 TUT-01 Tutoriais: grade de cursos; curso com aula; lista com progresso; marcar como vista; próxima,Tutoriais,should,yes,yes,23 cursos com aulas em texto próprias; sem Maestro Ads Fluxo Cérebro MYRA e News
 DEM-FUN-13 Marcar pessoas da agência com @ na descrição e nos comentários da demanda com notificação para quem foi marcado,Demandas,must,yes,yes,ponta a ponta com admin e membro fictício; teste integrado novo
-RT-01 Tempo real com Socket.IO: notificações; mudanças de registros e mensagens do chat chegam sem recarregar,Global,should,partial,yes,eventos funcionam quando socket e requisição compartilham a mesma instância; PostgreSQL e polling de 30 s cobrem atualizações duráveis entre instâncias
+,partial,eventos funcionam quando socket e requisição compartilham a mesma instância; PostgreSQL e polling de 30 s cobrem atualizações duráveis entre instâncias
 DSG-01 Enviar post para aprovação no modal de 672 px: anexos; cliente; como avisar; projeto; legenda; redes; programação; destino após a resposta e etiquetas; Aprovar pela agência,Demandas,must,yes,yes,e-mail indisponível na instalação (só gerar o link); link de Arte pronta vale como mídia e aparece para o cliente
 DSG-02 Cadastrar tipo dentro de uma demanda nova sem perder o rascunho; tipo novo já selecionável,Demandas,must,yes,yes,modal dentro de formulário sai do <form> e fica no mesmo tema; Enter e botão criam o tipo
 DSG-03 Responsáveis num seletor único com várias pessoas (Ninguém; marcados em destaque; avatares no gatilho e no card),Demandas,must,yes,yes,primeira pessoa fica como responsável principal e as demais como co-responsáveis; registros antigos com um responsável continuam iguais
