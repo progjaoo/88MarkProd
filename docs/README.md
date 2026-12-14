@@ -17,6 +17,7 @@ Comece por este índice e pelo [PROGRESS.MD](../PROGRESS.MD). Nenhuma funcionali
 | [Arquitetura](ARQUITETURA.md) | Entender front/API/shared/banco e execução |
 | [Desenvolvimento](PADROES_DESENVOLVIMENTO.md) | Implementar sem quebrar contratos |
 | [Guidelines de interface](GUIDELINES_INTERFACE.md) | Componentes, modais, responsividade e acessibilidade |
+| [Mapeamento de máscaras nos CRUDs](MAPEAMENTO_MASCARAS_MODAIS.md) | Ver formatos e máscaras atuais e identificar campos sem padronização |
 | [Banco e migrações](BANCO_DE_DADOS.md) | Estrutura PostgreSQL, Neon, dados e restore |
 | [Dados e API](PADROES_DADOS_API.md) | Validação, autorização, versões e erros |
 | [Referência de API](API.md) | Consultar rotas existentes; confirmar detalhes no código |

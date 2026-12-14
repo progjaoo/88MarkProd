@@ -100,9 +100,17 @@ export async function decideApproval({user,approvalId,rawToken,input,portalClien
   const data=z.object({previousDecisionId:z.string().uuid().optional(),name:z.string().trim().min(2).max(200),decision:z.enum(['Aprovado','Alterações','Reprovado']).optional(),reason:z.string().max(10000).default(''),components:z.record(z.string(),z.object({decision:z.enum(['Aprovado','Alterações','Reprovado']),reason:z.string().max(5000).default('')}).strict()).optional()}).strict().parse(input);
   if(user) { authorize(user,'tasks',true); authorize(user,'approvals',true); }
   return transaction(async db=>{
+    const lookup=rawToken
+      ? await db.query('SELECT id,task_id,created_by FROM approvals WHERE token_hash=$1 AND expires_at>now()',[digest(rawToken)])
+      : await db.query('SELECT id,task_id,created_by FROM approvals WHERE id=$1',[uuid.parse(approvalId)]);
+    const candidate=lookup.rows[0];
+    if(!candidate) fail(404,'Link expirado, revogado ou aprovação não encontrada.');
+    const actor=user || (await db.query('SELECT * FROM users WHERE id=$1',[candidate.created_by])).rows[0];
+    // Keep a consistent lock order with task deletion: task first, then approval.
+    const task=unpack(await getRecord(db,actor,'tasks',candidate.task_id,true));
     const result=rawToken
-      ? await db.query('SELECT * FROM approvals WHERE token_hash=$1 AND expires_at>now() FOR UPDATE',[digest(rawToken)])
-      : await db.query('SELECT * FROM approvals WHERE id=$1 FOR UPDATE',[uuid.parse(approvalId)]);
+      ? await db.query('SELECT * FROM approvals WHERE id=$1 AND token_hash=$2 AND expires_at>now() FOR UPDATE',[candidate.id,digest(rawToken)])
+      : await db.query('SELECT * FROM approvals WHERE id=$1 FOR UPDATE',[candidate.id]);
     const approval=result.rows[0];
     if(!approval) fail(404,'Link expirado, revogado ou aprovação não encontrada.');
     if(approval.status!=='Pendente'&&(!(portalClientId||rawToken)||!data.previousDecisionId)) fail(409,'Esta rodada já recebeu uma decisão.');
@@ -119,8 +127,6 @@ export async function decideApproval({user,approvalId,rawToken,input,portalClien
     }
     const reason=data.reason.trim()||Object.entries(components).filter(([,result])=>result.reason).map(([name,result])=>`${name}: ${result.reason}`).join('\n');
     if(decision!=='Aprovado'&&!reason.trim())fail(422,'Informe a justificativa para alteração ou reprovação.');
-    const actor=user || (await db.query('SELECT * FROM users WHERE id=$1',[approval.created_by])).rows[0];
-    const task=unpack(await getRecord(db,actor,'tasks',approval.task_id,true));
     if(portalClientId&&task.clientId!==portalClientId)fail(404,'Aprovação não encontrada.');
     if(approval.status!=='Pendente'){
       if(portalClientId&&approval.snapshot.clientId!==portalClientId)fail(404,'Aprovação não encontrada.');
@@ -181,8 +187,11 @@ export async function rotateApproval(user,id,revoke=false,reuse=false) {
   authorize(user,'tasks',true);
   authorize(user,'approvals',true);
   return transaction(async db=>{
-    const row=(await db.query('SELECT * FROM approvals WHERE id=$1 FOR UPDATE',[uuid.parse(id)])).rows[0];
-    if(!row)fail(404,'Aprovação não encontrada.'); await getRecord(db,user,'tasks',row.task_id);
+    const approvalId=uuid.parse(id),candidate=(await db.query('SELECT task_id FROM approvals WHERE id=$1',[approvalId])).rows[0];
+    if(!candidate)fail(404,'Aprovação não encontrada.');
+    await getRecord(db,user,'tasks',candidate.task_id,true);
+    const row=(await db.query('SELECT * FROM approvals WHERE id=$1 FOR UPDATE',[approvalId])).rows[0];
+    if(!row)fail(404,'Aprovação não encontrada.');
     if(reuse&&row.token_cipher&&row.token_hash&&new Date(row.expires_at)>new Date())return {url:'/public/approval/'+await openSecret(row.token_cipher,'approval:'+id),reused:true};
     const raw=token();
     await db.query('UPDATE approvals SET token_hash=$2,token_cipher=$3,expires_at=now()+interval \'30 days\' WHERE id=$1',[id,revoke?null:digest(raw),revoke?null:await sealSecret(raw,'approval:'+id)]);

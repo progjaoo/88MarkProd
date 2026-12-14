@@ -1,0 +1,6 @@
+.ref-calendar>header{gap:3px}
+.ref-calendar>header .icon-btn{width:22px;min-width:22px;height:24px;padding:4px;flex:none}
+.ref-calendar-period{display:flex;align-items:center;justify-content:center;gap:3px;flex:1;min-width:0}
+.ref-calendar-period select{height:30px;min-width:0;padding:4px 5px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);color:var(--text);font:inherit;font-size:11px}
+.ref-calendar-period select:first-child{width:83px;max-width:83px;flex:0 0 83px}
+.ref-calendar-period select:last-child{width:57px;flex:0 0 57px}

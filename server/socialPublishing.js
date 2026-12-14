@@ -258,10 +258,11 @@ export function installSocialPublishing(app,{uploadDir}){
   if(input.scheduledAt&&at.getTime()<Date.now()+30000)fail(422,'Escolha um horário futuro ou use Publicar agora.');
   if(at.getTime()>Date.now()+366*86400000)fail(422,'Escolha uma data dentro de um ano.');
   const collaborators=input.collaborators.map(v=>v.replace(/^@/,'')),accountIds=[...new Set(input.accountIds)];
-  const {postId,targetIds}=await transaction(async db=>{
-   const post=input.postId?await getRecord(db,req.user,'socialPosts',input.postId,true):null;
-   if(post&&post.version!==input.version)fail(409,'A publicação mudou. Recarregue antes de salvar.');
-   const existing=post?(await db.query('SELECT * FROM social_targets WHERE post_id=$1 FOR UPDATE',[post.id])).rows:[];
+   const {postId,targetIds}=await transaction(async db=>{
+    const candidate=input.postId?await getRecord(db,req.user,'socialPosts',input.postId):null;
+    const existing=candidate?(await db.query('SELECT * FROM social_targets WHERE post_id=$1 FOR UPDATE',[candidate.id])).rows:[];
+    const post=candidate?await getRecord(db,req.user,'socialPosts',candidate.id,true):null;
+    if(post&&post.version!==input.version)fail(409,'A publicação mudou. Recarregue antes de salvar.');
    const busy=existing.find(t=>['Em processamento','Resultado incerto'].includes(t.status));
    if(busy)fail(409,busy.status==='Resultado incerto'?'Confira o resultado incerto antes de alterar esta publicação.':'Um destino está sendo publicado agora. Aguarde terminar.');
    const sent=existing.filter(t=>t.status==='Publicado');
