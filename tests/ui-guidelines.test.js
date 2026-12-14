@@ -151,6 +151,18 @@ sourceTest('modal do lead mantém padding lateral no estado salvo', async () => 
   assert.ok(!/crm-lead-existing\)>form/.test(css), 'padding ainda depende de crm-lead-existing');
 });
 
+sourceTest('modal do contato mantém padding lateral', async () => {
+  const css = await readFile(new URL('app/src/pages/CommercialCRM.css', root), 'utf8');
+  assert.match(css, /dialog\.modal\.crm-contact-modal>form>\.plain-fieldset\{[^}]*padding-left:32px/, 'contato sem padding lateral');
+});
+
+sourceTest('form direto de modal não soma margem à base', async () => {
+  const ref = await readFile(new URL('app/src/components/ReferenceUI.css', root), 'utf8');
+  assert.match(ref, /\.modal>\*:not\(\.modal-head\):not\(\.ref-modal-body\):not\(\.ref-modal-footer\):not\(form\)/, 'regra base ainda aplica margem a form');
+  const ml = await readFile(new URL('app/src/components/ModalLayout.css', root), 'utf8');
+  assert.match(ml, /dialog\.modal>\.drive-form,[\s\S]{0,120}\.vault-form,[\s\S]{0,120}\.ag-activity-form\{[^}]*padding-left:32px/, 'forms crus (Drive/Cofre/Agenda) sem padding');
+});
+
 sourceTest('imagens declaram dimensões e loading', async () => {
   const {readdir} = await import('node:fs/promises');
   const {join} = await import('node:path');

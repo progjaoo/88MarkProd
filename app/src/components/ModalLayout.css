@@ -106,3 +106,7 @@ dialog.modal.task-checklist-import-modal,dialog.modal.settings-user-modal{width:
 dialog.modal:is(.demand-approval-send-modal,.demand-approval-link-modal){width:min(576px,calc(100vw - 32px))}
 /* Faixa de validação dentro de modais: legível, com contorno e texto em vermelho escuro */
 dialog.modal p.error{margin:0;padding:12px 16px;border:1px solid #f3c7c7;border-radius:14px;background:#fdf0f0;color:#b3261e;font-size:13px;line-height:18px}
+
+/* Forms diretos sem corpo proprio (Drive, Cofre, Agenda): padding lateral proprio */
+dialog.modal>.drive-form,dialog.modal>.vault-form,dialog.modal>.ag-activity-form{padding-left:32px;padding-right:32px}
+@media(max-width:639px){dialog.modal>.drive-form,dialog.modal>.vault-form,dialog.modal>.ag-activity-form{padding-left:20px;padding-right:20px}}
