@@ -920,3 +920,10 @@ NÃ£o verificado: instalaÃ§Ã£o em iPhone e Android reais, recorte do iPhone, logi
 - Tarefa 8: 	ests/ui-guidelines.test.js 9/9; build e lint sem erros; BrowserOS com overflow 0 em 390/1024 em /app, Demandas, Comercial, Aprovações, Clientes e Configurações; prefers-reduced-motion ativo via CDP (transition 0,01ms).
 - Kanban comercial (commit 6c30d56): BoardScroller + .crm-board-wrap; cards arrastam entre etapas e o fundo arrasta para rolar; drop imediato exceto Perdido (motivo). Disclosure <details>/<summary> com base global e chevron.
 - Pendência: revisão de qualidade da Tarefa 3 (spec v3 já aprovada).
+
+## Componentes de formulario: hora, calendario e valores (2026-12-14)
+
+- MoneyField com mascara de centavos (shared/money.js), aplicado em lead, contrato, lancamento e categoria. Limite 999.999.999,99.
+- TimePicker (hora/minuto em popover proprio, 36 opcoes, sem select nativo) em Agenda, PostingDate e disponibilidade.
+- DatePicker: mes/ano via SelectMenu do design system, sem select nativo.
+- Testes: money 3/3; UI 17/17; build e lint limpos; BrowserOS confirmou 0 nativos e mascara de valor.
