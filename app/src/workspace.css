@@ -54,3 +54,7 @@ summary::marker{content:''}
 summary::before{content:'';flex:none;width:6px;height:6px;margin-right:1px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
 details[open]>summary::before{transform:rotate(45deg)}
 summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}}
+:root[data-theme=dark] .avatar{background:#3a3355;color:#c9bdf0}
+:root[data-theme=dark] .error{color:#ffb4bd;background:#d75c6b1a;border-color:#d75c6b55}

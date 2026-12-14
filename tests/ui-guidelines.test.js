@@ -94,6 +94,38 @@ test('divulgação details/summary tem base global consistente', async () => {
   assert.match(css, /summary:focus-visible\{outline:2px solid var\(--accent\)/, 'foco do summary sem anel da marca');
 });
 
+test('lista de aprovações usa contenção de renderização', async () => {
+  const css = await readFile(new URL('app/src/pages/ApprovalsParity.css', root), 'utf8');
+  assert.match(css, /\.approvals-parity \.approval-tile\{[^}]*content-visibility:auto/, 'tile de aprovação sem content-visibility');
+});
+
+test('e-mails desligam spellcheck e reordenação tem teclado', async () => {
+  const access = await readFile(new URL('app/src/pages/Access.tsx', root), 'utf8');
+  assert.match(access, /type="email"[\s\S]{0,160}spellCheck=\{false\}|spellCheck=\{false\}[\s\S]{0,160}type="email"/, 'Access: e-mail com spellcheck');
+  const agenda = await readFile(new URL('app/src/pages/Agenda.tsx', root), 'utf8');
+  assert.match(agenda, /type="email"[\s\S]{0,220}spellCheck=\{false\}/, 'Agenda: convidados com spellcheck');
+  for (const f of ['app/src/pages/Clients.tsx', 'app/src/pages/CanvasLibrary.tsx']) {
+    const src = await readFile(new URL(f, root), 'utf8');
+    assert.match(src, /onKeyDown=\{e=>\{[^}]*ArrowLeft/, `${f}: reordenação sem teclado`);
+  }
+});
+
+test('movimento reduzido é respeitado globalmente', async () => {
+  const css = await readFile(new URL('app/src/workspace.css', root), 'utf8');
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*animation-duration:\s*0\.01ms[\s\S]*transition-duration:\s*0\.01ms/);
+});
+
+test('tema escuro tem overrides e filhos flex podem encolher', async () => {
+  const ws = await readFile(new URL('app/src/workspace.css', root), 'utf8');
+  assert.match(ws, /:root\[data-theme=dark\] \.avatar\{/, 'tema escuro sem override do avatar');
+  const tc = await readFile(new URL('app/src/components/TaskComposer.css', root), 'utf8');
+  assert.match(tc, /\[data-theme=dark\]/, 'TaskComposer sem override escuro');
+  for (const f of ['app/src/components/WorkspaceSettingsPanels.css', 'app/src/pages/Services.css', 'app/src/pages/FinanceRegisters.css', 'app/src/pages/CommunicationParity.css']) {
+    const css = await readFile(new URL(f, root), 'utf8');
+    assert.match(css, /min-width:\s*0/, `${f}: filho flex sem min-width:0`);
+  }
+});
+
 test('imagens declaram dimensões e loading', async () => {
   const {readdir} = await import('node:fs/promises');
   const {join} = await import('node:path');
