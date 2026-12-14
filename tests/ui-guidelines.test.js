@@ -163,6 +163,23 @@ sourceTest('form direto de modal não soma margem à base', async () => {
   assert.match(ml, /dialog\.modal>\.drive-form,[\s\S]{0,120}\.vault-form,[\s\S]{0,120}\.ag-activity-form\{[^}]*padding-left:32px/, 'forms crus (Drive/Cofre/Agenda) sem padding');
 });
 
+sourceTest('dropdowns e datas de modal usam os componentes do design system', async () => {
+  const drive = await readFile(new URL('app/src/pages/Drive.tsx', root), 'utf8');
+  assert.match(drive, /<SelectMenu label="Vincular ao cliente"/, 'Drive: cliente em select nativo');
+  assert.match(drive, /<SelectMenu label="Destino"/, 'Drive: destino em select nativo');
+  assert.match(drive, /<SelectMenu label="Validade"/, 'Drive: validade em select nativo');
+  const agenda = await readFile(new URL('app/src/pages/Agenda.tsx', root), 'utf8');
+  assert.match(agenda, /<DatePicker label="Dia final"/, 'Agenda: dia final sem máscara');
+  assert.match(agenda, /<DatePicker label="Repetir até"/, 'Agenda: repetir até sem máscara');
+  assert.match(agenda, /<SelectMenu label="Responsável"/, 'Agenda: responsável em select nativo');
+  const mp = await readFile(new URL('app/src/pages/ModulePage.tsx', root), 'utf8');
+  assert.match(mp, /<SelectMenu label="Conta financeira"/, 'Pagamento: conta em select nativo');
+  assert.match(mp, /<DatePicker label="Data do pagamento"/, 'Pagamento: data sem máscara');
+  const med = await readFile(new URL('app/src/pages/MediaPlans.tsx', root), 'utf8');
+  assert.match(med, /<DatePicker label="Início"/, 'Mídia: início sem máscara');
+  assert.match(med, /<DatePicker label="Término"/, 'Mídia: término sem máscara');
+});
+
 sourceTest('imagens declaram dimensões e loading', async () => {
   const {readdir} = await import('node:fs/promises');
   const {join} = await import('node:path');

@@ -96,3 +96,5 @@
  .drv-row{grid-template-columns:minmax(0,1fr) 44px}
  .drv-row>span:nth-child(3){display:none}
 }
+
+.drive-label{display:grid;gap:8px;font-size:12px;color:var(--muted)}
