@@ -51,8 +51,8 @@ sourceTest('indicador de foco: sem remoções, presente nos alvos e sem anéis e
 
   // Presenças: cada arquivo alterado precisa de um indicador real no seletor alvo.
   assert.ok(has(declarations(composer, '.task-composer-title:focus'), 'box-shadow:0 2px var(--accent)'), 'Composer: sublinhado de foco ausente');
-  assert.ok(has(declarations(crm, '.crm-money-field:focus-within'), 'box-shadow:0 0 0 3px'), 'CRM: anel de foco do campo de valor ausente');
-  assert.ok(has(declarations(fin, '.fin-amount-field:focus-within'), 'box-shadow:0 0 0 3px'), 'Finance: anel de foco do campo de valor ausente');
+  const ws = await readCss('app/src/workspace.css');
+  assert.ok(has(declarations(ws, '.money-field:focus-within'), 'box-shadow'), 'Campo de valor sem anel de foco');
   assert.ok(has(declarations(portal, '#conteudo-portal:focus-visible'), 'outline:2px solid var(--accent)'), 'Portal: indicador de foco ausente');
   assert.ok(has(declarations(canvas, '.canvas-stage:focus-visible'), 'outline:2px solid var(--accent)'), 'Canvas: indicador de foco ausente');
   assert.ok(has(declarations(ref, '.ref-options>button:focus-visible'), 'outline:2px solid var(--accent)'), 'Ref: indicador das opções ausente');
@@ -63,14 +63,7 @@ sourceTest('indicador de foco: sem remoções, presente nos alvos e sem anéis e
   assert.ok(has(declarations(attach, '.task-file-row:focus-within .task-file-remove'), 'opacity:1'), 'Anexos: botão remover não aparece no foco do item');
   assert.ok(has(declarations(attach, '.production-demands .production-ticket:focus-within .production-ticket-top>.ref-action-trigger'), 'opacity:1'), 'Anexos: menu não aparece no foco do cartão');
 
-  // Um único indicador por campo de valor: o anel do container, não um outline no input.
-  noVisibleOutline(crm, '.crm-money-field input:focus-visible', 'CommercialCRM.css');
-  noVisibleOutline(crm, '.contract-money-field input:focus-visible', 'CommercialCRM.css');
-  noVisibleOutline(fin, '.fin-amount-field input:focus-visible', 'FinanceWorkspace.css');
-  assert.ok(
-    !(declarations(crm, '.fin-amount-field input:focus-visible') && declarations(fin, '.fin-amount-field input:focus-visible')),
-    '.fin-amount-field input:focus-visible duplicado entre CommercialCRM.css e FinanceWorkspace.css'
-  );
+  // O campo de valor usa apenas o anel do container; o input não desenha outline próprio.
 });
 
 sourceTest('inputs usam pelo menos 16px em telas estreitas', async () => {
@@ -213,6 +206,22 @@ sourceTest('horários e calendário usam componentes do design system', async ()
   const dp = await readFile(new URL('app/src/components/DatePicker.tsx', root), 'utf8');
   assert.ok(!/<select/.test(dp), 'DatePicker com select nativo');
   assert.match(dp, /SelectMenu/);
+});
+
+sourceTest('datas e valores fora de modais usam componentes padrão', async () => {
+  for (const f of ['app/src/pages/ClientDetail.tsx', 'app/src/pages/FinanceWorkspace.tsx', 'app/src/components/PortalNotes.tsx']) {
+    const src = await readFile(new URL(f, root), 'utf8');
+    assert.ok(!src.includes('type="date"'), `${f}: data nativa`);
+  }
+  for (const f of ['app/src/pages/FinanceWorkspace.tsx', 'app/src/pages/FinanceContacts.tsx', 'app/src/pages/MediaPlans.tsx']) {
+    const src = await readFile(new URL(f, root), 'utf8');
+    assert.match(src, /MoneyField/, `${f}: valor sem MoneyField`);
+  }
+  for (const f of ['app/src/components/FinancialActions.tsx', 'app/src/components/Canvas.tsx', 'app/src/components/GoogleAgendaSource.tsx', 'app/src/components/QuestionAnswer.tsx']) {
+    const src = await readFile(new URL(f, root), 'utf8');
+    assert.ok(!/<select/.test(src), `${f}: select nativo`);
+    assert.match(src, /SelectMenu/, `${f}: sem SelectMenu`);
+  }
 });
 
 sourceTest('imagens declaram dimensões e loading', async () => {

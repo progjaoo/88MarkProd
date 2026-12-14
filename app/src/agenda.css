@@ -106,3 +106,5 @@ button.ag-google-pill:hover{border-color:color-mix(in srgb,#4285F4 45%,var(--lin
 @media(max-width:767px){.ag-window input{font-size:16px}}
 
 .ag-filters .ref-select{width:auto;max-width:300px}
+
+.ag-google-pill .ref-select{width:auto}.ag-google-pill .ref-select-trigger{border:0;background:transparent;min-height:auto;padding:2px;font-size:11px}

@@ -32,16 +32,16 @@ dialog.modal.crm-lead-modal>form{margin-left:0!important;margin-right:0!importan
 dialog.modal.crm-lead-modal label{font-size:13px;font-weight:500;color:var(--muted)}
 dialog.modal.crm-lead-modal label :is(input,textarea){font-size:14px}
 .crm-hint{display:block;padding-left:6px;font-size:12px;font-weight:400;color:var(--muted-2)}
-.crm-money-field{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 20px;border:1px solid var(--line);border-radius:999px;background:var(--bg3)}
-.crm-money-field>span{font-size:14px;font-weight:600;color:var(--muted)}
-.crm-money-field input{flex:1;min-width:0;border:0!important;background:transparent!important;padding:0!important;min-height:0!important;box-shadow:none!important;-moz-appearance:textfield;appearance:textfield}
-.crm-money-field input::-webkit-inner-spin-button,.crm-money-field input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.crm-money-field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+
+
+
+
+
 dialog.modal.crm-lead-modal:not(.crm-lead-existing) label>input:not([type=checkbox]):not([type=radio]),dialog.modal.crm-lead-modal:not(.crm-lead-existing) label>textarea{width:100%;min-height:42px;padding:10px 20px;border:1px solid var(--line);border-radius:999px;background:var(--bg3);font-size:14px;font-weight:400;color:var(--text)}
 dialog.modal.crm-lead-modal:not(.crm-lead-existing) label>textarea{border-radius:12px;min-height:96px;padding:12px 20px}
 dialog.modal.crm-lead-modal:not(.crm-lead-existing) label>:is(input,textarea):focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
 /* O anel de foco é o do container (:focus-within); o input só suprime o outline global. */
-.crm-money-field input:focus-visible,.contract-money-field input:focus-visible{outline-color:transparent}
+
 dialog.modal.crm-lead-modal .ref-trigger{font-weight:400}
 
 /* Quadro comercial: arrastar fundo e cards, sem vazar para a pagina */

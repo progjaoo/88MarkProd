@@ -86,3 +86,7 @@ summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-
 .time-picker footer{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
 .time-picker footer button{border:0;background:none;color:var(--text);font-size:12px;padding:8px 10px;border-radius:9px;cursor:pointer}
 .time-picker footer button.primary{background:var(--accent);color:var(--accentText);font-weight:600}
+
+.money-field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+
+.answer-select{display:block}
