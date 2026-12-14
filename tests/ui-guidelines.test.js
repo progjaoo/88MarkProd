@@ -209,7 +209,7 @@ sourceTest('horários e calendário usam componentes do design system', async ()
 });
 
 sourceTest('datas e valores fora de modais usam componentes padrão', async () => {
-  for (const f of ['app/src/pages/ClientDetail.tsx', 'app/src/pages/FinanceWorkspace.tsx', 'app/src/components/PortalNotes.tsx']) {
+  for (const f of ['app/src/pages/ClientDetail.tsx', 'app/src/pages/FinanceWorkspace.tsx', 'app/src/components/PortalNotes.tsx', 'app/src/pages/Demands.tsx', 'app/src/pages/Overview.tsx']) {
     const src = await readFile(new URL(f, root), 'utf8');
     assert.ok(!src.includes('type="date"'), `${f}: data nativa`);
   }
