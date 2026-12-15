@@ -70,3 +70,5 @@
  .auth-back{justify-content:center;width:100%}
 }
 @media(max-width:480px){.auth-page{padding:20px}.auth-content{padding:22px 20px 6px}}
+
+@media(max-width:480px){.auth-content .btn{width:100%;justify-content:center}.auth-content input{min-height:48px}}

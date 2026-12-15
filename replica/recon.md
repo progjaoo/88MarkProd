@@ -57,3 +57,10 @@ Inventário completo, decisões e fases em [PLANO_PARIDADE_MAPA_FUNIL_2026-11-30
 - Matriz reconciliada: duplicatas MD-01, AG-04 e DEM-ED-01 marcadas como atendidas; RT-01 corrigido (original yes, clone partial).
 - Score: 87,4/100; must-haves 80/83. Restam parciais: PUB-02, SOC-CONN e SOC-PUB.
 - POR-08: local implementado e testado (convite, senha, pessoas adicionais e delegação; suíte 291 testes, 273 pass, 0 fail). Observação da referência pendente (exige e-mail/senha real).
+
+### Ajustes visuais e mobile (15/12/2026)
+
+- Perfil: assinatura em linha propria; overlap 2D 0 em 720/1440; 390 sem overflow.
+- Calendarios restantes: PortalCalendar em lista no mobile; CalendarView, TaskSchedule e EditorialPlanning com regras <=600px; cabecalhos em pilula.
+- Telas de senha/convite e portal: botoes full-width e campos >=48px no mobile.
+- Evidencia BrowserOS local; convite de QA e link direto do portal criados apenas no banco local.

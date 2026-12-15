@@ -927,3 +927,10 @@ Não verificado: instalação em iPhone e Android reais, recorte do iPhone, logi
 - TimePicker (hora/minuto em popover proprio, 36 opcoes, sem select nativo) em Agenda, PostingDate e disponibilidade.
 - DatePicker: mes/ano via SelectMenu do design system, sem select nativo.
 - Testes: money 3/3; UI 17/17; build e lint limpos; BrowserOS confirmou 0 nativos e mascara de valor.
+
+## Ajustes visuais, calendarios e mobile (15/12/2026)
+
+- Configuracoes -> Perfil: assinatura pessoal ocupa a linha inteira do grid e nao sobrepoe mais Senha atual (overlap 2D = 0 em 720 e 1440; overflow 0 em 390).
+- Calendarios: PortalCalendar ganhou visao em lista no mobile (tabela oculta <=600px); CalendarView, TaskSchedule e EditorialPlanning receberam regras mobile (celulas >=44px) e cabecalho em pilula.
+- Senhas/convite/portal: botoes full-width e campos >=48px em convite, recuperacao, login e senha do portal; acoes do calendario do portal com alvos >=40px.
+- Validacao: UI 19/19 (teste novo de perfil/mobile); suite Docker 292 testes, 273 pass, 0 fail, 19 skipped; build e lint limpos.

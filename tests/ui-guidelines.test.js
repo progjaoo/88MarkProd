@@ -226,6 +226,20 @@ sourceTest('datas e valores fora de modais usam componentes padrão', async () =
   }
 });
 
+sourceTest('assinatura no perfil e regras mobile de convite/portal', async () => {
+  const sp = await readFile(new URL('app/src/pages/SettingsParity.css', root), 'utf8');
+  assert.match(sp, /\.settings-profile-personal \.form-grid>label:has\(\.personal-signature-picker\)\{grid-column:1\/-1\}/, 'assinatura não ocupa a linha inteira');
+  const sig = await readFile(new URL('app/src/components/SignaturePicker.css', root), 'utf8');
+  assert.match(sig, /\.personal-signature-trigger\{[^}]*min-width:0/, 'gatilho da assinatura pode invadir vizinho');
+  assert.match(sig, /\.personal-signature-trigger\{[^}]*overflow:hidden/, 'gatilho da assinatura sem recorte');
+  const pc = await readFile(new URL('app/src/components/PortalCalendar.tsx', root), 'utf8');
+  assert.match(pc, /portal-calendar-mobile/, 'calendário do portal sem visão mobile');
+  const pcal = await readFile(new URL('app/src/components/PortalCalendarRefined.css', root), 'utf8');
+  assert.match(pcal, /@media\(max-width:600px\)[\s\S]*\.portal-month\{display:none\}/, 'tabela do calendário do portal não é ocultada no mobile');
+  const acc = await readFile(new URL('app/src/components/AccessShell.css', root), 'utf8');
+  assert.match(acc, /@media\(max-width:480px\)[\s\S]*\.auth-content \.btn\{width:100%/, 'botões do convite não ocupam a largura no mobile');
+});
+
 sourceTest('imagens declaram dimensões e loading', async () => {
   const {readdir} = await import('node:fs/promises');
   const {join} = await import('node:path');

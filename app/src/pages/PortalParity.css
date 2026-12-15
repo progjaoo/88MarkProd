@@ -14,3 +14,5 @@
 .portal-workspace.authenticated .portal-content{padding-top:6px}.portal-dashboard-card.attention{min-height:325px}.portal-dashboard-bottom>.portal-dashboard-card{min-height:440px}@media(max-width:800px){.portal-dashboard-card.attention{min-height:250px}.portal-dashboard-bottom>.portal-dashboard-card{min-height:300px}}
 .portal-delivery-options{border:0;padding:0;margin:20px 0}.portal-delivery-options legend{font-size:13px;font-weight:500;margin-bottom:10px}.portal-delivery-options label{display:flex;gap:10px;align-items:flex-start;background:var(--bg3);border-radius:13px;padding:12px;font-size:12px;cursor:pointer}.portal-delivery-options strong{display:block;font-size:12px;font-weight:500}.portal-delivery-options small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.portal-delivery-options .selected{outline:1px solid var(--accent)}.portal-delivery-options input{accent-color:var(--accent)}
 .portal-bubble audio{max-width:min(280px,60vw);height:38px}.portal-chat-compose .recording{background:#bd2637;color:#fff}
+
+@media(max-width:600px){.portal-calendar-status{flex-wrap:wrap}.portal-calendar-status .btn{min-height:40px}}

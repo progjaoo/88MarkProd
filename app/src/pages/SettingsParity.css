@@ -131,3 +131,7 @@
 .integration-action:hover{filter:brightness(.97)}
 .integration-empty{margin:0;padding:32px;border-radius:28px;background:var(--bg2);text-align:center;color:var(--muted);font-size:13px}
 @media(max-width:640px){.integrations-search{width:100%}.integrations-toolbar{margin-top:0}.integration-card>p{white-space:normal}}
+
+.settings-profile-personal .form-grid>label:has(.personal-signature-picker){grid-column:1/-1}
+.settings-profile-personal .personal-signature-picker{width:100%;max-width:100%;min-width:0}
+.settings-profile-personal .personal-signature-trigger{max-width:100%}
