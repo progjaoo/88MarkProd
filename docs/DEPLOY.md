@@ -17,7 +17,7 @@ Vercel não executa compose.yaml nem Dockerfile: esses arquivos permanecem para 
 7. Abrir homologação e verificar /api/health. Fazer configuração inicial pelo comando npm run admin:setup com SETUP_TOKEN e BOOTSTRAP_* somente no ambiente local. A rota pública de setup na Vercel exige o token. Remover SETUP_TOKEN após criar o administrador.
 8. Validar login, recarga em /app/agenda, portal e links públicos. Conferir cookies Secure, permissões, conflito 409, aprovações, proposta/contrato e regras financeiras.
 9. Vincular Blob privado e configurar BLOB_READ_WRITE_TOKEN. O aplicativo envia binários diretamente ao Blob e conclui tickets em JSON. Multipart bruto na Function é recusado; detalhes em [armazenamento](ARMAZENAMENTO_BLOB.md).
-10. O cron de /api/cron está configurado a cada minuto em vercel.json e ativo na conta Pro já existente. Recebe Authorization: Bearer CRON_SECRET. Não alterar para plano pago automaticamente. Conferir disponibilidade da frequência ao transferir para outra conta/plano.
+10. O cron de /api/cron está configurado a cada 15 minutos em vercel.json para reduzir o tempo em que o Neon permanece ativo. Publicações e outras rotinas podem atrasar até esse intervalo. Recebe Authorization: Bearer CRON_SECRET. Não alterar para plano pago automaticamente. Conferir disponibilidade da frequência ao transferir para outra conta/plano.
 11. Configurar domínio final e PUBLIC_ORIGIN; registrar callback e origens Google; depois configurar Resend. Repetir QA no domínio final antes da liberação pública.
 
 ## Capa de links do Canva

@@ -4,7 +4,7 @@
   "installCommand": "npm ci && npm ci --include=dev --prefix app",
   "buildCommand": "npm run build",
   "outputDirectory": "app/dist",
-  "crons": [{"path": "/api/cron", "schedule": "* * * * *"}],
+  "crons": [{"path": "/api/cron", "schedule": "*/15 * * * *"}],
   "functions": {
     "api/index.js": {"maxDuration": 60, "includeFiles": "server/**"},
     "api/cron.js": {"maxDuration": 60, "includeFiles": "server/**"}
