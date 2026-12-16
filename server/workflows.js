@@ -1,6 +1,7 @@
 import {powerUpEvent} from './powerUps.js';
 import {awardFirstApproval,reconcileRewardTime} from './rewards.js';
 import {publicAgency} from './publicAgency.js';
+import {ensureLinkCover,isCanvaLink} from './linkCover.js';
 import {sealSecret,openSecret} from './secretStore.js';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
@@ -38,11 +39,15 @@ export async function createApprovalRound(db,user,taskId,batch,options={}) {
     const task=unpack(await getRecord(db,user,'tasks',taskId,true));
     if(batch&&(task.status==='Arquivada'||(batch.boardId&&task.boardId!==batch.boardId)||(task.kind||'Demanda')!==batch.kind))
       fail(422,'Este conteúdo não está disponível para este lote.');
-    const files=(await db.query("SELECT id,name,role FROM attachments WHERE resource='tasks' AND record_id=$1 AND url IS NULL ORDER BY created_at,id",[taskId])).rows;
+    if(task.kind==='Post'&&user?.id) {
+      const pending=await db.query("SELECT id,name,url,record_id FROM attachments WHERE resource='tasks' AND record_id=$1 AND url IS NOT NULL AND role='final' ORDER BY created_at,id",[taskId]);
+      for(const link of pending.rows.filter(link=>isCanvaLink(link.url))) await ensureLinkCover(db,user,link,{fetchImpl:options.fetchImpl||globalThis.fetch});
+    }
+    const files=(await db.query("SELECT id,name,role,source_attachment_id FROM attachments WHERE resource='tasks' AND record_id=$1 AND url IS NULL ORDER BY created_at,id",[taskId])).rows;
     const finalFiles=files.filter(file=>file.role==='final');
     // Links de Arte pronta (http/https) também valem como peça a revisar e vão para o cliente na rodada.
     const finalLinks=(await db.query("SELECT id,name,url FROM attachments WHERE resource='tasks' AND record_id=$1 AND url IS NOT NULL AND role='final' ORDER BY created_at,id",[taskId])).rows.filter(link=>/^https?:\/\//i.test(link.url));
-    const selectedIds=task.kind==='Post'&&Array.isArray(task.mediaIds)?task.mediaIds:files.map(file=>file.id);
+    const selectedIds=task.kind==='Post'&&Array.isArray(task.mediaIds)?[...new Set([...task.mediaIds,...files.filter(file=>file.source_attachment_id).map(file=>file.id)])]:files.map(file=>file.id);
     const selectedFiles=(task.kind==='Post'?files.filter(file=>selectedIds.includes(file.id)):finalFiles.length?finalFiles:files).map(({id,name})=>({id,name}));
     if(task.kind==='Post'&&Array.isArray(task.mediaIds)&&selectedFiles.length!==selectedIds.length) fail(422,'Uma das mídias selecionadas não pertence a este post. Atualize a lista de anexos.');
     if(task.kind==='Post') {

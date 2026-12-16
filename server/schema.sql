@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS attachments(
 );
 ALTER TABLE attachments ADD COLUMN IF NOT EXISTS role text NOT NULL DEFAULT 'team';
 ALTER TABLE attachments ADD COLUMN IF NOT EXISTS url text;
+ALTER TABLE attachments ADD COLUMN IF NOT EXISTS source_attachment_id uuid;
 CREATE TABLE IF NOT EXISTS drive_folders(
  id uuid PRIMARY KEY, name text NOT NULL CHECK(length(name) BETWEEN 1 AND 180),
  parent_id uuid REFERENCES drive_folders(id) ON DELETE RESTRICT, client_id uuid,

@@ -107,3 +107,7 @@ export function datesForDays(days, records = []) {
 export function specialDateOccurrenceKey(item) {
  return [item.date,item.record?.id||item.category+':'+item.title].join(':');
 }
+
+export function agendaScopeFromSearch(params) {
+ return params.get('escopo') === 'pessoal' ? 'pessoal' : 'agencia';
+}

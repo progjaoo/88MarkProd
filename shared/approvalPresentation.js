@@ -6,3 +6,5 @@ export function currentApprovalRounds(rows){
 }
 /** @param {any[]} files */
 export function approvalPreviewFile(files=[]){return files.find(file=>/\.(png|jpe?g|webp|gif|mp4|webm|mov)$/i.test(file.name));}
+/** @param {any} snapshot */
+export function approvalClientDescription(snapshot={}){return (snapshot.kind||'Demanda')==='Post'?'':(snapshot.description||'');}

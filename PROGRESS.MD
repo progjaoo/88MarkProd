@@ -934,3 +934,11 @@ Não verificado: instalação em iPhone e Android reais, recorte do iPhone, logi
 - Calendarios: PortalCalendar ganhou visao em lista no mobile (tabela oculta <=600px); CalendarView, TaskSchedule e EditorialPlanning receberam regras mobile (celulas >=44px) e cabecalho em pilula.
 - Senhas/convite/portal: botoes full-width e campos >=48px em convite, recuperacao, login e senha do portal; acoes do calendario do portal com alvos >=40px.
 - Validacao: UI 19/19 (teste novo de perfil/mobile); suite Docker 292 testes, 273 pass, 0 fail, 19 skipped; build e lint limpos.
+
+## Ajustes do feedback do designer (16/12/2026)
+
+- Post aberto por deep link/notificacao em /app/aprovacoes?post=<id>; fechar permanece na Aprovacao Social (parametro post removido). Notificacoes de tarefas Post sao reescritas para Aprovacao Social; em Demandas, fechar volta para a origem via location.state.from.
+- Agenda abre por padrao no escopo Agencia; Minha agenda grava escopo=pessoal. Filtro de clientes fica fixo em .ag-filters, fora do menu de tres pontos; o menu controla apenas a busca.
+- Aprovacao do cliente para Post mostra apenas a legenda; descricao interna e removida das respostas publicas/portal para Post (Demanda preservada). Helper approvalClientDescription + sanitizacao em publicSnapshot e portal.js.
+- Arte pronta: link final do Canva tenta importar capa como anexo de imagem role=final ligado por source_attachment_id; entra no previewId e no snapshot de aprovacao. Fetch direto do Canva retorna 403/challenge; fallback via LINK_COVER_ENDPOINT ou aviso + capa manual.
+- Validacao: suite Docker 302 testes, 280 pass, 0 fail, 22 skipped; build e lint limpos; BrowserOS local confirmou post fechando em /app/aprovacoes, Agenda agencia + filtro fixo e revisao do portal sem descricao.

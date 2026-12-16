@@ -240,6 +240,18 @@ sourceTest('assinatura no perfil e regras mobile de convite/portal', async () =>
   assert.match(acc, /@media\(max-width:480px\)[\s\S]*\.auth-content \.btn\{width:100%/, 'botões do convite não ocupam a largura no mobile');
 });
 
+
+sourceTest('aprovacao de post do cliente nao renderiza descricao interna', async () => {
+  const approval = await readFile(new URL('app/src/components/PublicApproval.tsx', root), 'utf8');
+  assert.match(approval, /approvalClientDescription/, 'PublicApproval sem helper de descricao do cliente');
+  assert.doesNotMatch(approval, /<RichContent value=\{snapshot\.description\}/, 'PublicApproval ainda renderiza descricao crua');
+  const portal = await readFile(new URL('app/src/components/PortalApprovals.tsx', root), 'utf8');
+  assert.match(portal, /approvalClientDescription/, 'PortalApprovals sem helper de descricao do cliente');
+  assert.doesNotMatch(portal, /<RichContent value=\{selected\.snapshot\.description\}/, 'PortalApprovals ainda renderiza descricao crua');
+  const link = await readFile(new URL('app/src/pages/PublicLink.tsx', root), 'utf8');
+  assert.match(link, /approvalClientDescription/, 'PublicLink sem helper de descricao do cliente');
+});
+
 sourceTest('imagens declaram dimensões e loading', async () => {
   const {readdir} = await import('node:fs/promises');
   const {join} = await import('node:path');
@@ -261,4 +273,21 @@ sourceTest('imagens declaram dimensões e loading', async () => {
       assert.match(m[0], /\bloading=/, `${file}: img sem loading`);
     }
   }
+});
+
+sourceTest('post profundo abre em Aprovação Social e fecha sem cair em Demandas', async () => {
+  const approvals = await readFile(new URL('app/src/pages/Approvals.tsx', root), 'utf8');
+  assert.match(approvals, /params\.get\('post'\)/, 'Approvals não lê ?post=');
+  assert.match(approvals, /setParams\(/, 'Approvals não limpa o parâmetro post');
+  const notifications = await readFile(new URL('app/src/pages/Notifications.tsx', root), 'utf8');
+  assert.match(notifications, /\/app\/aprovacoes\?post=/, 'notificação de post ainda aponta para Demandas');
+  const demands = await readFile(new URL('app/src/pages/Demands.tsx', root), 'utf8');
+  assert.match(demands, /\.state as \{from\?:string\}|location\.state\?\.from/, 'Demands.close não devolve à origem');
+});
+
+sourceTest('agenda tem filtro de cliente fixo e escopo padrão agência', async () => {
+  const agenda = await readFile(new URL('app/src/pages/Agenda.tsx', root), 'utf8');
+  assert.match(agenda, /agendaScopeFromSearch/, 'Agenda não usa escopo padrão agência');
+  assert.match(agenda, /Filtrar por cliente/, 'Agenda sem filtro de cliente');
+  assert.doesNotMatch(agenda, /filters&&<><input[^]*?Filtrar por cliente/, 'filtro de cliente ainda está dentro do toggle');
 });

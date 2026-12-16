@@ -1,7 +1,7 @@
 import {SelectMenu,Popover,ActionMenu} from '../components/ReferenceUI';
 import ApprovalDecision from '../components/ApprovalDecision';
 import ApprovalMedia from '../components/ApprovalMedia';
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {Link,useLocation,useNavigate,useSearchParams} from 'react-router-dom';
 import {useData,byKey} from '../lib/data';
 import {CheckCircle2,Plus,Eye,SlidersHorizontal,Layers,CalendarClock,ImageOff,Link2,RotateCw,Trash2,Star,Check,ClipboardCheck,History,ImagePlus} from 'lucide-react';
@@ -34,7 +34,7 @@ const statusClass=(status:string)=>status==='Reprovado'||status==='Alterações'
 
 export default function Approvals(){
  const data=useData(),{user}=useAuth();
- const [params]=useSearchParams();
+ const [params,setParams]=useSearchParams();
  const boardScope=params.get('quadro')||'';
  const scopedBoard=data.records.boards.find(board=>board.id===boardScope);
  const createBoard=boardScope?scopedBoard:data.records.boards[0];
@@ -112,6 +112,18 @@ export default function Approvals(){
  const open=(item:any)=>{if(item.snapshot.kind==='Post'&&canDecide){edit(item);return;}inspect(item);};
  const taskFor=(item:any)=>data.records.tasks.find(t=>t.id===item.taskId);
  const edit=(item:any)=>{const task=taskFor(item);if(task){setSelected(null);setEditing(item.snapshot.kind==='Post'?{...task,_approvalId:item.id,_approvalItem:item}:{...task,_approval:true});}};
+ const postParam=params.get('post')||'';
+ const openedPost=useRef('');
+ const closeEditing=()=>{setEditing(null);if(params.has('post'))setParams(previous=>{const next=new URLSearchParams(previous);next.delete('post');return next;},{replace:true});};
+ useEffect(()=>{
+  if(!postParam){openedPost.current='';return;}
+  if(editing||openedPost.current===postParam)return;
+  openedPost.current=postParam;
+  const task=data.records.tasks.find(t=>t.id===postParam&&(t.kind||'Demanda')==='Post');
+  if(!task){closeEditing();return;}
+  const approval=data.approvals.find(a=>a.taskId===task.id);
+  if(approval)edit(approval);else{setSelected(null);setEditing(task);}
+ },[postParam,editing,data.records.tasks,data.approvals]);
  const renew=(item:any)=>run(async()=>{const result=await data.run(()=>api(`/approvals/${item.id}/link/copy`,json('POST')),'Link de revisão disponível.');inspect(item);setUrl(location.origin+result.url);});
  const copyReviewLink=(item:any)=>run(async()=>{
   const result=await api<{url:string}>(`/approvals/${item.id}/link/copy`,json('POST'));
@@ -226,7 +238,7 @@ export default function Approvals(){
    <span>Rodada {selected.round} · {dateLabel(dayOf(selected.createdAt))}</span>
   </div>:<p className="small muted">{selected.snapshot.kind} · Rodada {selected.round} · versão {selected.snapshot.version} · {selected.status}</p>}
   <div className="approval-preview"><RichContent value={selected.snapshot.description||'Sem descrição.'}/>{selected.snapshot.caption&&<><h3>Legenda</h3><RichContent value={selected.snapshot.caption}/></>}<ApprovalMedia files={selected.snapshot.files} url={id=>'/attachments/'+id}/></div>{selected.status==='Pendente'&&canDecide&&<form onSubmit={e=>{e.preventDefault();run(async()=>{await data.run(()=>api(`/approvals/${selected.id}/decision`,json('POST',{name:user!.name,...((selected.snapshot.components||[]).length?{components}:{decision,reason})})),'Decisão registrada e demanda atualizada.');setSelected(null);});}}>{selected.snapshot.components?.length?<><p>Revise cada item de forma independente. A situação da demanda será derivada das decisões abaixo.</p><ApprovalComponents names={selected.snapshot.components} value={components} onChange={setComponents}/></>:<><ApprovalDecision value={decision} onChange={setDecision} disabled={busy}/><label>Justificativa<textarea required={decision!=='Aprovado'} value={reason} onChange={e=>setReason(e.target.value)}/></label></>}<button className="btn primary" disabled={busy}>Registrar decisão</button></form>}{selected.decidedBy&&<><p><strong>{selected.decidedBy}</strong> · {selected.reason||'Sem observações'}</p>{Object.entries(selected.components||{}).map(([name,result]:any)=><p key={name}><strong>{name}: {result.decision}</strong>{result.reason&&` · ${result.reason}`}</p>)}</>}{canDecide&&<div className="detail-section row"><button className="btn" onClick={()=>edit(selected)}>Editar {selected.snapshot.kind==='Post'?'post':'demanda'}</button><button className="btn" disabled={busy} onClick={()=>run(async()=>{const result=await data.run(()=>api(`/approvals/${selected.id}/link`,json('POST')),'Link renovado. O link anterior deixou de funcionar.');setUrl(location.origin+result.url);})}>Renovar link de revisão</button><button className="btn" disabled={busy} onClick={()=>run(async()=>{await data.run(()=>api(`/approvals/${selected.id}/link`,json('POST',{revoke:true})),'Link revogado.');setUrl('');})}>Revogar link</button></div>}{url&&<label>Link para o aprovador<input readOnly value={url} onFocus={e=>e.target.select()}/></label>}{error&&<p className="error" role="alert">{error}</p>}</div><footer className="ref-modal-footer"><button type="button" className="btn" onClick={()=>setSelected(null)}>Fechar revisão</button></footer></Modal>)}
- {editing&&('_approvalId' in editing?<ApprovalPostEditor key={editing._approvalId} task={editing} approval={data.approvals.find(a=>a.id===editing._approvalId)||editing._approvalItem} onClose={()=>setEditing(null)}/>:<RecordModal mod={byKey.tasks} initial={editing} onClose={()=>setEditing(null)}/>)}
+ {editing&&('_approvalId' in editing?<ApprovalPostEditor key={editing._approvalId} task={editing} approval={data.approvals.find(a=>a.id===editing._approvalId)||editing._approvalItem} onClose={closeEditing}/>:<RecordModal mod={byKey.tasks} initial={editing} onClose={closeEditing}/>)}
  {typesOpen&&<TaskTypesManager onClose={()=>setTypesOpen(false)}/>}
  {create&&(demandSection?<DemandApprovalCreate boardId={boardScope} initialClientId={client} onClose={()=>setCreate(false)}/>:<RecordModal mod={byKey.tasks} initial={{kind,clientId:client||createBoard?.clientId||'',boardId:createBoard?.id,column:createBoard?.columns?.[0],status:'Aberta',...(kind==='Post'?{priority:'Normal'}:{}),_approval:true}} onClose={()=>setCreate(false)}/>)}{remove&&<ConfirmAction title="Excluir conteúdo" message={<>Excluir <strong>{remove.snapshot.title}</strong> e os dados vinculados? As regras de dependência da API continuam aplicadas.</>} confirmLabel="Excluir" onClose={()=>setRemove(null)} onConfirm={async()=>{const task=taskFor(remove);if(!task)throw Error('A demanda não está disponível para exclusão.');await data.remove('tasks',task);setRemove(null);}}/>}{historyOpen&&<Modal wide title={historyOpen==='batches'?'Lotes enviados':'Histórico de rodadas'} onClose={()=>setHistoryOpen(null)}>
   <div className="ref-modal-body approval-history">

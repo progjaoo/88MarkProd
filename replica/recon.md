@@ -64,3 +64,11 @@ Inventário completo, decisões e fases em [PLANO_PARIDADE_MAPA_FUNIL_2026-11-30
 - Calendarios restantes: PortalCalendar em lista no mobile; CalendarView, TaskSchedule e EditorialPlanning com regras <=600px; cabecalhos em pilula.
 - Telas de senha/convite e portal: botoes full-width e campos >=48px no mobile.
 - Evidencia BrowserOS local; convite de QA e link direto do portal criados apenas no banco local.
+
+### Ajustes do feedback do designer (16/12/2026)
+
+- Deep link de post abre em /app/aprovacoes?post=<id> e fecha sem cair em Demandas; notificacoes de Post reescritas; Demands.close devolve a origem quando ha state.from.
+- Agenda: escopo padrao agencia; filtro de clientes sempre visivel.
+- Aprovacao de Post no portal/link publico exibe somente legenda; descricao interna nao trafega para Post.
+- Capa de link Canva: resolvedor server-side com metatags/allowlist Canva, anexo role=final + source_attachment_id, include no preview/aprovacao; 403 do Canva tratado com LINK_COVER_ENDPOINT opcional e fallback manual.
+- Evidencias BrowserOS local e producao (somente leitura); sem deploy.

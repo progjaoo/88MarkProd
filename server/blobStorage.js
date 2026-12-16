@@ -1,9 +1,9 @@
-import {access,readFile,mkdir,rename,unlink as fsUnlink} from 'node:fs/promises';
+import {access,readFile,mkdir,rename,unlink as fsUnlink,writeFile} from 'node:fs/promises';
 import {resolve,dirname,basename} from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {Readable} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
-import {get,head,del} from '@vercel/blob';
+import {get,head,del,put} from '@vercel/blob';
 import {handleUpload} from '@vercel/blob/client';
 import {z} from 'zod';
 import {pool,transaction} from './db.js';
@@ -40,6 +40,16 @@ export async function readStoredFile(path){
 export async function removeStoredFile(path){
  if(blobEnabled()&&dirname(resolve(path))===tempRoot())await del('files/'+fileName.parse(basename(path)));
  await fsUnlink(path).catch(error=>{if(error.code!=='ENOENT')throw error;});
+}
+export function storedFilePath(name){
+ return pathOf(fileName.parse(name));
+}
+export async function writeStoredFile(name,buffer,mime){
+ const uuid=fileName.parse(name),local=pathOf(uuid);
+ await mkdir(tempRoot(),{recursive:true});
+ await writeFile(local,buffer);
+ if(blobEnabled())await put('files/'+uuid,buffer,{access:'private',addRandomSuffix:false,contentType:mime});
+ return local;
 }
 async function actor(req,target){
  if(target.startsWith('/api/portal/')){

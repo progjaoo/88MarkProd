@@ -51,6 +51,7 @@ import {installWorkspaceSettings} from './workspaceSettings.js';
 import {installTwoFactor,consumeFactor} from './twoFactor.js';
 import {installPasswordRecovery} from './passwordRecovery.js';
 import {installBlobStorage,removeStoredFile} from './blobStorage.js';
+import {ensureLinkCover,isCanvaLink} from './linkCover.js';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const uploadDir=resolve(process.env.UPLOAD_DIR||resolve(root,'uploads'));
@@ -78,7 +79,7 @@ async function session(res,user,remember=true) {
   });
   issueCookie(res,raw,remember);
 }
-export async function buildApp({runMigrations=true}={}) {
+export async function buildApp({runMigrations=true,fetchImpl=globalThis.fetch}={}) {
   if(runMigrations) await migrate(); await mkdir(uploadDir,{recursive:true});
   const app=express();
   app.disable('x-powered-by');
@@ -161,7 +162,7 @@ export async function buildApp({runMigrations=true}={}) {
   app.get('/api/public/approval/:token',publicLimit,async(req,res)=>{
     const row=(await pool.query(`SELECT a.id,a.task_id AS "taskId",a.round,a.snapshot,a.status,a.created_at AS "createdAt",u.name AS "sentBy",c.title AS "clientName",d.id AS "decisionId",d.name AS "decidedBy",d.reason,d.components,d.created_at AS "decidedAt",(a.id=(SELECT latest.id FROM approvals latest WHERE latest.task_id=a.task_id ORDER BY latest.round DESC LIMIT 1)) AS "canRevise" FROM approvals a LEFT JOIN users u ON u.id=a.created_by LEFT JOIN m_clients c ON c.id=nullif(a.snapshot->>'clientId','')::uuid LEFT JOIN approval_decisions d ON d.approval_id=a.id WHERE a.token_hash=$1 AND a.expires_at>now()`,[digest(req.params.token)])).rows[0];
     if(!row)fail(404,'Link expirado ou revogado.');
-    const publicSnapshot={...(row.snapshot||{})};delete publicSnapshot.responseDestinations;
+    const publicSnapshot={...(row.snapshot||{})};delete publicSnapshot.responseDestinations;if(publicSnapshot.kind==='Post')delete publicSnapshot.description;
     const agency=await publicAgency(pool);
     const history=(await pool.query(`SELECT data->>'id' AS id,data->>'name' AS name,data->>'decision' AS decision,data->>'reason' AS reason,data->>'created_at' AS "createdAt" FROM approval_decision_history WHERE approval_id=$1 ORDER BY created_at`,[row.id])).rows;
     const latestPath=row.canRevise?null:await latestApprovalPath(pool,row.taskId,row.id);delete row.taskId;
@@ -381,8 +382,13 @@ export async function buildApp({runMigrations=true}={}) {
     const body=z.object({url:z.string().trim().max(2000).url().refine(v=>/^https?:\/\//i.test(v),'Use um link que comece com http:// ou https://.'),name:z.string().trim().max(250).optional(),role:z.enum(['final','team']).optional()}).strict().parse(req.body||{});
     const id=randomUUID();let name=body.name;if(!name){try{name=new URL(body.url).hostname;}catch{name='Link';}}
     await pool.query("INSERT INTO attachments(id,resource,record_id,user_id,name,filename,mime,size,role,url) VALUES($1,$2,$3,$4,$5,'','text/uri-list',0,$6,$7)",[id,req.params.resource,req.params.id,req.user.id,name.slice(0,250),body.role||'team',body.url]);
+    let coverId=null,coverWarning='';
+    if(req.params.resource==='tasks'&&(body.role||'team')==='final'&&isCanvaLink(body.url)){
+      coverId=await ensureLinkCover(pool,req.user,{id,name:name.slice(0,250),url:body.url,record_id:req.params.id},{fetchImpl}).catch(error=>{console.error('Não foi possível buscar a capa do link:',error.message);return null;});
+      if(!coverId)coverWarning='Link anexado, mas a capa do Canva não pôde ser importada. Use “Adicionar capa”.';
+    }
     await audit(pool,req.user,'attach_link',req.params.resource,req.params.id);
-    res.status(201).json({ok:true,id});
+    res.status(201).json({ok:true,id,coverId,coverWarning});
   });
   app.get('/api/attachments/:id/image',async(req,res)=>{
     const file=(await pool.query('SELECT * FROM attachments WHERE id=$1',[uuid.parse(req.params.id)])).rows[0];
@@ -456,7 +462,7 @@ export async function buildApp({runMigrations=true}={}) {
   });
   app.post('/api/tasks/:id/approval',async(req,res)=>{
     const {changeNote}=z.object({changeNote:z.string().trim().max(2000).optional()}).strict().parse(req.body||{});
-    res.status(201).json(await requestApproval(req.user,req.params.id,undefined,{changeNote:changeNote||''}));
+    res.status(201).json(await requestApproval(req.user,req.params.id,undefined,{changeNote:changeNote||'',fetchImpl}));
   });
   installDemandApprovalBatches(app,uploadDir);
   app.post('/api/approval-batches',async(req,res)=>{
@@ -469,7 +475,7 @@ export async function buildApp({runMigrations=true}={}) {
     if(boardId)await getRecord(pool,req.user,'boards',boardId);
     const id=randomUUID(),results=[];
     for(const taskId of taskIds){
-      try{results.push({taskId,...await requestApproval(req.user,taskId,{id,kind,boardId})});}
+      try{results.push({taskId,...await requestApproval(req.user,taskId,{id,kind,boardId},{fetchImpl})});}
       catch(error){results.push({taskId,error:error.status&&error.status<500?error.message:'Não foi possível criar a rodada.'});}
     }
     res.status(201).json({id,results});

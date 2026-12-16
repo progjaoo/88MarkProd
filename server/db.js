@@ -221,5 +221,11 @@ export async function migrate() {
       await db.query('CREATE INDEX IF NOT EXISTS m_tasks_ref_work_type_id_idx ON m_tasks(ref_work_type_id)');
       await db.query('INSERT INTO schema_migrations(version) VALUES(17)');
     }
+    if(!(await db.query('SELECT version FROM schema_migrations WHERE version=40')).rowCount) {
+      await db.query('ALTER TABLE attachments ADD COLUMN IF NOT EXISTS source_attachment_id uuid');
+      if(!(await db.query("SELECT 1 FROM pg_constraint WHERE conname='attachments_source_attachment_id_fk'")).rowCount)
+        await db.query('ALTER TABLE attachments ADD CONSTRAINT attachments_source_attachment_id_fk FOREIGN KEY(source_attachment_id) REFERENCES attachments(id) ON DELETE CASCADE');
+      await db.query('INSERT INTO schema_migrations(version) VALUES(40) ON CONFLICT DO NOTHING');
+    }
   });
 }

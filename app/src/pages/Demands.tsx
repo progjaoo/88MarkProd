@@ -4,7 +4,7 @@ import {Popover,SelectMenu,ActionMenu} from '../components/ReferenceUI';
 import DatePicker from '../components/DatePicker';
 import {useEffect,useState,type CSSProperties} from 'react';
 import BoardScroller from '../components/BoardScroller';
-import {useSearchParams} from 'react-router-dom';
+import {useLocation,useNavigate,useSearchParams} from 'react-router-dom';
 import {X,MessageCircle,Plus,SlidersHorizontal,Columns3,Check,ChevronDown,Star,Palette,Eye,ArrowDownUp,Flag,Users,Layers,RotateCcw,Zap,Trash2,ChevronLeft,ChevronRight,CircleCheck,Hourglass,CalendarDays,Send,ListChecks,Paperclip,Archive} from 'lucide-react';
 import {useData,byKey,editable,type Item} from '../lib/data';
 import {useAuth} from '../lib/session';
@@ -30,7 +30,7 @@ import {ClientAvatar} from '../components/ClientEditor';
 const modes=['Quadro','Lista','Calendário','Gantt','Arquivadas'];
 const palette=['#4b9fda','#faa422','#40b875','#a479cc','#ea7498','#64748b'];
 export default function Demands(){
- const data=useData(),{user}=useAuth();const [params,setParams]=useSearchParams();
+ const data=useData(),{user}=useAuth();const [params,setParams]=useSearchParams();const navigate=useNavigate(),routeLocation=useLocation();
  const linkedTask=data.records.tasks.find(item=>item.id===params.get('item'));
  const activeBoard=data.records.boards.find(item=>item.id===(params.get('quadro')||linkedTask?.boardId))||data.records.boards[0];
  const board=activeBoard?.id||'';
@@ -61,7 +61,7 @@ export default function Demands(){
  const setSort=(value:string,id=board)=>setSortOverride({board:id,value});
  const canEdit=data.canEditResource('tasks');const active=modal||data.records.tasks.find(t=>t.id===params.get('item'));const columns:string[]=activeBoard?.columns||[];
  const rows:Item[]=selectDemands(data.records.tasks,{board,view,query,client,owner,priority,kind,workTypeId:workType,sort,clients:data.records.clients,date:{period:datePeriod,field:dateField,from:dateFrom,to:dateTo,today:today()}});
- const close=()=>{setModal(null);setParams(p=>{const n=new URLSearchParams(p);n.delete('item');return n;},{replace:true});};
+ const close=()=>{setModal(null);const from=(routeLocation.state as {from?:string}|null)?.from;if(from){navigate(from,{replace:true});return;}setParams(p=>{const n=new URLSearchParams(p);n.delete('item');return n;},{replace:true});};
  const run=async(fn:()=>Promise<any>)=>{setBusy(true);setError('');try{await fn();}catch(e){setError((e as Error).message);}finally{setBusy(false);}};
  const pendingTasks=new Set(activeBatch?data.approvals.filter(item=>item.status==='Pendente').map(item=>item.taskId):[]);
  const batchItems=activeBatch?data.records.tasks.filter(item=>item.boardId===board&&

@@ -20,6 +20,10 @@ Vercel não executa compose.yaml nem Dockerfile: esses arquivos permanecem para 
 10. O cron de /api/cron está configurado a cada minuto em vercel.json e ativo na conta Pro já existente. Recebe Authorization: Bearer CRON_SECRET. Não alterar para plano pago automaticamente. Conferir disponibilidade da frequência ao transferir para outra conta/plano.
 11. Configurar domínio final e PUBLIC_ORIGIN; registrar callback e origens Google; depois configurar Resend. Repetir QA no domínio final antes da liberação pública.
 
+## Capa de links do Canva
+
+Ao anexar um link `final` em Arte pronta de um post, o servidor tenta importar a capa do Canva e gravá-la como anexo de imagem `role='final'` (ligado ao link por `attachments.source_attachment_id`). O fetch direto do Canva pode responder 403/challenge em ambiente de servidor. Opcionalmente configure `LINK_COVER_ENDPOINT` com um provedor de captura que receba `GET ?url=<link>` e devolva a imagem (`image/png`, `image/jpeg` ou `image/webp`) ou JSON `{"url":"https://..."}`. Sem provedor, o link é salvo normalmente, o app avisa e a capa pode ser adicionada manualmente em “Adicionar capa”.
+
 ## Socket.IO na Vercel
 
 O adaptador `api/index.js` exporta um servidor HTTP Node.js para que a Function receba o endpoint Socket.IO em `/api/socket.io`. O limite de duração definido para `api/index.js` encerra conexões longas e o cliente reconecta automaticamente. Eventos são locais à instância da Function; atualizações duráveis entre instâncias continuam vindo do estado salvo no PostgreSQL e da consulta periódica da aplicação. Verifique o fluxo em uma implantação Preview antes de depender de eventos instantâneos entre usuários.
