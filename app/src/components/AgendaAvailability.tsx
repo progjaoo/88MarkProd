@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
-import {Plus,X,Copy,ExternalLink,Link2,CalendarClock,Clock} from 'lucide-react';
+import {Plus,X,Copy,ExternalLink,Link2,CalendarClock} from 'lucide-react';
 import Modal from './Modal';
-import {Popover} from './ReferenceUI';
+import TimePicker from './TimePicker';
 import {useData} from '../lib/data';
 import {api,json} from '../lib/api';
 import '../agendaBooking.css';
@@ -26,6 +26,5 @@ export default function AgendaAvailability({onClose}:{onClose:()=>void}){
 
 
 function AvailabilityTime({label,value,onChange}:{label:string;value:string;onChange:(value:string)=>void}){
- const [open,setOpen]=useState(false),[hour,setHour]=useState('09'),[minute,setMinute]=useState('00');const minuteOptions=Array.from({length:12},(_,i)=>String(i*5).padStart(2,'0'));if(value&& !minuteOptions.includes(value.slice(3)))minuteOptions.push(value.slice(3));
- return <span className="ag-availability-time"><input type="text" inputMode="numeric" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" maxLength={5} placeholder="hh:mm" aria-label={label} value={value} onChange={e=>onChange(e.target.value)}/><Popover label={'Escolher horário: '+label} className="ag-time-trigger" trigger={<Clock size={13}/>} open={open} onOpenChange={next=>{if(next){setHour(value.slice(0,2)||'09');setMinute(value.slice(3)||'00');}setOpen(next);}}><div className="ag-time-picker"><div className="ag-time-columns"><label>Hora<select size={6} aria-label={'Hora: '+label} value={hour} onChange={e=>setHour(e.target.value)}>{Array.from({length:24},(_,i)=>String(i).padStart(2,'0')).map(h=><option key={h}>{h}</option>)}</select></label><label>Minuto<select size={6} aria-label={'Minuto: '+label} value={minute} onChange={e=>setMinute(e.target.value)}>{minuteOptions.sort().map(m=><option key={m}>{m}</option>)}</select></label></div><footer><button type="button" className="ag-button" onClick={()=>{onChange('');setOpen(false);}}>Limpar</button><button type="button" className="ag-button ag-primary" onClick={()=>{onChange(hour+':'+minute);setOpen(false);}}>Concluir</button></footer></div></Popover></span>;
+ return <TimePicker label={label} value={value} onChange={onChange}/>;
 }

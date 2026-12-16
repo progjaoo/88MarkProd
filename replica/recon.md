@@ -35,3 +35,45 @@ Inventário completo, decisões e fases em [PLANO_PARIDADE_MAPA_FUNIL_2026-11-30
   - 8 modelos;
   - editor com paleta de 91 elementos em 6 grupos, páginas como mini telas e conexões com seta;
   - painel Editar etapa, minimapa, Apresentar, PNG e JSON.
+
+## Componentes globais (14/12/2026)
+
+- Recon de calend�rio (dia/m�s), hora, dinheiro, selects, inputs, upload e estados em 1440/768/390.
+- Especifica��es em [design-components.md](design-components.md).
+- Refer�ncia respondeu em https://orkestrya.com.br/agenda (Orkestrya, Geist, fundo rgb(240,240,242)); sem leitura de c�digo/assets.
+- <select>, 	ype=date e 	ype=time j� est�o em 0 no app; resta m�trica/composi��o/estados.
+
+### Fechamento de componentes globais (14/12/2026)
+
+- Calendário com visão de dia e mês, pílula de título, seleção laranja e rodapé Hoje/Limpar.
+- Navegação de mês e ano normalizada (sem datas inválidas); corrigido bug de tela em branco ao trocar de ano.
+- Campos de modal a 48 px, pílula e foco accent; hora/dinheiro/select alinhados.
+- BrowserOS: meses Jan..Dez, ativo Dez, altura 48; select/date/	ime nativos = 0.
+- DSG-GLB-01..10 marcados como atendidos em [features.csv](features.csv).
+
+## Reconciliação da matriz e POR-08 (14/12/2026)
+
+- CLI-02 fechado: MoneyField no ClientEditor; telefone/documento com máscara no cadastro de cliente.
+- Matriz reconciliada: duplicatas MD-01, AG-04 e DEM-ED-01 marcadas como atendidas; RT-01 corrigido (original yes, clone partial).
+- Score: 87,4/100; must-haves 80/83. Restam parciais: PUB-02, SOC-CONN e SOC-PUB.
+- POR-08: local implementado e testado (convite, senha, pessoas adicionais e delegação; suíte 291 testes, 273 pass, 0 fail). Observação da referência pendente (exige e-mail/senha real).
+
+### Ajustes visuais e mobile (15/12/2026)
+
+- Perfil: assinatura em linha propria; overlap 2D 0 em 720/1440; 390 sem overflow.
+- Calendarios restantes: PortalCalendar em lista no mobile; CalendarView, TaskSchedule e EditorialPlanning com regras <=600px; cabecalhos em pilula.
+- Telas de senha/convite e portal: botoes full-width e campos >=48px no mobile.
+- Evidencia BrowserOS local; convite de QA e link direto do portal criados apenas no banco local.
+
+### Ajustes do feedback do designer (16/12/2026)
+
+- Deep link de post abre em /app/aprovacoes?post=<id> e fecha sem cair em Demandas; notificacoes de Post reescritas; Demands.close devolve a origem quando ha state.from.
+- Agenda: escopo padrao agencia; filtro de clientes sempre visivel.
+- Aprovacao de Post no portal/link publico exibe somente legenda; descricao interna nao trafega para Post.
+- Capa de link Canva: resolvedor server-side com metatags/allowlist Canva, anexo role=final + source_attachment_id, include no preview/aprovacao; 403 do Canva tratado com LINK_COVER_ENDPOINT opcional e fallback manual.
+- Evidencias BrowserOS local e producao (somente leitura); sem deploy.
+
+### Modal: selecao de texto nao fecha mais a edicao (16/12/2026)
+
+- Modal guarda origem do pointerdown; backdrop click so fecha se pointerdown e click ocorreram no backdrop.
+- BrowserOS local: arrastar selecao da descricao para fora mantem o modal aberto; clique real no backdrop fecha.

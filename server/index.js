@@ -22,7 +22,7 @@ import { capabilityKeys, userCapabilities, clientScope, hasCapability } from '..
 import { pool, migrate, transaction, unpack } from './db.js';
 import { currentUser,publicUser, hashPassword, verifyPassword, token, digest, cookie, fail } from './security.js';
 import { uuid,editable as editableRecord } from './validation.js';
-import { authorize, getRecord, listRecords, saveRecord, removeRecord, audit, visible } from './records.js';
+import { authorize, getRecord, listRecords, saveRecord, removeRecord, clientDeletionImpact, audit, visible } from './records.js';
 import {normaliseTags} from '../shared/tags.js';
 import { approvalList, requestApproval, decideApproval, rotateApproval, latestApprovalPath, taskTimer, convertRecord, createShare, resolveShare,reviewShared, submitForm, runAutomations,decideProposal,activateContract } from './workflows.js';
 import {installPublicPortal,installInternalPortal} from './portal.js';
@@ -51,6 +51,7 @@ import {installWorkspaceSettings} from './workspaceSettings.js';
 import {installTwoFactor,consumeFactor} from './twoFactor.js';
 import {installPasswordRecovery} from './passwordRecovery.js';
 import {installBlobStorage,removeStoredFile} from './blobStorage.js';
+import {ensureLinkCover,isCanvaLink} from './linkCover.js';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const uploadDir=resolve(process.env.UPLOAD_DIR||resolve(root,'uploads'));
@@ -71,9 +72,14 @@ async function storageState(){
 // Sem "manter conectado", o cookie morre ao fechar o navegador e a sessão vence em 12 h no servidor.
 function issueCookie(res,raw,remember=true) {res.cookie('m88_session',raw,{httpOnly:true,sameSite:'lax',secure:process.env.COOKIE_SECURE==='true',...(remember?{maxAge:7*86400000}:{}),path:'/'});}
 async function session(res,user,remember=true) {
-  const raw=token(); await pool.query('INSERT INTO sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+$3::interval)',[digest(raw),user.id,remember?'7 days':'12 hours']); issueCookie(res,raw,remember);
+  const raw=token();
+  await transaction(async db=>{
+    if(!(await db.query('SELECT id FROM users WHERE id=$1 AND active FOR SHARE',[user.id])).rowCount)fail(401,'Conta indisponível.');
+    await db.query('INSERT INTO sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+$3::interval)',[digest(raw),user.id,remember?'7 days':'12 hours']);
+  });
+  issueCookie(res,raw,remember);
 }
-export async function buildApp({runMigrations=true}={}) {
+export async function buildApp({runMigrations=true,fetchImpl=globalThis.fetch}={}) {
   if(runMigrations) await migrate(); await mkdir(uploadDir,{recursive:true});
   const app=express();
   app.disable('x-powered-by');
@@ -156,7 +162,7 @@ export async function buildApp({runMigrations=true}={}) {
   app.get('/api/public/approval/:token',publicLimit,async(req,res)=>{
     const row=(await pool.query(`SELECT a.id,a.task_id AS "taskId",a.round,a.snapshot,a.status,a.created_at AS "createdAt",u.name AS "sentBy",c.title AS "clientName",d.id AS "decisionId",d.name AS "decidedBy",d.reason,d.components,d.created_at AS "decidedAt",(a.id=(SELECT latest.id FROM approvals latest WHERE latest.task_id=a.task_id ORDER BY latest.round DESC LIMIT 1)) AS "canRevise" FROM approvals a LEFT JOIN users u ON u.id=a.created_by LEFT JOIN m_clients c ON c.id=nullif(a.snapshot->>'clientId','')::uuid LEFT JOIN approval_decisions d ON d.approval_id=a.id WHERE a.token_hash=$1 AND a.expires_at>now()`,[digest(req.params.token)])).rows[0];
     if(!row)fail(404,'Link expirado ou revogado.');
-    const publicSnapshot={...(row.snapshot||{})};delete publicSnapshot.responseDestinations;
+    const publicSnapshot={...(row.snapshot||{})};delete publicSnapshot.responseDestinations;if(publicSnapshot.kind==='Post')delete publicSnapshot.description;
     const agency=await publicAgency(pool);
     const history=(await pool.query(`SELECT data->>'id' AS id,data->>'name' AS name,data->>'decision' AS decision,data->>'reason' AS reason,data->>'created_at' AS "createdAt" FROM approval_decision_history WHERE approval_id=$1 ORDER BY created_at`,[row.id])).rows;
     const latestPath=row.canRevise?null:await latestApprovalPath(pool,row.taskId,row.id);delete row.taskId;
@@ -265,8 +271,8 @@ export async function buildApp({runMigrations=true}={}) {
       const files=new Map((await pool.query("SELECT record_id::text AS id,count(*)::int AS n FROM attachments WHERE resource='tasks' AND record_id=ANY($1::uuid[]) GROUP BY record_id",[ids])).rows.map(r=>[r.id,r.n]));
       for(const t of taskList){const preview=previews.get(t.id);t.attachmentCount=files.get(t.id)||0;t.previewId=preview?.preview||'';t.previewName=preview?.name||'';}}
     const settings=Object.fromEntries((await pool.query('SELECT key,value FROM settings')).rows.map(x=>[x.key,x.value]));
-    const rawUsers=(await pool.query('SELECT u.id,u.name,u.email,u.role,u.active,u.permissions,u.client_scope,u.profile->>\'department\' AS department,u.profile->>\'jobTitle\' AS job_title,EXISTS(SELECT 1 FROM user_invites i WHERE i.user_id=u.id AND i.used_at IS NULL AND i.expires_at>now()) AS invite_pending FROM users u WHERE u.active OR $1 ORDER BY u.name',[req.user.role==='admin'])).rows;
-    const users=rawUsers.map(x=>req.user.role==='admin'?{id:x.id,name:x.name,email:x.email,role:x.role,active:x.active,permissions:userCapabilities(x),clientScope:clientScope(x),invitePending:x.invite_pending,department:x.department||'',jobTitle:x.job_title||''}:{id:x.id,name:x.name,active:x.active,department:x.department||'',jobTitle:x.job_title||''});
+    const rawUsers=(await pool.query('SELECT u.id,u.name,u.email,u.role,u.active,u.permissions,u.client_scope,u.profile->>\'deleted\' AS deleted,u.profile->>\'department\' AS department,u.profile->>\'jobTitle\' AS job_title,EXISTS(SELECT 1 FROM user_invites i WHERE i.user_id=u.id AND i.used_at IS NULL AND i.expires_at>now()) AS invite_pending FROM users u WHERE u.active OR u.profile->>\'deleted\'=\'true\' OR $1 ORDER BY u.name',[req.user.role==='admin'])).rows;
+    const users=rawUsers.map(x=>req.user.role==='admin'?{id:x.id,name:x.name,email:x.email,role:x.role,active:x.active,deleted:x.deleted==='true',permissions:userCapabilities(x),clientScope:clientScope(x),invitePending:x.invite_pending,department:x.department||'',jobTitle:x.job_title||''}:{id:x.id,name:x.name,active:x.active,deleted:x.deleted==='true',department:x.department||'',jobTitle:x.job_title||''});
     const approvals=await approvalList(req.user);
     const timeEntries=(await pool.query(`SELECT t.*,u.name AS "userName",k.title AS "taskTitle",k.client_id AS "clientId" FROM time_entries t JOIN users u ON u.id=t.user_id JOIN m_tasks k ON k.id=t.task_id WHERE ($1 OR t.user_id=$2) ORDER BY t.started_at DESC LIMIT 1000`,[hasCapability(req.user,'timesheet'),req.user.id])).rows;
     const timeEntryHistory=(await pool.query(`SELECT h.*,u.name AS author FROM time_entry_history h JOIN time_entries t ON t.id=h.time_entry_id JOIN users u ON u.id=h.user_id WHERE ($1 OR t.user_id=$2) ORDER BY h.created_at DESC LIMIT 2000`,[hasCapability(req.user,'timesheet'),req.user.id])).rows;
@@ -327,14 +333,17 @@ export async function buildApp({runMigrations=true}={}) {
     if(req.params.resource==='clients'&&req.user.role!=='admin'&&!hasCapability(req.user,'clientData'))return res.json({id:record.id,title:record.title,status:record.status,color:record.color,segment:record.segment,avatarId:record.avatarId,darkAvatarId:record.darkAvatarId,coverId:record.coverId,version:record.version,createdAt:record.createdAt,updatedAt:record.updatedAt});
     res.json(record);
   });
+  app.get('/api/records/clients/:id/delete-impact',async(req,res)=>res.json(await clientDeletionImpact(req.user,req.params.id)));
   app.post('/api/records/:resource',async(req,res)=>res.status(201).json(await transaction(db=>saveRecord(db,req.user,req.params.resource,req.body))));
   app.put('/api/records/:resource/:id',async(req,res)=>{
     const {version,...data}=req.body;z.number().int().positive().parse(version);
     res.json(await transaction(db=>saveRecord(db,req.user,req.params.resource,data,req.params.id,version)));
   });
   app.delete('/api/records/:resource/:id',async(req,res)=>{
-    const version=z.number().int().positive().parse(req.body?.version);
-    const files=await transaction(db=>removeRecord(db,req.user,req.params.resource,req.params.id,version));
+    const input=z.object({version:z.number().int().positive(),confirmed:z.boolean().optional(),impactHash:z.string().regex(/^[a-f0-9]{64}$/).optional()}).parse(req.body||{});
+    if(['tasks','socialPosts','clients'].includes(req.params.resource)&&input.confirmed!==true)fail(422,'Confirme explicitamente a exclusão para continuar.');
+    if(req.params.resource==='clients'&&!input.impactHash)fail(422,'Recalcule o impacto e confirme a exclusão do cliente.');
+    const files=await transaction(db=>removeRecord(db,req.user,req.params.resource,req.params.id,input.version,{impactHash:input.impactHash}));
     for(const name of files)await unlink(resolve(uploadDir,name)).catch(error=>console.error('Arquivo do registro excluído não foi apagado:',error.message));
     res.json({ok:true});
   });
@@ -373,8 +382,13 @@ export async function buildApp({runMigrations=true}={}) {
     const body=z.object({url:z.string().trim().max(2000).url().refine(v=>/^https?:\/\//i.test(v),'Use um link que comece com http:// ou https://.'),name:z.string().trim().max(250).optional(),role:z.enum(['final','team']).optional()}).strict().parse(req.body||{});
     const id=randomUUID();let name=body.name;if(!name){try{name=new URL(body.url).hostname;}catch{name='Link';}}
     await pool.query("INSERT INTO attachments(id,resource,record_id,user_id,name,filename,mime,size,role,url) VALUES($1,$2,$3,$4,$5,'','text/uri-list',0,$6,$7)",[id,req.params.resource,req.params.id,req.user.id,name.slice(0,250),body.role||'team',body.url]);
+    let coverId=null,coverWarning='';
+    if(req.params.resource==='tasks'&&(body.role||'team')==='final'&&isCanvaLink(body.url)){
+      coverId=await ensureLinkCover(pool,req.user,{id,name:name.slice(0,250),url:body.url,record_id:req.params.id},{fetchImpl}).catch(error=>{console.error('Não foi possível buscar a capa do link:',error.message);return null;});
+      if(!coverId)coverWarning='Link anexado, mas a capa do Canva não pôde ser importada. Use “Adicionar capa”.';
+    }
     await audit(pool,req.user,'attach_link',req.params.resource,req.params.id);
-    res.status(201).json({ok:true,id});
+    res.status(201).json({ok:true,id,coverId,coverWarning});
   });
   app.get('/api/attachments/:id/image',async(req,res)=>{
     const file=(await pool.query('SELECT * FROM attachments WHERE id=$1',[uuid.parse(req.params.id)])).rows[0];
@@ -448,7 +462,7 @@ export async function buildApp({runMigrations=true}={}) {
   });
   app.post('/api/tasks/:id/approval',async(req,res)=>{
     const {changeNote}=z.object({changeNote:z.string().trim().max(2000).optional()}).strict().parse(req.body||{});
-    res.status(201).json(await requestApproval(req.user,req.params.id,undefined,{changeNote:changeNote||''}));
+    res.status(201).json(await requestApproval(req.user,req.params.id,undefined,{changeNote:changeNote||'',fetchImpl}));
   });
   installDemandApprovalBatches(app,uploadDir);
   app.post('/api/approval-batches',async(req,res)=>{
@@ -461,7 +475,7 @@ export async function buildApp({runMigrations=true}={}) {
     if(boardId)await getRecord(pool,req.user,'boards',boardId);
     const id=randomUUID(),results=[];
     for(const taskId of taskIds){
-      try{results.push({taskId,...await requestApproval(req.user,taskId,{id,kind,boardId})});}
+      try{results.push({taskId,...await requestApproval(req.user,taskId,{id,kind,boardId},{fetchImpl})});}
       catch(error){results.push({taskId,error:error.status&&error.status<500?error.message:'Não foi possível criar a rodada.'});}
     }
     res.status(201).json({id,results});
@@ -599,6 +613,44 @@ export async function buildApp({runMigrations=true}={}) {
       await db.query('UPDATE users SET active=$2,role=$3,password_hash=$4,permissions=COALESCE($5,permissions),client_scope=COALESCE($6,client_scope) WHERE id=$1',[id,data.active??user.active,data.role??user.role,data.password?hashPassword(data.password):user.password_hash,data.permissions?JSON.stringify(data.permissions):null,data.clientScope?JSON.stringify(data.clientScope):null]);
       await db.query('DELETE FROM sessions WHERE user_id=$1',[id]);if(data.active===false)await db.query('UPDATE user_invites SET used_at=now() WHERE user_id=$1 AND used_at IS NULL',[id]);await audit(db,req.user,'update_user','users',id);
     });res.json({ok:true});
+  });
+  app.delete('/api/users/:id',async(req,res)=>{
+    if(req.user.role!=='admin')fail(403,'Acesso administrativo necessário.');
+    z.object({confirmed:z.literal(true)}).strict().parse(req.body||{});
+    const id=uuid.parse(req.params.id);
+    if(id===req.user.id)fail(422,'Você não pode excluir sua própria conta administrativa.');
+    await transaction(async db=>{
+      await db.query('SELECT pg_advisory_xact_lock(884401)');
+      await db.query('SELECT token_hash FROM user_invites WHERE user_id=$1 ORDER BY token_hash FOR UPDATE',[id]);
+      const target=(await db.query('SELECT * FROM users WHERE id=$1 FOR UPDATE',[id])).rows[0];
+      if(!target)fail(404,'Usuário não encontrado.');
+      if(target.profile?.deleted===true)fail(409,'Esta conta já foi excluída.');
+      if(target.role==='admin'&&target.active){
+        const activeAdmins=Number((await db.query("SELECT count(*) FROM users WHERE active AND role='admin'")).rows[0].count);
+        if(activeAdmins<=1)fail(409,'Não é possível excluir o último administrador ativo.');
+      }
+      const timer=(await db.query('SELECT * FROM timers WHERE user_id=$1 FOR UPDATE',[id])).rows[0];
+      if(timer){
+        const entry=(await db.query(`INSERT INTO time_entries(id,user_id,task_id,started_at,ended_at,seconds)
+          VALUES($1,$2,$3,$4,now(),GREATEST(0,EXTRACT(EPOCH FROM now()-$4::timestamptz)::integer)) RETURNING seconds`,[randomUUID(),id,timer.task_id,timer.started_at])).rows[0];
+        await db.query('DELETE FROM timers WHERE user_id=$1',[id]);
+        await audit(db,req.user,'timer_stop','tasks',timer.task_id,{seconds:entry.seconds,reason:'user_deleted'});
+      }
+      for(const statement of [
+        'DELETE FROM sessions WHERE user_id=$1','DELETE FROM user_invites WHERE user_id=$1','DELETE FROM staff_password_resets WHERE user_id=$1',
+        'DELETE FROM user_two_factor WHERE user_id=$1','DELETE FROM google_connections WHERE user_id=$1','DELETE FROM google_oauth_attempts WHERE user_id=$1',
+        'DELETE FROM social_oauth_states WHERE user_id=$1','DELETE FROM user_navigation WHERE user_id=$1','DELETE FROM client_board_preferences WHERE user_id=$1',
+        'DELETE FROM notification_preferences WHERE user_id=$1','DELETE FROM notifications WHERE user_id=$1','DELETE FROM saved_views WHERE user_id=$1',
+        'DELETE FROM workspace_folders WHERE user_id=$1','DELETE FROM agenda_availability WHERE user_id=$1'
+      ]) await db.query(statement,[id]);
+      await db.query('DELETE FROM blob_upload_tickets WHERE actor=$1',['user:'+id]);
+      await db.query('DELETE FROM agency_google_drive WHERE id AND connected_by=$1',[id]);
+      const profile={deleted:true,deletedAt:new Date().toISOString()};
+      await db.query('UPDATE users SET name=$2,email=$3,password_hash=$4,role=$5,active=false,permissions=$6::jsonb,client_scope=$7::jsonb,profile=$8::jsonb WHERE id=$1',
+        [id,'Usuário excluído','deleted-'+randomUUID()+'@example.invalid',hashPassword(token()),'viewer','[]',JSON.stringify({all:false,clientIds:[]}),JSON.stringify(profile)]);
+      await audit(db,req.user,'delete_user','users',id,{anonymized:true});
+    });
+    res.json({ok:true});
   });
   app.use('/api',(_req,res)=>res.status(404).json({error:'Rota não encontrada.'}));
   app.use('/agendar/reserva',(_req,res,next)=>{res.set({'Cache-Control':'no-store','Referrer-Policy':'no-referrer'});next();});

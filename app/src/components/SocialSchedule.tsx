@@ -13,7 +13,7 @@ import './SocialSchedule.css';
 const networks=['Instagram','Facebook'] as const;
 const NetworkIcon=({network}:{network:string})=><span className={'social-connect-icon is-'+network.toLowerCase()}>{network==='Instagram'?<Camera size={13}/>:<AtSign size={13}/>}</span>;
 export const StatusChip=({status}:{status:string})=><span className={'social-chip is-'+statusTone(status)}>{status}</span>;
-const Thumb=({post}:{post:SocialPost})=>{const m=post.media[0];return <span className="social-thumb">{!m?null:m.mime.startsWith('video/')?<video src={assetUrl(m.id)} muted playsInline preload="metadata"/>:<img src={assetUrl(m.id)} alt="" loading="lazy"/>}</span>;};
+const Thumb=({post}:{post:SocialPost})=>{const m=post.media[0];return <span className="social-thumb">{!m?null:m.mime.startsWith('video/')?<video src={assetUrl(m.id)} muted playsInline preload="metadata"/>:<img src={assetUrl(m.id)} alt="" loading="lazy" width={56} height={56}/>}</span>;};
 type Entry={post:SocialPost;target:SocialTarget};
 
 /** Seção Agendados: cada destino (conta) é um cartão, por rede, por dia ou no calendário. */
@@ -58,7 +58,7 @@ export function SocialPostModal({post,canEdit,onChange,onClose}:{post:SocialPost
  return <Modal title={post.title} className="social-post-modal" onClose={()=>{if(!busy)onClose();}}>
   <div className="ref-modal-body social-post-body">
    <p className="small muted">{post.clientTitle} · {post.format}</p>
-   {post.media.length>0&&<div className="social-post-media">{post.media.map(m=>m.mime.startsWith('video/')?<video key={m.id} src={assetUrl(m.id)} controls muted playsInline preload="metadata"/>:<img key={m.id} src={assetUrl(m.id)} alt={m.altText||m.name}/>)}</div>}
+   {post.media.length>0&&<div className="social-post-media">{post.media.map(m=>m.mime.startsWith('video/')?<video key={m.id} src={assetUrl(m.id)} controls muted playsInline preload="metadata"/>:<img key={m.id} src={assetUrl(m.id)} alt={m.altText||m.name} width={140} height={140} loading="lazy"/>)}</div>}
    {post.caption&&<p className="social-post-caption">{post.caption}</p>}
    {error&&<p className="error" role="alert">{error}</p>}
    <ul className="social-targets">{post.targets.map(t=><li key={t.id}>

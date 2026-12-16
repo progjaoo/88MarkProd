@@ -25,7 +25,7 @@ export default function AccessShell({title,subtitle,children,compact=false}:{tit
     <p className="auth-support">Planeje, produza e publique sem trocar de ferramenta.</p>
     <ul>{areas.map(([name,Icon],i)=><li key={name}><span className={i%2?'is-dark':''}><Icon size={15} aria-hidden="true"/></span>{name}</li>)}<li className="auth-more">e muito mais</li></ul>
    </div>
-   <div className="auth-board"><img src="/access/board.webp" alt="Quadro de demandas do 88MarkPro com cartões por etapa"/></div>
+   <div className="auth-board"><img src="/access/board.webp" alt="Quadro de demandas do 88MarkPro com cartões por etapa" width={600} height={400} loading="lazy"/></div>
   </section>
  </div></div>;
 }

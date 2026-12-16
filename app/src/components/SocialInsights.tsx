@@ -68,7 +68,7 @@ export default function SocialInsights({canEdit,manual}:{canEdit:boolean;manual:
  </div>;
 }
 
-function Thumb({item}:{item:LibraryItem}){const [broken,setBroken]=useState(false);return <span className="social-thumb">{item.thumbnail&&!broken?<img src={item.thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer" onError={()=>setBroken(true)}/>:<Camera size={18} aria-hidden="true"/>}</span>;}
+function Thumb({item}:{item:LibraryItem}){const [broken,setBroken]=useState(false);const onImgError=()=>setBroken(true);return <span className="social-thumb">{item.thumbnail&&!broken?<img src={item.thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer" width={56} height={56} onError={onImgError}/>:<Camera size={18} aria-hidden="true"/>}</span>;}
 const titleOf=(item:LibraryItem)=>item.caption.replace(/\s+/g,' ').trim().slice(0,90)||`${itemKindLabel[item.kind]} sem legenda`;
 
 function Posts({kind,items,onOpen}:{kind:Kind;items:LibraryItem[];onOpen:(item:LibraryItem)=>void}){

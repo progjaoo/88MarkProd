@@ -102,3 +102,9 @@ button.ag-google-pill:hover{border-color:color-mix(in srgb,#4285F4 45%,var(--lin
 .ag-google-notices{margin:-4px 0 12px;font-size:13px;color:var(--muted)}
 .ag-google-notices p{margin:0 0 4px}
 @media(max-width:700px){.ag-header-ref .ag-segments{max-width:100%;overflow-x:auto}.ag-controls-row>.ag-segments{width:100%}.ag-google-pill{max-width:100%}.ag-google-pill select{max-width:130px}}
+/* Evita o zoom automático do iOS: campos com fonte pequena só no desktop. */
+@media(max-width:767px){.ag-window input{font-size:16px}}
+
+.ag-filters .ref-select{width:auto;max-width:300px}
+
+.ag-google-pill .ref-select{width:auto}.ag-google-pill .ref-select-trigger{border:0;background:transparent;min-height:auto;padding:2px;font-size:11px}

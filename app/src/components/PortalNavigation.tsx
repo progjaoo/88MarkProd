@@ -3,7 +3,7 @@ import {Link,useLocation} from 'react-router-dom';
 import {Home,Layers,CalendarDays,MessageSquare,NotebookPen,FolderOpen,BarChart3,FileText,UserRound,ClipboardCheck,ChevronLeft,ChevronRight} from 'lucide-react';
 export function PortalAgency({record}:{record:any}){
  const light=record.agencyBrand?.horizontalLight||record.agencyLogo,dark=record.agencyBrand?.horizontalDark||light;
- return <Link className="portal-agency" aria-label="Início do portal" to="/portal">{light?<><img className="portal-logo-light" src={light} alt={record.agencyName||'88MarkPro'}/><img className="portal-logo-dark" src={dark} alt={record.agencyName||'88MarkPro'}/></>:<><span className="portal-avatar">{(record.agencyName||'M').slice(0,1)}</span><strong>{record.agencyName||'88MarkPro'}</strong></>}</Link>;
+ return <Link className="portal-agency" aria-label="Início do portal" to="/portal">{light?<><img className="portal-logo-light" src={light} alt={record.agencyName||'88MarkPro'} width={184} height={40} loading="lazy"/><img className="portal-logo-dark" src={dark} alt={record.agencyName||'88MarkPro'} width={184} height={40} loading="lazy"/></>:<><span className="portal-avatar">{(record.agencyName||'M').slice(0,1)}</span><strong>{record.agencyName||'88MarkPro'}</strong></>}</Link>;
 }
 const entries=[
  {path:'',label:'Início',group:0,Icon:Home},

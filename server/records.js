@@ -9,7 +9,7 @@ import { randomUUID } from 'node:crypto';
 import {sendNotification} from './notifications.js';
 import { modules, moduleMap } from '../shared/catalog.js';
 import { pool, tables, unpack } from './db.js';
-import { fail } from './security.js';
+import { digest, fail } from './security.js';
 import { editable, validate, uuid } from './validation.js';
 import { hasCapability, clientScope, capabilitiesForResource } from '../shared/permissions.js';
 import {onboardingSeed,onboardingStepDeadline} from '../shared/onboardingDefaults.js';
@@ -195,10 +195,97 @@ export async function saveRecord(db, user, resource, input, id, expectedVersion)
   emitToAgency('records:changed',{resource});
   return unpack(row);
 }
-export async function removeRecord(db,user,resource,id,version) {
+const clientDeleteTables=[
+  ['client_vault_entries','Cofre do cliente'],['drive_folders','Pastas do Drive'],['drive_files','Arquivos do Drive'],
+  ['social_accounts','Contas sociais'],['social_connections','Conexões Meta'],
+  ['portal_accounts','Contas do portal'],['portal_messages','Mensagens do portal'],['portal_notes','Notas do portal']
+];
+async function buildClientDeletionPlan(db,user,client){
+  const taskRows=(await db.query('SELECT id,version FROM m_tasks WHERE client_id=$1 ORDER BY id',[client.id])).rows;
+  const postRows=(await db.query('SELECT id,version FROM m_social_posts WHERE client_id=$1 ORDER BY id',[client.id])).rows;
+  const taskIds=taskRows.map(row=>row.id),postIds=postRows.map(row=>row.id);
+  const socialAssets=(await db.query('SELECT id,filename FROM social_assets WHERE client_id=$1 ORDER BY id',[client.id])).rows;
+  const crossAssetRefs=socialAssets.length?(await db.query(`SELECT DISTINCT s.id FROM social_assets s WHERE s.client_id=$1 AND (
+    EXISTS(SELECT 1 FROM m_social_posts p WHERE p.client_id<>$1 AND p.data->'mediaIds' ? s.id::text)
+    OR EXISTS(SELECT 1 FROM social_targets t JOIN m_social_posts p ON p.id=t.post_id WHERE p.client_id<>$1 AND t.snapshot->'media' @> jsonb_build_array(jsonb_build_object('id',s.id::text)))
+  ) ORDER BY s.id`,[client.id])).rows.map(row=>row.id):[];
+  const attachments=(await db.query(`SELECT id,resource,record_id FROM attachments WHERE (resource='clients' AND record_id=$1)
+    OR (resource='tasks' AND record_id=ANY($2::uuid[])) OR (resource='socialPosts' AND record_id=ANY($3::uuid[])) ORDER BY id`,[client.id,taskIds,postIds])).rows;
+  const approvals=taskIds.length?(await db.query('SELECT id,task_id,round,status FROM approvals WHERE task_id=ANY($1::uuid[]) ORDER BY id',[taskIds])).rows:[];
+  const approvalIds=approvals.map(row=>row.id);
+  const hours=taskIds.length?(await db.query('SELECT id,task_id FROM time_entries WHERE task_id=ANY($1::uuid[]) ORDER BY id',[taskIds])).rows:[];
+  const comments=(await db.query(`SELECT id,resource,record_id FROM comments WHERE (resource='clients' AND record_id=$1)
+    OR (resource='tasks' AND record_id=ANY($2::uuid[])) OR (resource='socialPosts' AND record_id=ANY($3::uuid[])) ORDER BY id`,[client.id,taskIds,postIds])).rows;
+  const reviews=(await db.query(`SELECT id,resource,record_id FROM shared_review_decisions WHERE (resource='clients' AND record_id=$1)
+    OR (resource='tasks' AND record_id=ANY($2::uuid[])) OR (resource='socialPosts' AND record_id=ANY($3::uuid[])) ORDER BY id`,[client.id,taskIds,postIds])).rows;
+  const shares=(await db.query(`SELECT token_hash,resource,record_id,revoked_at FROM share_links WHERE (resource='clients' AND record_id=$1)
+    OR (resource='tasks' AND record_id=ANY($2::uuid[])) OR (resource='socialPosts' AND record_id=ANY($3::uuid[])) ORDER BY token_hash`,[client.id,taskIds,postIds])).rows;
+  const requests=taskIds.length?(await db.query('SELECT client_id,request_key,task_id FROM portal_requests WHERE task_id=ANY($1::uuid[]) ORDER BY request_key',[taskIds])).rows:[];
+  const orphanRequests=(await db.query('SELECT request_key AS id FROM portal_requests WHERE client_id=$1 AND NOT (task_id=ANY($2::uuid[])) ORDER BY request_key',[client.id,taskIds])).rows;
+  const targets=postIds.length?(await db.query('SELECT id,post_id,status FROM social_targets WHERE post_id=ANY($1::uuid[]) ORDER BY id',[postIds])).rows:[];
+  const approvalHistory=approvalIds.length?(await db.query('SELECT id,approval_id FROM approval_decision_history WHERE approval_id=ANY($1::uuid[]) ORDER BY id',[approvalIds])).rows:[];
+  const orphanApprovalHistory=(await db.query(`SELECT h.id FROM approval_decision_history h WHERE h.client_id=$1
+    AND NOT EXISTS(SELECT 1 FROM approvals a WHERE a.id=h.approval_id AND a.task_id=ANY($2::uuid[])) ORDER BY h.id`,[client.id,taskIds])).rows;
+  const blockers=new Map();
+  const addBlocker=(resource,label,ids)=>{
+    if(!ids.length)return;const found=blockers.get(resource)||{resource,label,ids:new Set()};for(const id of ids)found.ids.add(String(id));blockers.set(resource,found);
+  };
+  for(const mod of modules){
+    if(['clients','tasks','socialPosts'].includes(mod.key))continue;
+    const ids=new Set();
+    for(const field of mod.fields.filter(item=>item.resource==='clients')){
+      const sql=field.type==='refs'?`data->$1 ? $2`:field.key==='clientId'?'client_id=$1':`data->>$1=$2`;
+      const values=field.key==='clientId'?[client.id]:[field.key,client.id];
+      for(const row of (await db.query(`SELECT id FROM ${tables[mod.key]} WHERE ${sql}`,values)).rows)ids.add(row.id);
+    }
+    addBlocker(mod.key,mod.title,[...ids]);
+  }
+  for(const [table,label] of clientDeleteTables){
+    const ids=(await db.query(`SELECT id FROM ${table} WHERE client_id=$1 ORDER BY id`,[client.id])).rows.map(row=>row.id);
+    addBlocker(table,label,ids);
+  }
+  addBlocker('socialAssetReferences','Mídias sociais vinculadas a outros clientes',crossAssetRefs);
+  addBlocker('portalRequests','Pedidos do portal sem demanda correspondente',orphanRequests.map(row=>row.id));
+  addBlocker('approvalDecisionHistory','Histórico de aprovação sem demanda correspondente',orphanApprovalHistory.map(row=>row.id));
+  addBlocker('socialDeliveries','Envios em andamento ou com resultado incerto',targets.filter(row=>!['Agendado','Publicado','Cancelado','Falhou'].includes(row.status)).map(row=>row.id));
+  const blockerRows=[...blockers.values()].map(({resource,label,ids})=>({resource,label,count:ids.size,ids:[...ids].sort()})).sort((a,b)=>a.resource.localeCompare(b.resource));
+  const signature={
+    client:[client.id,client.version],tasks:taskRows.map(row=>[row.id,row.version]),posts:postRows.map(row=>[row.id,row.version]),
+    socialAssets:socialAssets.map(row=>[row.id,row.filename]),
+    attachments:attachments.map(row=>[row.id,row.resource,row.record_id]),approvals:approvals.map(row=>[row.id,row.task_id,row.round,row.status]),
+    hours:hours.map(row=>[row.id,row.task_id]),comments:comments.map(row=>[row.id,row.resource,row.record_id]),
+    reviews:reviews.map(row=>[row.id,row.resource,row.record_id]),shares:shares.map(row=>[row.token_hash,row.resource,row.record_id,row.revoked_at]),
+    requests:requests.map(row=>[row.client_id,row.request_key,row.task_id]),targets:targets.map(row=>[row.id,row.post_id,row.status]),
+    approvalHistory:approvalHistory.map(row=>[row.id,row.approval_id]),
+    blockers:blockerRows.map(row=>[row.resource,row.ids])
+  };
+  return {
+    client:{id:client.id,title:client.title,version:client.version},
+    socialAssets,
+    tasks:taskRows,posts:postRows,blockers:blockerRows.map(({ids,...row})=>row),
+    willDelete:{demands:taskRows.length,posts:postRows.length,attachments:attachments.length,socialAssets:socialAssets.length,approvals:approvals.length,hours:hours.length,comments:comments.length,links:shares.filter(row=>!row.revoked_at).length},
+    impactHash:digest(JSON.stringify(signature))
+  };
+}
+export async function clientDeletionImpact(user,id){
+  authorize(user,'clients',true);
+  if(user.role!=='admin')fail(403,'Somente o administrador pode excluir um cliente.');
+  const client=await getRecord(pool,user,'clients',id);
+  const plan=await buildClientDeletionPlan(pool,user,client);
+  return {client:plan.client,willDelete:plan.willDelete,blockers:plan.blockers,impactHash:plan.impactHash};
+}
+export async function removeRecord(db,user,resource,id,version,options={}) {
   emitToAgency('records:changed',{resource});
   authorize(user,resource,true);
   if(resource==='clients'&&user.role!=='admin')fail(403,'Somente o administrador pode excluir um cliente.');
+  if(resource==='tasks')await db.query('SELECT user_id FROM timers WHERE task_id=$1 ORDER BY user_id FOR UPDATE',[uuid.parse(id)]);
+  let socialTargets=[];
+  if(resource==='socialPosts'){
+    await getRecord(db,user,resource,id);
+    socialTargets=(await db.query('SELECT id,status FROM social_targets WHERE post_id=$1 ORDER BY id FOR UPDATE',[id])).rows;
+    const unsafe=socialTargets.find(target=>!['Agendado','Publicado','Cancelado','Falhou'].includes(target.status));
+    if(unsafe)fail(409,unsafe.status==='Resultado incerto'?'Confira o resultado incerto na rede antes de excluir esta publicação.':'Um destino está sendo publicado ou tem estado desconhecido. Aguarde a conferência antes de excluir.');
+  }
   const old = await getRecord(db,user,resource,id,true);
   if(['notes','checklists'].includes(resource)&&old.created_by!==user.id&&user.role!=='admin')fail(403,'Somente o criador pode excluir este registro compartilhado.');
   if(old.version!==version) fail(409,'O registro mudou. Recarregue antes de excluir.');
@@ -206,9 +293,15 @@ export async function removeRecord(db,user,resource,id,version) {
     fail(409,'Esta oportunidade tem histórico de cadência e não pode ser excluída. Marque-a como perdida ou mantenha o registro para preservar o histórico.');
   if(resource==='cadences'&&(await db.query('SELECT id FROM crm_cadence_enrollments WHERE cadence_id=$1 LIMIT 1',[id])).rowCount)
     fail(409,'Esta cadência já foi usada e não pode ser excluída. Altere o status para Inativa para preservar o histórico.');
-  if(resource==='socialPosts'){
-    if((await db.query("SELECT 1 FROM social_targets WHERE post_id=$1 AND status IN ('Agendado','Em processamento','Publicado','Resultado incerto') LIMIT 1",[id])).rowCount)fail(409,'Esta publicação tem destino agendado ou já publicado. Cancele os agendamentos; o que já saiu fica no histórico.');
-    await db.query('DELETE FROM social_targets WHERE post_id=$1',[id]);
+  const childFiles=[];
+  if(resource==='clients'){
+    const plan=await buildClientDeletionPlan(db,user,old);
+    if(plan.blockers.length)fail(409,'Remova ou arquive os outros vínculos antes de excluir o cliente: '+plan.blockers.map(item=>`${item.label} (${item.count})`).join(', ')+'.');
+    if(!options.impactHash||options.impactHash!==plan.impactHash)fail(409,'Os vínculos do cliente mudaram. Atualize a prévia antes de confirmar.');
+    for(const task of plan.tasks)childFiles.push(...await removeRecord(db,user,'tasks',task.id,task.version));
+    for(const post of plan.posts)childFiles.push(...await removeRecord(db,user,'socialPosts',post.id,post.version));
+    const assets=(await db.query('DELETE FROM social_assets WHERE client_id=$1 RETURNING filename',[id])).rows;
+    childFiles.push(...assets.map(row=>row.filename).filter(Boolean));
   }
   for(const mod of modules) for(const field of mod.fields.filter(f=>f.resource===resource)) {
     const sql = field.type==='refs' ? `data->$1 ? $2` : field.key==='clientId' ? 'client_id=$2::uuid' : `data->>$1=$2`;
@@ -219,11 +312,26 @@ export async function removeRecord(db,user,resource,id,version) {
       : await db.query(`SELECT id FROM ${tables[mod.key]} WHERE ${sql} LIMIT 1`,values);
     if(result.rowCount) fail(409,`Existe vínculo em ${mod.title}. Arquive o registro ou remova o vínculo primeiro.`);
   }
-  if(resource==='tasks' && (await db.query('SELECT id FROM approvals WHERE task_id=$1 UNION SELECT id FROM time_entries WHERE task_id=$1',[id])).rowCount) fail(409,'Demanda com aprovação ou horas deve ser arquivada para preservar o histórico.');
+  if(resource==='tasks'){
+    const approvalIds=(await db.query('SELECT id FROM approvals WHERE task_id=$1',[id])).rows.map(row=>row.id);
+    if(approvalIds.length){
+      await db.query('DELETE FROM approval_decision_history WHERE approval_id=ANY($1::uuid[])',[approvalIds]);
+      await db.query('DELETE FROM approval_decisions WHERE approval_id=ANY($1::uuid[])',[approvalIds]);
+    }
+    await db.query('DELETE FROM approvals WHERE task_id=$1',[id]);
+    await db.query('DELETE FROM timers WHERE task_id=$1',[id]);
+    await db.query('DELETE FROM time_entries WHERE task_id=$1',[id]);
+    await db.query('DELETE FROM portal_requests WHERE task_id=$1',[id]);
+  }
+  if(['tasks','socialPosts','clients'].includes(resource)){
+    await db.query('DELETE FROM comments WHERE resource=$1 AND record_id=$2',[resource,id]);
+    await db.query('DELETE FROM shared_review_decisions WHERE resource=$1 AND record_id=$2',[resource,id]);
+  }
+  if(resource==='socialPosts')await db.query('DELETE FROM social_targets WHERE post_id=$1',[id]);
   await db.query(`DELETE FROM ${tables[resource]} WHERE id=$1`,[id]);
   await db.query('UPDATE share_links SET revoked_at=now() WHERE resource=$1 AND record_id=$2',[resource,id]);
   // Os anexos saem junto com o registro; quem chama apaga os arquivos depois que a transação confirmar.
-  const files=(await db.query('DELETE FROM attachments WHERE resource=$1 AND record_id=$2 RETURNING filename',[resource,id])).rows.map(row=>row.filename).filter(Boolean);
+  const files=[...childFiles,...(await db.query('DELETE FROM attachments WHERE resource=$1 AND record_id=$2 RETURNING filename',[resource,id])).rows.map(row=>row.filename).filter(Boolean)];
   await audit(db,user,'delete',resource,id,{title:old.title,...(files.length?{files:files.length}:{})});
   if(resource==='clients')await audit(db,user,'client_status',resource,id,{from:old.status,to:'Excluído'});
   return files;

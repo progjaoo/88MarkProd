@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {monthDays,addDays,agendaDay,occurrence,commemorativeDates,datesForDays,occursSpecialDate} from '../shared/agenda.js';
+import {monthDays,addDays,agendaDay,occurrence,commemorativeDates,datesForDays,occursSpecialDate,agendaScopeFromSearch} from '../shared/agenda.js';
 import {agendaRange,combineAgendaSources,externalEvent,externalTask} from '../server/googleAgendaRead.js';
 
 test('agenda externa conserva dia inteiro, prazo de tarefas e links HTTPS do Google',()=>{
@@ -55,4 +55,10 @@ test('calendário editorial une fontes sem tratar uma data da agência como púb
  assert.equal(dates.find(d => d.title === 'Natal').record, undefined);
  assert.equal(dates.find(d => d.title === 'Ano Novo').date, '2027-01-01');
  assert.equal(commemorativeDates(2027).find(d => d.title === 'Páscoa').date, '2027-03-28');
+});
+
+test('agenda abre por padrao no escopo da agencia',()=>{
+ assert.equal(agendaScopeFromSearch(new URLSearchParams('')), 'agencia');
+ assert.equal(agendaScopeFromSearch(new URLSearchParams('escopo=agencia')), 'agencia');
+ assert.equal(agendaScopeFromSearch(new URLSearchParams('escopo=pessoal')), 'pessoal');
 });

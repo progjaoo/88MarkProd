@@ -1,4 +1,5 @@
-$ErrorActionPreference = 'Stop'
+# Docker writes progress to stderr; keep native stderr non-terminating and rely on explicit $LASTEXITCODE checks below.
+$ErrorActionPreference = 'Continue'
 $workspace = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 Push-Location $workspace
 try {

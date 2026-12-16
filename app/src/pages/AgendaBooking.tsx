@@ -79,7 +79,7 @@ export default function AgendaBooking(){
  return <main className="ag-public-page"><section className="ag-public-shell">
   <aside className="ag-public-host">
    <span className="ag-public-brand">88MarkPro</span>
-   <div className="ag-public-avatar">{state?.logoDataUrl?<img src={state.logoDataUrl} alt=""/>:(state?.name||'A').slice(0,1)}</div>
+   <div className="ag-public-avatar">{state?.logoDataUrl?<img src={state.logoDataUrl} alt="" width={80} height={80} loading="eager"/>:(state?.name||'A').slice(0,1)}</div>
    <p>{manage?'Sua reunião com':'Agende uma conversa com'}</p><h1>{state?.name||'Agenda de reuniões'}</h1>
    {state?.agency&&<p>{state.agency}</p>}
    <ul><li><Video size={17}/>Reunião online</li><li><Globe size={17}/>Horário de Brasília</li><li><CalendarCheck size={17}/>{state?.duration||30} minutos</li></ul>

@@ -7,11 +7,12 @@ import assert from 'node:assert/strict';
 import {createHmac,randomBytes,randomUUID} from 'node:crypto';
 import {pool,transaction} from '../server/db.js';
 import {buildApp} from '../server/index.js';
+import {verifyPassword} from '../server/security.js';
 
 if(!process.env.DATABASE_URL || !new URL(process.env.DATABASE_URL).pathname.endsWith('_test'))throw new Error('Os testes exigem um banco exclusivo com nome terminado em _test.');
 process.env.CORS_ALLOWED_ORIGINS='http://127.0.0.1:56252';
 await pool.query('DROP SCHEMA public CASCADE');await pool.query('CREATE SCHEMA public');
-const app=await buildApp();const server=app.listen(0,'0.0.0.0');await new Promise(resolve=>server.once('listening',resolve));
+let linkCoverFetch=globalThis.fetch;const app=await buildApp({fetchImpl:(...args)=>linkCoverFetch(...args)});const server=app.listen(0,'0.0.0.0');await new Promise(resolve=>server.once('listening',resolve));
 const base=`http://127.0.0.1:${server.address().port}/api`;
 const jar={};
 async function req(path,method='GET',body,who='admin',headers={}){
@@ -149,7 +150,10 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
   assert.equal((await req('/records/boards/'+board.id,'PUT',edit('boards',board,{columns:[]}))).status,422);
   assert.equal((await req('/records/boards/'+board.id,'PUT',edit('boards',board,{columns:['A fazer','A fazer']}))).status,422);
  });
- await t.test('cliente com vínculos não pode ser excluído',async()=>assert.equal((await req('/records/clients/'+client.id,'DELETE',{version:client.version})).status,409));
+  await t.test('cliente com outros vínculos fica bloqueado pela prévia de exclusão',async()=>{
+   const impact=await req('/records/clients/'+client.id+'/delete-impact');assert.equal(impact.status,200,JSON.stringify(impact.body));assert.ok(impact.body.blockers.length>0);
+   assert.equal((await req('/records/clients/'+client.id,'DELETE',{version:client.version,confirmed:true,impactHash:impact.body.impactHash})).status,409);
+  });
  await t.test('aprovação cria snapshot e link público',async()=>{const r=await req('/tasks/'+task.id+'/approval','POST');assert.equal(r.status,201,JSON.stringify(r.body));approval=r.body;const publicView=await req(r.body.url.replace('/public/','/public/'));assert.equal(publicView.status,200);assert.equal(publicView.body.snapshot.description,'Versão inicial');});
  await t.test('impede duas rodadas pendentes simultâneas',async()=>assert.equal((await req('/tasks/'+task.id+'/approval','POST')).status,409));
  await t.test('ajuste sem justificativa é rejeitado',async()=>assert.equal((await req('/public/approval/'+approval.url.split('/').at(-1),'POST',{name:'Revisor de teste',decision:'Alterações',reason:''},'anon')).status,422));
@@ -348,7 +352,12 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
    calls=[];await runSocialPublications();assert.equal(calls.length,0);
    const record=(await req('/records/socialPosts')).body.find(p=>p.id===made.body.id);
    assert.equal((await req('/records/socialPosts/'+record.id,'PUT',{...edit('socialPosts',record,{}),status:'Cancelado'})).status,409);
-   assert.equal((await req('/records/socialPosts/'+record.id,'DELETE',{version:record.version})).status,409);
+    assert.equal((await req('/records/socialPosts/'+record.id,'DELETE',{version:record.version})).status,422,'exclusão sem confirmação é recusada');
+    const queued=await post({caption:'Publicação agendada para exclusão QA',media});assert.equal(queued.status,201,JSON.stringify(queued.body));
+    const queuedRecord=(await req('/records/socialPosts/'+queued.body.id)).body;
+    const queuedDelete=await req('/records/socialPosts/'+queued.body.id,'DELETE',{version:queuedRecord.version,confirmed:true});assert.equal(queuedDelete.status,200,JSON.stringify(queuedDelete.body));
+    assert.equal((await pool.query('SELECT id FROM m_social_posts WHERE id=$1',[queued.body.id])).rowCount,0);
+    assert.equal((await pool.query('SELECT id FROM social_targets WHERE post_id=$1',[queued.body.id])).rowCount,0);
    // Salvar alterações antes do envio atualiza o que será publicado.
    const edited=await post({postId:made.body.id,version:made.body.version,media,accountIds:[ig,fb],caption:'Legenda nova',captions:{[fb]:'Legenda só da Página'},firstComment:'Primeiro comentário',collaborators:['parceiro.qa']});
    assert.equal(edited.status,200,JSON.stringify(edited.body));assert.equal(edited.body.targets.length,2);
@@ -1002,6 +1011,43 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
   const publicView=await req(approval.body.url);assert.equal(publicView.body.snapshot.files.length,1);assert.equal((await fetch(base+approval.body.url+'/files/'+first.id)).status,200);
   const second=(await req('/records/tasks/'+tsk.id+'/detail')).body.attachments.find(x=>x.id!==first.id);assert.equal((await fetch(base+approval.body.url+'/files/'+second.id)).status,404);
  });
+  await t.test('link final do Canva gera capa do post e some com a descricao do cliente',async()=>{
+   const previousFetch=linkCoverFetch;
+   const png=new Uint8Array([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,1,2,3]);
+   linkCoverFetch=async(url)=>{
+    if(url==='https://canva.link/qa-cover')return new Response(null,{status:302,headers:{location:'https://www.canva.com/design/qa/view'}});
+    if(url==='https://www.canva.com/design/qa/view')return new Response('<meta property="og:image" content="https://media.canva.com/qa.png">',{status:200,headers:{'content-type':'text/html'}});
+    if(url==='https://media.canva.com/qa.png')return new Response(png,{status:200,headers:{'content-type':'image/png'}});
+    return new Response(null,{status:404});
+   };
+   try{
+    const tsk=await create('tasks',{title:'Post com capa Canva',status:'Aberta',kind:'Post',clientId:client.id,boardId:board.id,column:'A fazer',description:'Briefing interno do post',caption:'Legenda publica do post'});
+    const link=await req('/records/tasks/'+tsk.id+'/attachment-links','POST',{url:'https://canva.link/qa-cover',role:'final'});
+    assert.equal(link.status,201,JSON.stringify(link.body));
+    assert.ok(link.body.coverId,'capa nao foi criada');
+    const attachment=(await pool.query('SELECT * FROM attachments WHERE id=$1',[link.body.coverId])).rows[0];
+    assert.equal(attachment.role,'final');
+    assert.equal(attachment.mime,'image/png');
+    assert.equal(attachment.source_attachment_id,link.body.id);
+    const detail=(await req('/records/tasks/'+tsk.id+'/detail')).body;
+    assert.ok(detail.attachments.some(x=>x.id===link.body.id));
+    const taskState=(await req('/bootstrap')).body.records.tasks.find(x=>x.id===tsk.id);
+    assert.equal(taskState.previewId,link.body.coverId);
+    const round=await req('/tasks/'+tsk.id+'/approval','POST');
+    assert.equal(round.status,201,JSON.stringify(round.body));
+    const publicView=await req(round.body.url,'GET',undefined,'anon');
+    assert.equal(publicView.status,200);
+    assert.ok(publicView.body.snapshot.files.some(f=>f.id===link.body.coverId));
+    assert.equal(publicView.body.snapshot.description,undefined);
+    assert.equal(publicView.body.snapshot.caption,'Legenda publica do post');
+    const failed=await create('tasks',{title:'Post capa bloqueada',status:'Aberta',kind:'Post',clientId:client.id,boardId:board.id,column:'A fazer'});
+    linkCoverFetch=async()=>new Response('blocked',{status:403,headers:{'content-type':'text/html'}});
+    const blocked=await req('/records/tasks/'+failed.id+'/attachment-links','POST',{url:'https://canva.link/blocked',role:'final'});
+    assert.equal(blocked.status,201,JSON.stringify(blocked.body));
+    assert.equal(blocked.body.coverId,null);
+    assert.match(blocked.body.coverWarning,/capa do Canva/);
+   } finally { linkCoverFetch=previousFetch; }
+  });
  await t.test('decisões concorrentes têm somente um vencedor',async()=>{
   const tsk=await create('tasks',{title:'Revisão concorrente',status:'Aberta',kind:'Demanda',boardId:board.id,column:'A fazer'});const approval=await req('/tasks/'+tsk.id+'/approval','POST');
   const results=await Promise.all([1,2].map(n=>req(approval.body.url,'POST',{name:'Revisor '+n,decision:'Aprovado',reason:''},'anon')));assert.deepEqual(results.map(x=>x.status).sort(),[200,409]);
@@ -1141,16 +1187,79 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
   assert.equal((await req('/views','POST',{resource:'tasks',name:'Inválida',config:{dateFrom:'01/12/2026'}})).status,422);
   assert.equal((await req('/records/tasks/'+randomUUID(),'DELETE')).status,422,'exclusão sem versão é recusada sem erro interno');
  });
- await t.test('fotos de cliente exigem imagem própria e mantêm autorização no download',async()=>{
-  const c=await create('clients',{title:'Identidade visual de teste',status:'Ativo',segment:'Tecnologia'});
-  const file=new FormData();file.append('file',new Blob([Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jv1sAAAAASUVORK5CYII=','base64')],{type:'image/png'}),'avatar.png');
-  const response=await fetch(base+'/records/clients/'+c.id+'/attachments',{method:'POST',headers:{Cookie:jar.admin},body:file});assert.equal(response.status,201);const image=await response.json();assert.ok(image.id);
-  const saved=await req('/records/clients/'+c.id,'PUT',edit('clients',c,{avatarId:image.id,color:'#ff6833'}));assert.equal(saved.status,200,JSON.stringify(saved.body));assert.equal(saved.body.avatarId,image.id);
-  const loaded=await fetch(base+'/attachments/'+image.id+'/image',{headers:{Cookie:jar.admin}});assert.equal(loaded.status,200);assert.match(loaded.headers.get('content-type'),/image\/png/);
-  assert.equal((await fetch(base+'/attachments/'+image.id+'/image')).status,401);
-  const other=await create('clients',{title:'Outra identidade',status:'Ativo'});assert.equal((await req('/records/clients/'+other.id,'PUT',edit('clients',other,{avatarId:image.id}))).status,422);
- });
- await t.test('fixação e ordem de clientes persistem por conta e não aceitam IDs inexistentes',async()=>{
+  await t.test('fotos de cliente exigem imagem própria e mantêm autorização no download',async()=>{
+   const c=await create('clients',{title:'Identidade visual de teste',status:'Ativo',segment:'Tecnologia'});
+   const file=new FormData();file.append('file',new Blob([Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jv1sAAAAASUVORK5CYII=','base64')],{type:'image/png'}),'avatar.png');
+   const response=await fetch(base+'/records/clients/'+c.id+'/attachments',{method:'POST',headers:{Cookie:jar.admin},body:file});assert.equal(response.status,201);const image=await response.json();assert.ok(image.id);
+   const saved=await req('/records/clients/'+c.id,'PUT',edit('clients',c,{avatarId:image.id,color:'#ff6833'}));assert.equal(saved.status,200,JSON.stringify(saved.body));assert.equal(saved.body.avatarId,image.id);
+   const loaded=await fetch(base+'/attachments/'+image.id+'/image',{headers:{Cookie:jar.admin}});assert.equal(loaded.status,200);assert.match(loaded.headers.get('content-type'),/image\/png/);
+   assert.equal((await fetch(base+'/attachments/'+image.id+'/image')).status,401);
+   const other=await create('clients',{title:'Outra identidade',status:'Ativo'});assert.equal((await req('/records/clients/'+other.id,'PUT',edit('clients',other,{avatarId:image.id}))).status,422);
+  });
+  await t.test('exclusão confirmada de demanda remove aprovações, snapshots, horas e anexos vinculados',async()=>{
+   const work=await create('tasks',{title:'Demanda aprovada para exclusão QA',status:'Aberta',boardId:board.id,column:board.columns[0],clientId:client.id,kind:'Demanda'});
+   const round=await req('/tasks/'+work.id+'/approval','POST');assert.equal(round.status,201,JSON.stringify(round.body));
+   const token=round.body.url.split('/').at(-1);
+   const decision=await req('/public/approval/'+token,'POST',{name:'Cliente de teste',decision:'Aprovado',reason:''},'anon');
+   assert.equal(decision.status,200,JSON.stringify(decision.body));
+   const actor=(await pool.query("SELECT id FROM users WHERE email='admin@example.test'")).rows[0].id,timeUser=randomUUID(),entryId=randomUUID();
+   await pool.query("INSERT INTO users(id,name,email,password_hash,role) VALUES($1,'Timer QA',$2,'fixture','member')",[timeUser,timeUser+'@example.test']);
+   await pool.query("INSERT INTO time_entries(id,user_id,task_id,started_at,ended_at,seconds) VALUES($1,$2,$3,now()-interval '1 hour',now(),3600)",[entryId,timeUser,work.id]);
+   await pool.query("INSERT INTO time_entry_history(id,time_entry_id,user_id,reason,before_data,after_data) VALUES($1,$2,$3,'QA', '{}','{}')",[randomUUID(),entryId,timeUser]);
+   await pool.query('INSERT INTO timers(user_id,task_id) VALUES($1,$2)',[timeUser,work.id]);
+   await pool.query('INSERT INTO approval_decision_history(id,approval_id,client_id,data) VALUES($1,$2,$3,$4)',[randomUUID(),round.body.id,client.id,{decision:'Aprovado'}]);
+   const commentId=randomUUID(),shareToken=randomUUID(),requestKey=randomUUID(),reviewId=randomUUID();
+   await pool.query("INSERT INTO comments(id,resource,record_id,user_id,body) VALUES($1,'tasks',$2,$3,'Comentário local QA')",[commentId,work.id,actor]);
+   await pool.query('INSERT INTO portal_requests(client_id,request_key,task_id) VALUES($1,$2,$3)',[client.id,requestKey,work.id]);
+   await pool.query("INSERT INTO share_links(token_hash,resource,record_id,expires_at,created_by) VALUES($1,'tasks',$2,now()+interval '1 day',$3)",[shareToken,work.id,actor]);
+   await pool.query("INSERT INTO shared_review_decisions(id,resource,record_id,record_version,name,decision,reason,snapshot) VALUES($1,'tasks',$2,1,'QA','Aprovado','','{}')",[reviewId,work.id]);
+   const form=new FormData();form.append('file',new Blob([Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jv1sAAAAASUVORK5CYII=','base64')],{type:'image/png'}),'aprovacao.png');
+   const uploaded=await fetch(base+'/records/tasks/'+work.id+'/attachments',{method:'POST',headers:{Cookie:jar.admin},body:form});
+   assert.equal(uploaded.status,201);const attachment=await uploaded.json(),current=(await req('/records/tasks/'+work.id)).body;
+   assert.equal((await req('/records/tasks/'+work.id,'DELETE',{version:current.version})).status,422,'exclusão direta exige confirmação explícita');
+   assert.equal((await pool.query('SELECT id FROM m_tasks WHERE id=$1',[work.id])).rowCount,1);
+   const removed=await req('/records/tasks/'+work.id,'DELETE',{version:current.version,confirmed:true});
+   assert.equal(removed.status,200,JSON.stringify(removed.body));
+   assert.equal((await pool.query('SELECT id FROM m_tasks WHERE id=$1',[work.id])).rowCount,0);
+   assert.equal((await pool.query('SELECT id FROM approvals WHERE task_id=$1',[work.id])).rowCount,0);
+   assert.equal((await pool.query('SELECT id FROM approval_decisions WHERE approval_id=$1',[round.body.id])).rowCount,0);
+   assert.equal((await pool.query('SELECT id FROM approval_decision_history WHERE approval_id=$1',[round.body.id])).rowCount,0);
+   assert.equal((await pool.query('SELECT id FROM time_entries WHERE task_id=$1',[work.id])).rowCount,0);
+   assert.equal((await pool.query('SELECT id FROM time_entry_history WHERE time_entry_id=$1',[entryId])).rowCount,0);
+   assert.equal((await pool.query('SELECT user_id FROM timers WHERE task_id=$1',[work.id])).rowCount,0);
+   assert.equal((await pool.query("SELECT id FROM comments WHERE resource='tasks' AND record_id=$1",[work.id])).rowCount,0);
+   assert.equal((await pool.query('SELECT task_id FROM portal_requests WHERE task_id=$1',[work.id])).rowCount,0);
+   assert.equal((await pool.query("SELECT id FROM shared_review_decisions WHERE resource='tasks' AND record_id=$1",[work.id])).rowCount,0);
+   assert.ok((await pool.query('SELECT revoked_at FROM share_links WHERE token_hash=$1',[shareToken])).rows[0].revoked_at);
+   assert.equal((await pool.query("SELECT id FROM attachments WHERE resource='tasks' AND record_id=$1",[work.id])).rowCount,0);
+   assert.equal((await fetch(base+'/attachments/'+attachment.id,{headers:{Cookie:jar.admin}})).status,404);
+   await pool.query('DELETE FROM users WHERE id=$1',[timeUser]);
+   assert.equal((await pool.query('SELECT id FROM users WHERE id=$1',[actor])).rowCount,1);
+  });
+  await t.test('excluir publicação remove vínculos locais sem apagar a cópia externa e bloqueia entrega incerta',async()=>{
+   const admin=(await pool.query("SELECT id FROM users WHERE email='admin@example.test'")).rows[0].id,accountId=randomUUID();
+   await pool.query("INSERT INTO social_accounts(id,client_id,network,provider_id,name,encrypted_credentials,created_by) VALUES($1,$2,'Instagram',$3,'QA','{}',$4)",[accountId,client.id,'delete-'+accountId,admin]);
+   const published=await create('socialPosts',{title:'Post publicado para exclusão QA',clientId:client.id,status:'Publicado',network:'Instagram'}),targetId=randomUUID(),mediaId=randomUUID();
+   await pool.query("INSERT INTO social_targets(id,post_id,network,account_id,status,published_at,snapshot,version) VALUES($1,$2,'Instagram',$3,'Publicado',now(),'{}',1)",[targetId,published.id,accountId]);
+   await pool.query("INSERT INTO social_metrics(id,account_id,target_id,day,metrics) VALUES($1,$2,$3,current_date,'{}')",[randomUUID(),accountId,targetId]);
+   await pool.query("INSERT INTO social_media_items(id,account_id,external_id,kind,permalink,published_at,target_id) VALUES($1,$2,$3,'Post','https://social.example.test/published-qa',now(),$4)",[mediaId,accountId,'external-'+mediaId,targetId]);
+   const fresh=(await req('/records/socialPosts/'+published.id)).body;
+   assert.equal((await req('/records/socialPosts/'+published.id,'DELETE',{version:fresh.version})).status,422);
+   const deleted=await req('/records/socialPosts/'+published.id,'DELETE',{version:fresh.version,confirmed:true});assert.equal(deleted.status,200,JSON.stringify(deleted.body));
+   assert.equal((await pool.query('SELECT id FROM m_social_posts WHERE id=$1',[published.id])).rowCount,0);
+   assert.equal((await pool.query('SELECT id FROM social_targets WHERE id=$1',[targetId])).rowCount,0);
+   assert.equal((await pool.query('SELECT id FROM social_metrics WHERE target_id=$1',[targetId])).rowCount,0);
+   const external=(await pool.query('SELECT target_id,permalink FROM social_media_items WHERE id=$1',[mediaId])).rows[0];
+   assert.equal(external.target_id,null);assert.equal(external.permalink,'https://social.example.test/published-qa');
+
+   const uncertain=await create('socialPosts',{title:'Post com resultado incerto QA',clientId:client.id,status:'Pronto para conexão',network:'Instagram'}),uncertainTarget=randomUUID();
+   await pool.query("INSERT INTO social_targets(id,post_id,network,account_id,status,snapshot,version) VALUES($1,$2,'Instagram',$3,'Resultado incerto','{}',1)",[uncertainTarget,uncertain.id,accountId]);
+   const blocked=await req('/records/socialPosts/'+uncertain.id,'DELETE',{version:uncertain.version,confirmed:true});
+   assert.equal(blocked.status,409,JSON.stringify(blocked.body));
+   assert.equal((await pool.query('SELECT id FROM m_social_posts WHERE id=$1',[uncertain.id])).rowCount,1);
+   assert.equal((await pool.query('SELECT id FROM social_targets WHERE id=$1',[uncertainTarget])).rowCount,1);
+  });
+  await t.test('fixação e ordem de clientes persistem por conta e não aceitam IDs inexistentes',async()=>{
   const preferences={pins:[client.id,client.id],order:[client.id]};assert.equal((await req('/preferences/clients','PUT',preferences)).status,200);
   assert.deepEqual((await req('/preferences/clients')).body,{pins:[client.id],order:[client.id]});assert.deepEqual((await req('/preferences/clients','GET',undefined,'member')).body,{pins:[],order:[]});
   assert.equal((await req('/preferences/clients','PUT',{pins:[randomUUID()],order:[]})).status,404);assert.equal((await req('/preferences/clients','GET',undefined,'anon')).status,401);
@@ -1748,7 +1857,7 @@ await t.test('CRM: configurações, contatos e conversão preservam permissões,
   // Excluir a demanda leva os anexos junto (o espaço é liberado).
   const gone=await create('tasks',{title:'Demanda excluída QA',status:'Aberta',boardId:board.id,column:'A fazer',kind:'Demanda'});const goneFile=await send(gone,'some.png','image/png',png);
   const before=(await req('/storage/usage')).body.bySource.tasks.files;
-  assert.equal((await req('/records/tasks/'+gone.id,'DELETE',{version:gone.version})).status,200);
+   assert.equal((await req('/records/tasks/'+gone.id,'DELETE',{version:gone.version,confirmed:true})).status,200);
   assert.equal((await fetch(base+'/attachments/'+goneFile,{headers:{Cookie:jar.admin}})).status,404);assert.equal((await req('/storage/usage')).body.bySource.tasks.files,before-1);
   // Anexos de outros registros (logo, PDF, áudio) têm fluxo próprio.
   const other=await create('clients',{title:'Cliente anexos QA',status:'Ativo'});const form=new FormData();form.append('file',new Blob([png],{type:'image/png'}),'logo.png');
@@ -1784,7 +1893,74 @@ await t.test('CRM: configurações, contatos e conversão preservam permissões,
   assert.equal(updated.status,200,JSON.stringify(updated.body));assert.equal(updated.body.nodes.find(n=>n.id===step.id).button,'QUERO ME INSCREVER');
   const legacy=await create('funnels',{title:'Funil QA nome antigo',template:'Jornada completa'});assert.equal(legacy.nodes.length,12);
  });
- await t.test('desativação revoga sessão existente',async()=>{assert.equal((await req('/users/'+member.id,'PATCH',{active:false})).status,200);assert.equal((await req('/bootstrap','GET',undefined,'member')).status,401);});
+  await t.test('preflight de cliente resume demandas, posts e bloqueios e a confirmação detecta mudanças',async()=>{
+   const c=await create('clients',{title:'Cliente cascade QA',status:'Ativo'});
+   const first=await create('tasks',{title:'Demanda cascade QA 1',status:'Aberta',boardId:board.id,column:board.columns[0],clientId:c.id});
+   const post=await create('socialPosts',{title:'Post cascade QA',status:'Rascunho',clientId:c.id,network:'Instagram'});
+   const form=new FormData();form.append('file',new Blob([Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jv1sAAAAASUVORK5CYII=','base64')],{type:'image/png'}),'cascade.png');
+   const upload=await fetch(base+'/records/tasks/'+first.id+'/attachments',{method:'POST',headers:{Cookie:jar.admin},body:form});assert.equal(upload.status,201);const attachment=await upload.json();
+   const preview=await req('/records/clients/'+c.id+'/delete-impact');assert.equal(preview.status,200,JSON.stringify(preview.body));
+   assert.equal(preview.body.client.title,c.title);assert.equal(preview.body.willDelete.demands,1);assert.equal(preview.body.willDelete.posts,1);assert.equal(preview.body.willDelete.attachments,1);assert.deepEqual(preview.body.blockers,[]);
+   await create('tasks',{title:'Demanda cascade QA 2',status:'Aberta',boardId:board.id,column:board.columns[0],clientId:c.id});
+   const stale=await req('/records/clients/'+c.id,'DELETE',{version:c.version,confirmed:true,impactHash:preview.body.impactHash});assert.equal(stale.status,409);
+   assert.equal((await pool.query('SELECT id FROM m_clients WHERE id=$1',[c.id])).rowCount,1);
+   const current=await req('/records/clients/'+c.id+'/delete-impact');assert.equal(current.status,200);assert.equal(current.body.willDelete.demands,2);
+   const removed=await req('/records/clients/'+c.id,'DELETE',{version:c.version,confirmed:true,impactHash:current.body.impactHash});assert.equal(removed.status,200,JSON.stringify(removed.body));
+   assert.equal((await pool.query('SELECT id FROM m_clients WHERE id=$1',[c.id])).rowCount,0);
+   assert.equal((await pool.query('SELECT id FROM m_tasks WHERE client_id=$1',[c.id])).rowCount,0);
+   assert.equal((await pool.query('SELECT id FROM m_social_posts WHERE id=$1',[post.id])).rowCount,0);
+   assert.equal((await pool.query("SELECT id FROM attachments WHERE resource='tasks' AND record_id=$1",[first.id])).rowCount,0);
+   assert.equal((await fetch(base+'/attachments/'+attachment.id,{headers:{Cookie:jar.admin}})).status,404);
+
+   const blocked=await create('clients',{title:'Cliente bloqueado cascade QA',status:'Ativo'});
+   const linkedBoard=await create('boards',{title:'Quadro bloqueador QA',clientId:blocked.id,columns:['A fazer','Feito']});
+   const impact=await req('/records/clients/'+blocked.id+'/delete-impact');assert.equal(impact.status,200);
+   assert.ok(impact.body.blockers.some(item=>item.resource==='boards'&&item.count===1));
+   const refused=await req('/records/clients/'+blocked.id,'DELETE',{version:blocked.version,confirmed:true,impactHash:impact.body.impactHash});
+   assert.equal(refused.status,409);assert.equal((await pool.query('SELECT id FROM m_boards WHERE id=$1',[linkedBoard.id])).rowCount,1);
+  });
+  await t.test('exclusão de usuário revoga acesso e dados pessoais, preservando autoria anonimizada',async()=>{
+   const password='Exclusao-Local-12345',email='pessoa-anonimizar@example.test';
+   const created=await req('/users','POST',{name:'Pessoa para anonimização QA',email,password,role:'member'});assert.equal(created.status,201,JSON.stringify(created.body));
+   const id=created.body.id;
+   assert.equal((await req('/users/'+id,'DELETE',{})).status,422,'exclusão direta exige confirmação explícita');
+   assert.equal((await req('/auth/login','POST',{email,password},'deletePerson')).status,200);
+   const profile=await req('/auth/profile','PATCH',{name:'Pessoa para anonimização QA',email,phone:'11999990000',jobTitle:'Designer QA',document:'12345678901',department:'Criação QA',avatarDataUrl:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jv1sAAAAASUVORK5CYII=',signatureStyle:'Elegante',signatureDataUrl:'',financeEmails:true},'deletePerson');
+   assert.equal(profile.status,200,JSON.stringify(profile.body));
+   await pool.query('UPDATE users SET profile=profile||$2::jsonb WHERE id=$1',[id,{birthday:'1990-01-02'}]);
+   const work=await create('tasks',{title:'Trabalho preservado após anonimização QA',status:'Aberta',boardId:board.id,column:board.columns[0],clientId:client.id,ownerId:id});
+   await pool.query('UPDATE m_tasks SET created_by=$2 WHERE id=$1',[work.id,id]);
+   await pool.query("INSERT INTO comments(id,resource,record_id,user_id,body) VALUES($1,'tasks',$2,$3,'Comentário histórico QA')",[randomUUID(),work.id,id]);
+   const entryId=randomUUID();await pool.query("INSERT INTO time_entries(id,user_id,task_id,started_at,ended_at,seconds) VALUES($1,$2,$3,now()-interval '1 hour',now(),3600)",[entryId,id,work.id]);
+   await pool.query('INSERT INTO timers(user_id,task_id,started_at) VALUES($1,$2,now()-interval \'30 minutes\')',[id,work.id]);
+   await pool.query('INSERT INTO user_navigation(user_id,preferences) VALUES($1,$2)',[id,{order:['inicio']}]);
+   await pool.query('INSERT INTO client_board_preferences(user_id,preferences) VALUES($1,$2)',[id,{pins:[client.id],order:[client.id]}]);
+   await pool.query('INSERT INTO notification_preferences(user_id,preferences) VALUES($1,$2)',[id,{task:false}]);
+   await pool.query("INSERT INTO notifications(id,user_id,title,href) VALUES($1,$2,'Aviso pessoal QA','/app')",[randomUUID(),id]);
+   await pool.query("INSERT INTO saved_views(id,user_id,resource,name,config) VALUES($1,$2,'tasks','Minha visualização QA','{}')",[randomUUID(),id]);
+   await pool.query("INSERT INTO workspace_folders(id,user_id,resource,name) VALUES($1,$2,'notes','Pasta pessoal QA')",[randomUUID(),id]);
+   await pool.query("INSERT INTO agenda_availability(user_id,enabled,public_token,windows) VALUES($1,true,$2,'[]')",[id,randomUUID()]);
+   await pool.query("INSERT INTO google_connections(user_id,service,google_sub,email,refresh_cipher) VALUES($1,'drive','sub-delete-qa',$2,'cipher')",[id,email]);
+   await pool.query("INSERT INTO google_oauth_attempts(state_hash,user_id,service,verifier,expires_at) VALUES($1,$2,'drive','verifier',now()+interval '10 minutes')",[randomUUID(),id]);
+   await pool.query("INSERT INTO user_two_factor(user_id,enabled,secret_cipher) VALUES($1,true,'cipher')",[id]);
+   await pool.query("INSERT INTO staff_password_resets(token_hash,user_id,password_fingerprint,expires_at) VALUES($1,$2,'fingerprint',now()+interval '1 hour')",[randomUUID(),id]);
+   await pool.query("INSERT INTO user_invites(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '1 hour')",[randomUUID(),id]);
+   await pool.query("INSERT INTO agency_google_drive(id,google_sub,email,refresh_cipher,connected_by) VALUES(true,'agency-sub-delete-qa',$1,'agency-cipher',$2) ON CONFLICT(id) DO UPDATE SET google_sub=excluded.google_sub,email=excluded.email,refresh_cipher=excluded.refresh_cipher,connected_by=excluded.connected_by",[email,id]);
+   const removed=await req('/users/'+id,'DELETE',{confirmed:true});assert.equal(removed.status,200,JSON.stringify(removed.body));
+   const anonymized=(await pool.query('SELECT id,name,email,role,active,permissions,client_scope,password_hash,profile FROM users WHERE id=$1',[id])).rows[0];
+   assert.ok(anonymized);assert.equal(anonymized.name,'Usuário excluído');assert.match(anonymized.email,/^deleted-[0-9a-f-]+@example\.invalid$/);assert.equal(anonymized.role,'viewer');assert.equal(anonymized.active,false);assert.deepEqual(anonymized.profile.deleted,true);assert.equal(anonymized.profile.phone,undefined);assert.equal(anonymized.profile.document,undefined);assert.equal(anonymized.profile.avatarDataUrl,undefined);
+   for(const table of ['sessions','user_invites','staff_password_resets','user_two_factor','google_connections','google_oauth_attempts','user_navigation','client_board_preferences','notification_preferences','notifications','saved_views','workspace_folders','agenda_availability'])
+    assert.equal((await pool.query(`SELECT 1 FROM ${table} WHERE user_id=$1 LIMIT 1`,[id])).rowCount,0,table+' deve ser removida');
+   assert.equal((await pool.query('SELECT 1 FROM agency_google_drive WHERE connected_by=$1',[id])).rowCount,0);
+   assert.equal((await pool.query('SELECT id FROM m_tasks WHERE id=$1 AND created_by=$2',[work.id,id])).rowCount,1);
+   const history=(await req('/records/tasks/'+work.id+'/detail')).body;assert.equal(history.comments[0].author,'Usuário excluído');
+   const time=(await pool.query('SELECT count(*)::int AS n FROM time_entries WHERE user_id=$1 AND task_id=$2',[id,work.id])).rows[0].n;assert.equal(time,2,'apontamentos existentes e cronômetro em andamento são preservados');
+   assert.equal((await pool.query('SELECT 1 FROM timers WHERE user_id=$1',[id])).rowCount,0);
+   assert.equal((await req('/auth/me','GET',undefined,'deletePerson')).status,401);
+   assert.equal(verifyPassword(password,anonymized.password_hash),false,'senha antiga não autentica após anonimização');
+   const tombstone=(await req('/bootstrap')).body.users.find(item=>item.id===id);assert.equal(tombstone?.name,'Usuário excluído');assert.equal(tombstone?.deleted,true);
+  });
+  await t.test('desativação revoga sessão existente',async()=>{assert.equal((await req('/users/'+member.id,'PATCH',{active:false})).status,200);assert.equal((await req('/bootstrap','GET',undefined,'member')).status,401);});
  await t.test('logout invalida o cookie no servidor',async()=>{const before=jar.viewer;await req('/auth/logout','POST',undefined,'viewer');jar.viewer=before;assert.equal((await req('/auth/me','GET',undefined,'viewer')).status,401);});
 });
 

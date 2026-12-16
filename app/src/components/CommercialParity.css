@@ -27,11 +27,14 @@
 .contract-source-tabs{display:grid!important;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:var(--bg3);border:0;margin:0}
 .contract-source-tabs>button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;border:0;border-radius:999px;background:transparent;font-size:13px;font-weight:600;color:var(--muted)}
 .contract-source-tabs>button[aria-pressed=true]{background:var(--bg2);color:var(--text);box-shadow:0 1px 3px #0000001a}
-.contract-money-field{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 20px;border:1px solid var(--line);border-radius:999px;background:var(--bg3)}
-.contract-money-field>span{font-size:14px;font-weight:600;color:var(--muted)}
-.contract-money-field input{flex:1;min-width:0;border:0!important;background:transparent!important;padding:0!important;min-height:0!important;box-shadow:none!important;-moz-appearance:textfield;appearance:textfield}
-.contract-money-field input::-webkit-inner-spin-button,.contract-money-field input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.contract-money-field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+
+
+
+
+
 .contract-create-dialog .ref-form-stack input:not([type=checkbox]):not([type=file]){font-size:14px}
 @media(max-width:520px){.contract-create-dialog .ref-two-fields{grid-template-columns:1fr}}
 .contract-create-dialog .ref-two-fields>label{align-content:start;grid-auto-rows:min-content}
+
+.proposal-internal{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:var(--bg2)}
+.proposal-internal summary{font-size:14px;font-weight:500}
