@@ -84,3 +84,9 @@ Inventário completo, decisões e fases em [PLANO_PARIDADE_MAPA_FUNIL_2026-11-30
 - Imagens enviadas via api/FormData sao convertidas para WebP no navegador antes do upload direto ao Blob; excecao: assets de publicacao Instagram (JPEG/MP4).
 - Nova preferencia create.self_assign define usuario atual como responsavel padrao em novos posts/demandas/atividades e dispara notificacao.
 - Links da Agenda carregam state.from; Demands.close devolve para a Agenda.
+
+### Responsavel padrao das criacoes no painel admin (16/12/2026)
+
+- Configuracao agency-wide creationDefaults.ownerId no painel Configuracoes -> Agencia -> Empresa, restrita a administradores.
+- Aplica criador, ninguem ou usuario especifico como responsavel padrao de novas demandas/posts/atividades, com notificacao ao responsavel.
+- Opcao individual create.self_assign removida.

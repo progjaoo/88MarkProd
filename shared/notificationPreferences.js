@@ -1,6 +1,5 @@
 // Capability describes event delivery already implemented, not an external integration.
 export const notificationGroups=[
- {label:'Criação',items:[['create.self_assign','Sempre me incluir como responsável em novos posts, demandas e atividades',true]]},
  {label:'Demandas',items:[['task.assigned','Colocaram você como responsável',true],['task.deadline','Prazo da sua demanda acabando'],['task.reminder','Seus lembretes de Não esquecer'],['task.automation','Avisos dos robôs das colunas'],['task.contract','Demandas do mês abertas pelo contrato'],['task.shared','Demanda enviada para uma conversa']]},
  {label:'Menções e compartilhamentos',items:[['comment.task','Comentário em demanda',true],['chat.message','Mensagem no chat da equipe',true],['comment.idea','Comentário no Acervo de Pauta',true],['portal.mention','Cliente marcou você no chat do portal'],['note.shared','Nota compartilhada com você'],['checklist.shared','Checklist compartilhado com você']]},
  {label:'Aprovações do cliente',items:[['approval.approved','Cliente aprovou',true],['approval.rejected','Cliente reprovou',true],['approval.changes','Cliente pediu alteração ou deixou consideração',true],['approval.planning','Decisão no planejamento enviado'],['approval.stories','Decisão nos Stories enviados'],['approval.script','Decisão no roteiro enviado']]},

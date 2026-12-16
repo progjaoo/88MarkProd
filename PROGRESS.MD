@@ -954,3 +954,10 @@ Não verificado: instalação em iPhone e Android reais, recorte do iPhone, logi
 - Uploads de imagens passam por conversao para WebP (lado maximo 2048, qualidade 0.82) antes do envio direto ao Blob; rota de midias sociais Instagram mantida em JPEG/MP4.
 - Preferencia em Notificacoes -> Criacao: Sempre me incluir como responsavel em novos posts, demandas e atividades (ligada por padrao; cria notificacao de responsavel ao criar).
 - Agenda: links de demandas/outros registros preservam a origem via state.from; fechar o modal volta para a Agenda em vez de ficar em Demandas.
+
+## Responsavel padrao configuravel pelo administrador (16/12/2026)
+
+- Responsavel padrao das novas criacoes saiu das preferencias individuais e foi para Configuracoes -> Agencia -> Empresa -> Responsavel padrao nas criacoes (Usuario que criou / Ninguem / usuario especifico), via workspace setting creationDefaults.ownerId.
+- Criacao de tasks, eventos e socialPosts sem responsavel aplica o padrao administrativo e notifica o responsavel; formularios de tarefa e atividade inicializam com o padrao.
+- Removida a opcao per-usuario create.self_assign.
+- Validacao: suite Docker 308 testes, 283 pass, 0 fail, 25 skipped; UI/build/lint limpos; BrowserOS local confirmou a secao no painel admin.

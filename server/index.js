@@ -286,8 +286,8 @@ export async function buildApp({runMigrations=true,fetchImpl=globalThis.fetch}={
       EXISTS(SELECT 1 FROM portal_accounts WHERE enabled AND client_id=ANY($1::uuid[])) AS portal,
       EXISTS(SELECT 1 FROM social_accounts WHERE status='Conectada' AND (expires_at IS NULL OR expires_at>now()) AND client_id=ANY($1::uuid[])) AS social,
       EXISTS(SELECT 1 FROM social_targets t JOIN m_social_posts p ON p.id=t.post_id WHERE t.status IN ('Agendado','Publicado') AND p.client_id=ANY($1::uuid[])) AS post`,[clientIds])).rows[0]:null;
-    const notificationPreferences=(await pool.query('SELECT preferences FROM notification_preferences WHERE user_id=$1',[req.user.id])).rows[0]?.preferences||{};
-    res.json({records,settings:safeSettings,users,approvals,timeEntries,timeEntryHistory,timer,notifications,notificationPreferences,storageBytes:Number(storage.bytes),onboardingFacts});
+    const creationDefaults=(await pool.query("SELECT value FROM settings WHERE key='creationDefaults'")).rows[0]?.value||{ownerId:'@creator'};
+    res.json({records,settings:safeSettings,users,approvals,timeEntries,timeEntryHistory,timer,notifications,creationDefaults,storageBytes:Number(storage.bytes),onboardingFacts});
   });
   app.post('/api/contracts/templates/seed',async(req,res)=>{
     authorize(req.user,'contractTemplates',true);

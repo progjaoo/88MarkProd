@@ -18,11 +18,12 @@ const schemas={
  boardTemplates:z.array(boardTemplate).max(100),
  brand:z.object({accent:z.string().regex(/^#[\da-fA-F]{6}$/),horizontalLight:z.string().max(340000).refine(validAvatar),horizontalDark:z.string().max(340000).refine(validAvatar),symbolLight:z.string().max(340000).refine(validAvatar),symbolDark:z.string().max(340000).refine(validAvatar)}).strict(),
  agencyAutomation:z.object({approvalReminder:z.boolean(),invoiceReminder:z.boolean(),entryFormId:blankUuid,signatureEmailCode:z.boolean()}).strict(),
+ creationDefaults:z.object({ownerId:z.union([z.literal('@creator'),z.literal('@none'),z.uuid()])}).strict(),
  captionDefaults:z.array(z.object({id:z.uuid(),clientId:blankUuid,content:z.string().trim().min(1).max(30000)}).strict()).max(300),
  teamStructure:z.object({departments:z.array(entry).max(100),jobs:z.array(entry).max(100)}).strict(),
  clientManual:z.object({title:z.string().trim().min(1).max(200),content:z.string().max(100000)}).strict()
 };
-const defaults={planningLibrary:{improvements:[],funnelActions:[]},planningDefaults:null,boardTemplates:[],brand:{accent:'#faa422',horizontalLight:'',horizontalDark:'',symbolLight:'',symbolDark:''},agencyAutomation:{approvalReminder:false,invoiceReminder:false,entryFormId:'',signatureEmailCode:false},captionDefaults:[],teamStructure:{departments:[],jobs:[]},clientManual:{title:'Guia de trabalho com a agência',content:''}};
+const defaults={planningLibrary:{improvements:[],funnelActions:[]},planningDefaults:null,boardTemplates:[],brand:{accent:'#faa422',horizontalLight:'',horizontalDark:'',symbolLight:'',symbolDark:''},agencyAutomation:{approvalReminder:false,invoiceReminder:false,entryFormId:'',signatureEmailCode:false},creationDefaults:{ownerId:'@creator'},captionDefaults:[],teamStructure:{departments:[],jobs:[]},clientManual:{title:'Guia de trabalho com a agência',content:''}};
 export async function workspaceSetting(key,db=pool){const row=(await db.query('SELECT value,version FROM settings WHERE key=$1',[key])).rows[0];return {value:row?.value??defaults[key],version:row?.version||0};}
 export function installWorkspaceSettings(app){
  app.get('/api/workspace-settings/:key',async(req,res)=>{const key=req.params.key;if(!schemas[key])fail(404,'Configuração indisponível.');if(!['brand','teamStructure','captionDefaults','planningLibrary','planningDefaults'].includes(key)&&req.user.role!=='admin')fail(403,'Acesso administrativo necessário.');if(['planningLibrary','planningDefaults'].includes(key)&&!['monthlyPlanning','storyCalendar','internalPlanning'].some(c=>hasCapability(req.user,c)))fail(403,'Acesso ao planejamento necessário.');const out=await workspaceSetting(key);if(key==='captionDefaults'){if(!hasCapability(req.user,'production'))fail(403,'Acesso à produção necessário.');const scope=clientScope(req.user);if(!scope.all)out.value=out.value.filter(x=>!x.clientId||scope.clientIds.includes(x.clientId));}res.json(out);});
@@ -36,6 +37,7 @@ export function installWorkspaceSettings(app){
    }
    if(key==='captionDefaults'){const ids=input.value.map(x=>x.clientId);if(new Set(ids).size!==ids.length)fail(422,'Use apenas uma legenda padrão por cliente ou para a agência.');for(const id of ids.filter(Boolean))await getRecord(db,req.user,'clients',id);}
    if(key==='agencyAutomation'&&input.value.entryFormId)await getRecord(db,req.user,'forms',input.value.entryFormId);
+   if(key==='creationDefaults'&&!['@creator','@none'].includes(input.value.ownerId)&&!(await db.query('SELECT 1 FROM users WHERE id=$1 AND active',[input.value.ownerId])).rowCount)fail(422,'Selecione um usuário ativo como responsável padrão.');
    if(key==='teamStructure')for(const list of [input.value.departments,input.value.jobs])if(new Set(list.map(x=>x.name.toLowerCase())).size!==list.length||new Set(list.map(x=>x.id)).size!==list.length)fail(422,'Remova nomes e identificadores repetidos.');
    const row=(await db.query('INSERT INTO settings(key,value) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET value=$2,version=settings.version+1 RETURNING value,version',[key,JSON.stringify(input.value)])).rows[0];await audit(db,req.user,'settings','settings',null,{key});return row;});res.json(out);
  });
