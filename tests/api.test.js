@@ -935,10 +935,20 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
  });
  await t.test('calendário separa Story e projeta apenas dados de agenda sem permissão de revisão',async()=>{
   const post=await create('tasks',{title:'Story agendado',kind:'Post',format:'Story',boardId:board.id,column:'A fazer',status:'Aberta',clientId:client.id,description:'https://example.test/story.png briefing privado da revisão',scheduledAt:'2026-11-14T12:00:00-03:00'});
-  assert.equal((await req('/tasks/'+post.id+'/approval','POST')).status,201);
-  const cfg={email:'portal@example.test',slug:'cliente-teste',enabled:true,areas:['agenda']};await req('/clients/'+client.id+'/portal','PUT',cfg);await req('/portal/login','POST',{email:cfg.email,password:'Portal-Pessoal-Nova-12345'},'portal');
-  const out=(await req('/portal/data','GET',undefined,'portal')).body;assert.equal(out.approvals,undefined);const row=out.calendarPosts.find(p=>p.taskId===post.id);assert.equal(row.snapshot.format,'Story');assert.equal(row.snapshot.description,undefined);assert.equal(row.snapshot.files,undefined);
-  await req('/clients/'+client.id+'/portal','PUT',{...cfg,areas:['aprovações','andamento','mensagens','arquivos','anotações','faturas','acessos','agenda']});await req('/portal/login','POST',{email:cfg.email,password:'Portal-Pessoal-Nova-12345'},'portal');
+  const previousStoryFetch=linkCoverFetch;
+  linkCoverFetch=async(url)=>{
+   if(url==='https://canva.link/story-thumb')return new Response(null,{status:301,headers:{location:'https://www.canva.com/design/qa/story/edit'}});
+   return new Response('blocked',{status:403,headers:{'content-type':'text/html'}});
+  };
+  try{
+   const storyLink=await req('/records/tasks/'+post.id+'/attachment-links','POST',{url:'https://canva.link/story-thumb',role:'final'});
+   assert.equal(storyLink.status,201,JSON.stringify(storyLink.body));
+   assert.equal(storyLink.body.thumbnailUrl,'https://www.canva.com/design/qa/story/screen');
+   assert.equal((await req('/tasks/'+post.id+'/approval','POST')).status,201);
+   const cfg={email:'portal@example.test',slug:'cliente-teste',enabled:true,areas:['agenda']};await req('/clients/'+client.id+'/portal','PUT',cfg);await req('/portal/login','POST',{email:cfg.email,password:'Portal-Pessoal-Nova-12345'},'portal');
+   const out=(await req('/portal/data','GET',undefined,'portal')).body;assert.equal(out.approvals,undefined);const row=out.calendarPosts.find(p=>p.taskId===post.id);assert.equal(row.snapshot.format,'Story');assert.equal(row.snapshot.description,undefined);assert.equal(row.snapshot.files,undefined);assert.equal(row.snapshot.links,undefined);assert.equal(row.thumbnailUrl,'https://www.canva.com/design/qa/story/screen');
+   await req('/clients/'+client.id+'/portal','PUT',{...cfg,areas:['aprovações','andamento','mensagens','arquivos','anotações','faturas','acessos','agenda']});await req('/portal/login','POST',{email:cfg.email,password:'Portal-Pessoal-Nova-12345'},'portal');
+  }finally{linkCoverFetch=previousStoryFetch;}
  });
  await t.test('reações pertencem à conversa do cliente e compartilhamento de notas é explícito',async()=>{
   const msg=await req('/portal/messages','POST',{body:'Mensagem com reação'},'portal');assert.equal(msg.status,201);
@@ -1060,6 +1070,20 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
     assert.equal(teamLink.body.thumbnailUrl,'https://www.canva.com/design/qa/team-token/screen');
     assert.equal(teamLink.body.coverWarning,'');
     const demandDetail=(await req('/records/tasks/'+demand.id+'/detail')).body;
+    const redirect=await fetch(base+'/attachments/'+blocked.body.id+'?preview=1',{redirect:'manual',headers:{Cookie:jar.admin}});
+    assert.equal(redirect.status,302);
+    assert.equal(redirect.headers.get('location'),'https://www.canva.com/design/qa/screen-token/screen');
+    const kanban=(await req('/bootstrap')).body.records.tasks.find(x=>x.id===failed.id);
+    assert.equal(kanban.previewId,blocked.body.id);
+    const roundBlocked=await req('/tasks/'+failed.id+'/approval','POST');
+    assert.equal(roundBlocked.status,201,JSON.stringify(roundBlocked.body));
+    const publicBlocked=await req(roundBlocked.body.url,'GET',undefined,'anon');
+    assert.equal(publicBlocked.body.snapshot.links[0].thumbnail_url,'https://www.canva.com/design/qa/screen-token/screen');
+    const approvalCard=(await req('/bootstrap')).body.approvals.find(a=>a.id===roundBlocked.body.id);
+    assert.equal(approvalCard.snapshot.links[0].thumbnail_url,'https://www.canva.com/design/qa/screen-token/screen');
+    await pool.query("UPDATE approvals SET snapshot=jsonb_set(snapshot,'{links}',(SELECT coalesce(jsonb_agg(l - 'thumbnail_url'),'[]'::jsonb) FROM jsonb_array_elements(snapshot->'links') l)) WHERE id=$1",[roundBlocked.body.id]);
+    const enriched=(await req('/bootstrap')).body.approvals.find(a=>a.id===roundBlocked.body.id);
+    assert.equal(enriched.snapshot.links[0].thumbnail_url,'https://www.canva.com/design/qa/screen-token/screen');
     assert.equal(demandDetail.attachments.find(x=>x.id===teamLink.body.id).thumbnail_url,'https://www.canva.com/design/qa/team-token/screen');
    } finally { linkCoverFetch=previousFetch; }
   });

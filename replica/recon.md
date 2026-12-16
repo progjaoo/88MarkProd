@@ -100,3 +100,9 @@ Inventário completo, decisões e fases em [PLANO_PARIDADE_MAPA_FUNIL_2026-11-30
 
 - ensureAttachmentLinkSchema rodado na inicializacao da API Vercel para aplicar colunas 40/41 ausentes quando runMigrations=false.
 - Erro 500 ao inserir link Canva corrigido; miniatura /screen e capa em Blob seguem funcionando.
+
+### Miniatura Canva nas superficies de publicacao (16/12/2026)
+
+- Aprovacoes (internas, portal, publicas, editor de post e revisao de demanda) enriquecem links com thumbnail_url na leitura, inclusive snapshots antigos com files vazio.
+- Kanban/Meu Dia redirecionam a previa do anexo-link para a thumbnail Canva; calendario do portal usa thumbnailUrl minimo sem expor files/description a clientes sem area de aprovacoes.
+- Evidencias: UI/build/lint limpos e BrowserOS local com imagem 1024x1280 no Kanban e na revisao de demanda; branch separada para PR.

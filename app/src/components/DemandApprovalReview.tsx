@@ -76,8 +76,8 @@ export default function DemandApprovalReview({approval:initial,client,canManage,
     <section className="demand-review-material" aria-label="Conteúdo para aprovação">
      <h3>Conteúdo para aprovação</h3>
      <RichContent value={snapshots.description||'Sem descrição.'}/>
-     {snapshots.files?.length>0&&<div className="demand-review-attachments"><h3>Anexos</h3>
-      <ApprovalMedia files={snapshots.files} url={id=>'/attachments/'+id}/>
+     {(snapshots.files?.length>0||snapshots.links?.length>0)&&<div className="demand-review-attachments"><h3>Anexos</h3>
+      <ApprovalMedia files={snapshots.files} links={snapshots.links} url={id=>'/attachments/'+id}/>
      </div>}
     </section>
     {decided&&<section className="demand-review-response" data-tone={approval.status==='Aprovado'?'approved':approval.status==='Alterações'?'adjustment':'rejected'} aria-label="Resposta do cliente">

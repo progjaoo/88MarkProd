@@ -975,3 +975,11 @@ Não verificado: instalação em iPhone e Android reais, recorte do iPhone, logi
 - api/index.js agora executa ensureAttachmentLinkSchema() na inicializacao (checa schema_migrations versao 41 e aplica a migracao de forma idempotente com advisory lock) antes do app.
 - Rota de attachment-links e backfill do detalhe tratam falha ao salvar miniatura sem derrubar o link; fallback /screen do Canva continua preenchendo thumbnail_url.
 - Validacao: suite Docker 310 testes, 285 pass, 0 fail, 25 skipped; build/lint limpos.
+
+## Miniatura Canva nas superficies de publicacao (16/12/2026)
+
+- Snapshots de aprovacao antigos e novos passam a expor thumbnail_url dos links (inclusive Canva) na leitura via enrichApprovalLinks, sem reescrever o historico; a busca cobre id do anexo e URL, com fallback /screen persistido quando faltar.
+- Kanban/Meu Dia usam previewId de anexos de link com thumbnail_url e /api/attachments/:id?preview=1 redireciona para a miniatura; Demandas, aprovacoes internas/publicas/portal, editor de post e revisao de demanda renderizam a thumbnail do link.
+- Portal do Cliente: calendario recebe thumbnailUrl minimo derivado da primeira imagem do snapshot ou do link Canva, mantendo files/description fora quando o cliente so tem a area agenda; nova rota /api/portal/calendar/:id/thumbnail protege a miniatura de imagem por cliente e area.
+- Validacao: build e lint limpos; testes locais de apresentacao/UI 30 pass; BrowserOS local: card do Kanban carregou a miniatura via /api/attachments/:id?preview=1 (1024x1280) e a revisao de demanda exibiu a imagem do Canva.
+- Publicacao em branch separada feat/canva-thumbnail-surfaces para PR; sem deploy direto em producao.
