@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import api,{handleVercelRequest} from '../api/index.js';
-import cron from '../api/cron.js';
 
 function response(){return {headers:{},code:0,body:null,rawBody:null,setHeader(k,v){this.headers[k]=v;},writeHead(code,headers={}){this.code=code;Object.assign(this.headers,headers);return this;},end(body){this.rawBody=body;return this;},status(code){this.code=code;return this;},json(body){this.body=body;return this;}};}
 function dispatch(handler,req,res){return new Promise((resolve,reject)=>{const json=res.json.bind(res),end=res.end.bind(res);res.json=body=>{json(body);resolve();return res;};res.end=body=>{end(body);resolve();return res;};Promise.resolve(handler(req,res)).catch(reject);});}
@@ -26,13 +26,10 @@ test('Socket.IO da Function usa a rota da API e exige sessão',async()=>{
     assert.match(await denied.text(),/unauthorized/i);
   }finally{await new Promise(resolve=>server.close(resolve));}
 });
-test('cron exige segredo e não acessa banco para chamadas não autorizadas',async()=>{
-  const previous=process.env.CRON_SECRET;process.env.CRON_SECRET='scheduler-test-only';
-  try{for(const authorization of ['', 'Bearer invalid']){const res=response();await cron({method:'GET',headers:{authorization}},res);assert.equal(res.code,401);}}
-  finally{if(previous===undefined)delete process.env.CRON_SECRET;else process.env.CRON_SECRET=previous;}
-});
-test('cron autenticado recusa método de escrita',async()=>{
-  const previous=process.env.CRON_SECRET;process.env.CRON_SECRET='scheduler-test-only';
-  try{const res=response();await cron({method:'POST',headers:{authorization:'Bearer scheduler-test-only'}},res);assert.equal(res.code,405);}
-  finally{if(previous===undefined)delete process.env.CRON_SECRET;else process.env.CRON_SECRET=previous;}
+test('Vercel usa schedules nomeados e consumidores de fila, sem cron HTTP legado',async()=>{
+  const config=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'));
+  assert.equal(config.crons,undefined);
+  assert.equal(config.schedules['daily-maintenance'].topic,'daily-maintenance');
+  assert.equal(config.schedules['rules-check'].schedule,'*/15 * * * *');
+  assert.equal(config.functions['api/queues/social-publish.js'].experimentalTriggers[0].topic,'social-publish');
 });

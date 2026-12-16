@@ -1,5 +1,5 @@
 import {installContractSigning,installPublicContractSigning} from './contractSigning.js';
-import {reconcileRewardTime,closeRewardDay} from './rewards.js';
+import {reconcileRewardTime} from './rewards.js';
 import {installLabels} from './labels.js';
 import {installRewards} from './rewards.js';
 import {publicAgency} from './publicAgency.js';
@@ -26,7 +26,7 @@ import { authorize, getRecord, listRecords, saveRecord, removeRecord, clientDele
 import {normaliseTags} from '../shared/tags.js';
 import { approvalList, requestApproval, decideApproval, rotateApproval, latestApprovalPath, taskTimer, convertRecord, createShare, resolveShare,reviewShared, submitForm, runAutomations,decideProposal,activateContract } from './workflows.js';
 import {installPublicPortal,installInternalPortal} from './portal.js';
-import {installFinance,generateOpenEndedSeries} from './finance.js';
+import {installFinance} from './finance.js';
 import {installImports} from './imports.js';
 import {installVault} from './vault.js';
 import {installDrive,installDrivePublic} from './drive.js';
@@ -37,10 +37,11 @@ import {installAgenda,installAgendaPublic} from './agenda.js';
 import {installGoogleIntegration} from './googleIntegration.js';
 import {installAgencyDrive} from './agencyDrive.js';
 import {installSocialMeta,installSocialMetaPublic} from './socialMeta.js';
-import {installSocialInstagram,refreshInstagramTokens} from './socialInstagram.js';
-import {installSocialPublishing,installSocialPublishingPublic,runSocialPublications} from './socialPublishing.js';
+import {installSocialInstagram} from './socialInstagram.js';
+import {installSocialPublishing,installSocialPublishingPublic} from './socialPublishing.js';
 import {installSocialLibrary} from './socialLibrary.js';
-import {installSocialInsights,installSocialWebhooks,runSocialMetrics} from './socialInsights.js';
+import {installSocialInsights,installSocialWebhooks} from './socialInsights.js';
+import {queueSocialSchedule,syncSocialSchedules} from './socialSchedules.js';
 import {addComment,addMentions} from './comments.js';
 import {attachRealtime,emitToUsers} from './realtime.js';
 import {installTaskChecklists} from './taskChecklists.js';
@@ -346,7 +347,8 @@ export async function buildApp({runMigrations=true,fetchImpl=globalThis.fetch}={
     const input=z.object({version:z.number().int().positive(),confirmed:z.boolean().optional(),impactHash:z.string().regex(/^[a-f0-9]{64}$/).optional()}).parse(req.body||{});
     if(['tasks','socialPosts','clients'].includes(req.params.resource)&&input.confirmed!==true)fail(422,'Confirme explicitamente a exclusão para continuar.');
     if(req.params.resource==='clients'&&!input.impactHash)fail(422,'Recalcule o impacto e confirme a exclusão do cliente.');
-    const files=await transaction(db=>removeRecord(db,req.user,req.params.resource,req.params.id,input.version,{impactHash:input.impactHash}));
+    const files=await transaction(async db=>{if(req.params.resource==='socialPosts'){const targets=(await db.query('SELECT id FROM social_targets WHERE post_id=$1',[req.params.id])).rows;for(const target of targets)await queueSocialSchedule(db,target.id,'delete');}return removeRecord(db,req.user,req.params.resource,req.params.id,input.version,{impactHash:input.impactHash});});
+    if(req.params.resource==='socialPosts')await syncSocialSchedules();
     for(const name of files)await unlink(resolve(uploadDir,name)).catch(error=>console.error('Arquivo do registro excluído não foi apagado:',error.message));
     res.json({ok:true});
   });
@@ -695,8 +697,5 @@ if(process.argv[1] && pathToFileURL(resolve(process.argv[1])).href===import.meta
   const app=await buildApp();const port=Number(process.env.PORT||4000);
   const server=app.listen(port,'0.0.0.0',()=>console.log(`88MarkPro disponível na porta ${port}`));
   attachRealtime(server);
-  let runningRules=false;
-  const rulesInterval=setInterval(async()=>{if(runningRules)return;runningRules=true;try{const admin=(await pool.query("SELECT * FROM users WHERE active AND role='admin' ORDER BY created_at LIMIT 1")).rows[0];if(admin){for(const [name,job] of [['recompensas',()=>closeRewardDay()],['automações',()=>runAutomations(admin)],['cadências',()=>runCadences(admin)],['agenda',()=>generateOpenEndedSeries(admin)],['publicações sociais',()=>runSocialPublications()],['métricas sociais',()=>runSocialMetrics()],['acesso do Instagram',()=>refreshInstagramTokens()]])try{await job();}catch(error){console.error('Falha na execução de '+name+':',error.message);}}}catch(error){console.error('Falha na execução de regras:',error.message);}finally{runningRules=false;}},60000);
-  rulesInterval.unref();
-  for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{clearInterval(rulesInterval);server.close(()=>pool.end().then(()=>process.exit(0)));});
+  for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{server.close(()=>pool.end().then(()=>process.exit(0)));});
 }

@@ -6,7 +6,7 @@ Frontend React 19/TypeScript/Vite 8 em app/. API Node 24/Express 5 ESM em server
 
 Docker local: compose.yaml cria PostgreSQL 16 e Node servindo API e SPA na mesma origem. Volumes preservam banco e arquivos; Dockerfile compila em estágio separado e usa usuário não root.
 
-Vercel candidata: CDN serve app/dist; api/index.js inicializa Express sem listen nem migration. api/cron.js aciona jobs com token. Neon pooled atende runtime; conexão direta é reservada a migrations. Ver DEPLOY.md.
+Vercel: CDN serve app/dist; api/index.js inicializa Express sem listen nem migration. Vercel Schedules aciona os tópicos de manutenção e regras; Vercel Queues recebe publicações sociais únicas e entrega aos consumidores em api/queues/. Neon pooled atende runtime; conexão direta é reservada a migrations. A migration 42 precisa estar aplicada antes do primeiro deploy que use esse código. Ver DEPLOY.md.
 
 ```mermaid
 flowchart LR
@@ -15,8 +15,9 @@ flowchart LR
  A --> N[Neon PostgreSQL]
  A --> G[Google APIs]
  A --> E[Resend configurado]
- S[Scheduler autenticado] --> C[API cron]
- C --> N
+ S[Vercel Schedules] --> Q[Vercel Queues]
+ Q --> W[Consumers]
+ W --> N
  A -. pendente .-> O[Storage privado]
 ```
 

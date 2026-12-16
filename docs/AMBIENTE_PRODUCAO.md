@@ -10,7 +10,6 @@ Nunca use prefixo VITE_ para segredos: valores VITE_ podem ir para o navegador.
 | COOKIE_SECURE | true em HTTPS | Vercel |
 | VAULT_MASTER_KEY | 32 bytes em base64url; cofre | Vercel; backup seguro |
 | LINK_MASTER_KEY | 32 bytes em base64url; tokens/OAuth/links | Vercel; backup seguro |
-| CRON_SECRET | Segredo aleatório do agendador | Vercel e scheduler |
 | SETUP_TOKEN | Proteção temporária da criação inicial | Vercel e shell de bootstrap; remover depois |
 | BOOTSTRAP_NAME/AGENCY/EMAIL/PASSWORD | Dados do primeiro administrador | Apenas shell local para npm run admin:setup; nunca CI/build |
 | CORS_ALLOWED_ORIGINS | Origens adicionais exatas, separadas por vírgula | Opcional; vazio com mesmo domínio |

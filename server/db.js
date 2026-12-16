@@ -244,5 +244,16 @@ export async function migrate() {
       await db.query('ALTER TABLE attachments ADD COLUMN IF NOT EXISTS thumbnail_url text');
       await db.query('INSERT INTO schema_migrations(version) VALUES(41) ON CONFLICT DO NOTHING');
     }
+    if(!(await db.query('SELECT version FROM schema_migrations WHERE version=42')).rowCount) {
+      await db.query("ALTER TABLE social_targets ADD COLUMN IF NOT EXISTS schedule_id text, ADD COLUMN IF NOT EXISTS schedule_name text, ADD COLUMN IF NOT EXISTS schedule_namespace text, ADD COLUMN IF NOT EXISTS schedule_sync_state text NOT NULL DEFAULT 'none', ADD COLUMN IF NOT EXISTS schedule_error text NOT NULL DEFAULT ''");
+      await db.query(`CREATE TABLE IF NOT EXISTS social_schedule_outbox(
+        id uuid PRIMARY KEY,target_id uuid NOT NULL,schedule_name text NOT NULL,schedule_namespace text NOT NULL,
+        operation text NOT NULL CHECK(operation IN ('upsert','delete')),scheduled_at timestamptz,
+        attempts integer NOT NULL DEFAULT 0,last_error text NOT NULL DEFAULT '',
+        created_at timestamptz NOT NULL DEFAULT now(),updated_at timestamptz NOT NULL DEFAULT now(),UNIQUE(target_id)
+      )`);
+      await db.query('CREATE INDEX IF NOT EXISTS social_schedule_outbox_created_idx ON social_schedule_outbox(created_at)');
+      await db.query('INSERT INTO schema_migrations(version) VALUES(42) ON CONFLICT DO NOTHING');
+    }
   });
 }

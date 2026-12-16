@@ -29,6 +29,12 @@ async function credit(db,userId,rule,source,reason){
  const points=rule.dailyCap?Math.min(rule.points,Math.max(0,rule.dailyCap-used)):rule.points;if(!points)return;
  await db.query('INSERT INTO reward_ledger(id,user_id,points,reason,rule_id,source_key) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(source_key) DO NOTHING',[randomUUID(),userId,points,reason,rule.id,source+':'+rule.id]);
 }
+async function creditClosedDay(db,userId,rule,day,reason){
+ const prefix=`day:${day}:${userId}:`;
+ const used=Number((await db.query('SELECT COALESCE(sum(points),0) n FROM reward_ledger WHERE user_id=$1 AND rule_id=$2 AND source_key LIKE $3',[userId,rule.id,prefix+'%'])).rows[0].n);
+ const points=rule.dailyCap?Math.min(rule.points,Math.max(0,rule.dailyCap-used)):rule.points;if(!points)return;
+ await db.query('INSERT INTO reward_ledger(id,user_id,points,reason,rule_id,source_key) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(source_key) DO NOTHING',[randomUUID(),userId,points,reason,rule.id,prefix+rule.id]);
+}
 export async function awardChecks(db,actor,resource,row,old){
  if(!old)return;
  const before=resource==='tasks'?(old.data.checklists||[]).flatMap(l=>l.items):old.data.checkItems||[],after=resource==='tasks'?(row.data.checklists||[]).flatMap(l=>l.items):row.data.checkItems||[];
@@ -54,9 +60,9 @@ export async function reconcileRewardTime(db){
  }
 }
 export async function closeRewardDay(){return transaction(async db=>{
- await reconcileRewardTime(db);const {value}=await config(db);if(!value.enabled)return;const now=(await db.query("SELECT to_char(now() AT TIME ZONE 'America/Sao_Paulo','HH24:MI') clock,to_char(now() AT TIME ZONE 'America/Sao_Paulo','YYYY-MM-DD') AS reward_day")).rows[0];if(now.clock!=='23:59')return;
- const rules=value.rules.filter(r=>r.enabled&&r.event==='noOverdue');
- for(const r of rules){const users=(await db.query("SELECT id FROM users WHERE active AND role<>'viewer'")).rows;for(const u of users){const tasks=(await db.query("SELECT * FROM m_tasks WHERE owner_id=$1 AND ($2='' OR client_id::text=$2) AND ($3='' OR data->>'boardId'=$3) AND ($4='' OR data->>'priority'=$4)",[u.id,r.clientId,r.boardId,r.priority])).rows;const activity=tasks.some(t=>t.data.completedAt&&new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(t.data.completedAt))===now.reward_day||t.status==='Aberta'&&t.data.dueDate===now.reward_day);if(activity&&!tasks.some(t=>t.status==='Aberta'&&t.data.dueDate&&t.data.dueDate<now.reward_day))await credit(db,u.id,r,'day:'+now.reward_day+':'+u.id,r.title);}}
+ const {value}=await config(db);if(!value.enabled)return;const rules=value.rules.filter(r=>r.enabled&&r.event==='noOverdue');if(!rules.length)return;
+ await reconcileRewardTime(db);const now=(await db.query("SELECT to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date-1,'YYYY-MM-DD') AS reward_day")).rows[0];
+ for(const r of rules){const users=(await db.query("SELECT id FROM users WHERE active AND role<>'viewer'")).rows;for(const u of users){const tasks=(await db.query("SELECT * FROM m_tasks WHERE owner_id=$1 AND ($2='' OR client_id::text=$2) AND ($3='' OR data->>'boardId'=$3) AND ($4='' OR data->>'priority'=$4)",[u.id,r.clientId,r.boardId,r.priority])).rows;const activity=tasks.some(t=>t.data.completedAt&&new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(t.data.completedAt))===now.reward_day||t.status==='Aberta'&&t.data.dueDate===now.reward_day);if(activity&&!tasks.some(t=>t.status==='Aberta'&&t.data.dueDate&&t.data.dueDate<now.reward_day))await creditClosedDay(db,u.id,r,now.reward_day,r.title);}}
 });}
 export function installRewards(app){
  app.get('/api/rewards',async(req,res)=>{const admin=req.user.role==='admin',state=await config(pool),ledger=(await pool.query('SELECT * FROM reward_ledger '+(admin?'':'WHERE user_id=$1')+' ORDER BY created_at DESC LIMIT 1000',admin?[]:[req.user.id])).rows,redemptions=(await pool.query('SELECT * FROM reward_redemptions '+(admin?'':'WHERE user_id=$1')+' ORDER BY created_at DESC LIMIT 1000',admin?[]:[req.user.id])).rows;

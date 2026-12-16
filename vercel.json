@@ -4,13 +4,17 @@
   "installCommand": "npm ci && npm ci --include=dev --prefix app",
   "buildCommand": "npm run build",
   "outputDirectory": "app/dist",
-  "crons": [{"path": "/api/cron", "schedule": "*/15 * * * *"}],
+  "schedules": {
+    "daily-maintenance": {"schedule": "5 0 * * *", "timezone": "America/Sao_Paulo", "jitter": 1, "topic": "daily-maintenance"},
+    "rules-check": {"schedule": "*/15 * * * *", "timezone": "America/Sao_Paulo", "jitter": 1, "topic": "rules-check"}
+  },
   "functions": {
     "api/index.js": {"maxDuration": 60, "includeFiles": "server/**"},
-    "api/cron.js": {"maxDuration": 60, "includeFiles": "server/**"}
+    "api/queues/social-publish.js": {"maxDuration": 60, "includeFiles": "server/**", "experimentalTriggers": [{"type": "queue/v2beta", "topic": "social-publish"}]},
+    "api/queues/daily-maintenance.js": {"maxDuration": 60, "includeFiles": "server/**", "experimentalTriggers": [{"type": "queue/v2beta", "topic": "daily-maintenance"}]},
+    "api/queues/rules-check.js": {"maxDuration": 60, "includeFiles": "server/**", "experimentalTriggers": [{"type": "queue/v2beta", "topic": "rules-check"}]}
   },
   "routes": [
-    {"src": "/api/cron/?", "dest": "/api/cron.js"},
     {"src": "/api(?:/.*)?", "dest": "/api/index.js"},
     {"handle": "filesystem"},
     {"src": "/.*", "dest": "/index.html"}

@@ -1,6 +1,6 @@
 import {api,apiUrl} from './api';
 export type SocialAsset={id:string;clientId:string;name:string;mime:string;size:number;altText:string};
-export type SocialTarget={id:string;network:'Instagram'|'Facebook';accountId:string|null;accountName:string;status:string;scheduledAt:string|null;publishedAt:string|null;permalink:string;lastError:string;caption:string;kind:string;hasExternalId:boolean;unread:number};
+export type SocialTarget={id:string;network:'Instagram'|'Facebook';accountId:string|null;accountName:string;status:string;scheduledAt:string|null;publishedAt:string|null;permalink:string;lastError:string;scheduleSyncState?:'none'|'pending'|'active'|'error'|'delete_pending';caption:string;kind:string;hasExternalId:boolean;unread:number};
 export type SocialPost={id:string;title:string;status:string;version:number;clientId:string;clientTitle:string;caption:string;format:string;firstComment:string;collaborators:string[];scheduledAt:string|null;media:SocialAsset[];targets:SocialTarget[]};
 export const assetUrl=(id:string)=>apiUrl('/social/assets/'+id+'/file');
 export const statusTone=(status:string)=>status==='Publicado'?'ok':['Falhou','Resultado incerto'].includes(status)?'bad':status==='Cancelado'?'off':'wait';
