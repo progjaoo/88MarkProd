@@ -4,8 +4,10 @@ const apiBase=import.meta.env.VITE_API_BASE_URL || (['127.0.0.1','localhost'].in
 export const apiUrl=(path:string)=>apiBase+path;
 export async function api<T=any>(path:string, options:RequestInit={}):Promise<T>{
   if(options.body instanceof FormData){
-    const {uploadBody}=await import('./directUpload');
-    const prepared=await uploadBody(path,options.body,apiBase);
+    const {prepareFormData,uploadBody}=await import('./directUpload');
+    const form=await prepareFormData(path,options.body);
+    options={...options,body:form};
+    const prepared=await uploadBody(path,form,apiBase);
     if(prepared)options={...options,body:JSON.stringify(prepared),headers:{...options.headers,'Content-Type':'application/json','X-Direct-Upload':'1'}};
   }
   const multipart=options.body instanceof FormData;

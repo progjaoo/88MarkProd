@@ -41,9 +41,9 @@ export async function createApprovalRound(db,user,taskId,batch,options={}) {
       fail(422,'Este conteúdo não está disponível para este lote.');
     if(task.kind==='Post'&&user?.id) {
       const pending=await db.query("SELECT id,name,url,record_id FROM attachments WHERE resource='tasks' AND record_id=$1 AND url IS NOT NULL AND role='final' ORDER BY created_at,id",[taskId]);
-      for(const link of pending.rows.filter(link=>isCanvaLink(link.url))) await ensureLinkCover(db,user,link,{fetchImpl:options.fetchImpl||globalThis.fetch});
+      for(const link of pending.rows.filter(link=>isCanvaLink(link.url))) await ensureLinkCover(db,user,{...link,role:'final'},{fetchImpl:options.fetchImpl||globalThis.fetch});
     }
-    const files=(await db.query("SELECT id,name,role,source_attachment_id FROM attachments WHERE resource='tasks' AND record_id=$1 AND url IS NULL ORDER BY created_at,id",[taskId])).rows;
+    const files=(await db.query("SELECT a.id,a.name,a.role,a.source_attachment_id FROM attachments a LEFT JOIN attachments src ON src.id=a.source_attachment_id WHERE a.resource='tasks' AND a.record_id=$1 AND a.url IS NULL AND (a.source_attachment_id IS NULL OR src.role='final') ORDER BY a.created_at,a.id",[taskId])).rows;
     const finalFiles=files.filter(file=>file.role==='final');
     // Links de Arte pronta (http/https) também valem como peça a revisar e vão para o cliente na rodada.
     const finalLinks=(await db.query("SELECT id,name,url FROM attachments WHERE resource='tasks' AND record_id=$1 AND url IS NOT NULL AND role='final' ORDER BY created_at,id",[taskId])).rows.filter(link=>/^https?:\/\//i.test(link.url));

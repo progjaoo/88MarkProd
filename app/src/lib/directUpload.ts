@@ -1,5 +1,36 @@
 import {upload} from '@vercel/blob/client';
+import {isWebpConvertible,webpFileName} from '../../../shared/upload.js';
 let direct:Promise<boolean>|undefined;
+const MAX_IMAGE_SIDE=2048,WEBP_QUALITY=0.82;
+
+export async function toWebpFile(file:File):Promise<File>{
+ if(!isWebpConvertible(file.type))return file;
+ let bitmap:ImageBitmap;
+ try{bitmap=await createImageBitmap(file);}catch{return file;}
+ const scale=Math.min(1,MAX_IMAGE_SIDE/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const ctx=canvas.getContext('2d');
+ if(!ctx){bitmap.close();return file;}
+ ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+ const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/webp',WEBP_QUALITY));
+ if(!blob)return file;
+ return new File([blob],webpFileName(file.name),{type:'image/webp',lastModified:file.lastModified});
+}
+
+export async function prepareFormData(path:string,body:FormData):Promise<FormData>{
+ if(path.startsWith('/social/assets/'))return body;
+ let changed=false;
+ const next=new FormData();
+ for(const [field,value] of body.entries()){
+  if(value instanceof File&&isWebpConvertible(value.type)){
+   const converted=await toWebpFile(value);
+   if(converted!==value)changed=true;
+   next.append(field,converted,converted.name);
+  }else next.append(field,value);
+ }
+ return changed?next:body;
+}
+
 export async function uploadBody(path:string,body:FormData,base:string){
  if(!direct)direct=fetch(base+'/storage/config',{credentials:'include'}).then(r=>r.ok?r.json():{direct:false}).then(r=>!!r.direct).catch(()=>{direct=undefined;return false;});
  if(!await direct)return null;

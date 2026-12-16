@@ -51,7 +51,7 @@ import {installWorkspaceSettings} from './workspaceSettings.js';
 import {installTwoFactor,consumeFactor} from './twoFactor.js';
 import {installPasswordRecovery} from './passwordRecovery.js';
 import {installBlobStorage,removeStoredFile} from './blobStorage.js';
-import {ensureLinkCover,isCanvaLink} from './linkCover.js';
+import {ensureLinkCover,isCanvaLink,resolveCanvaThumbnailUrl} from './linkCover.js';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const uploadDir=resolve(process.env.UPLOAD_DIR||resolve(root,'uploads'));
@@ -286,7 +286,8 @@ export async function buildApp({runMigrations=true,fetchImpl=globalThis.fetch}={
       EXISTS(SELECT 1 FROM portal_accounts WHERE enabled AND client_id=ANY($1::uuid[])) AS portal,
       EXISTS(SELECT 1 FROM social_accounts WHERE status='Conectada' AND (expires_at IS NULL OR expires_at>now()) AND client_id=ANY($1::uuid[])) AS social,
       EXISTS(SELECT 1 FROM social_targets t JOIN m_social_posts p ON p.id=t.post_id WHERE t.status IN ('Agendado','Publicado') AND p.client_id=ANY($1::uuid[])) AS post`,[clientIds])).rows[0]:null;
-    res.json({records,settings:safeSettings,users,approvals,timeEntries,timeEntryHistory,timer,notifications,storageBytes:Number(storage.bytes),onboardingFacts});
+    const notificationPreferences=(await pool.query('SELECT preferences FROM notification_preferences WHERE user_id=$1',[req.user.id])).rows[0]?.preferences||{};
+    res.json({records,settings:safeSettings,users,approvals,timeEntries,timeEntryHistory,timer,notifications,notificationPreferences,storageBytes:Number(storage.bytes),onboardingFacts});
   });
   app.post('/api/contracts/templates/seed',async(req,res)=>{
     authorize(req.user,'contractTemplates',true);
@@ -357,7 +358,20 @@ export async function buildApp({runMigrations=true,fetchImpl=globalThis.fetch}={
   app.get('/api/records/:resource/:id/detail',async(req,res)=>{
     await getRecord(pool,req.user,req.params.resource,req.params.id);
     const comments=(await pool.query('SELECT c.*,u.name AS author FROM comments c JOIN users u ON u.id=c.user_id WHERE resource=$1 AND record_id=$2 ORDER BY created_at',[req.params.resource,req.params.id])).rows;
-    const attachments=(await pool.query('SELECT id,name,size,mime,created_at,role,url FROM attachments WHERE resource=$1 AND record_id=$2 ORDER BY created_at,id',[req.params.resource,req.params.id])).rows;
+    let attachments=(await pool.query('SELECT id,name,size,mime,created_at,role,url,source_attachment_id,thumbnail_url FROM attachments WHERE resource=$1 AND record_id=$2 ORDER BY created_at,id',[req.params.resource,req.params.id])).rows;
+    if(req.params.resource==='tasks'){
+      const pending=attachments.filter(a=>a.url&&isCanvaLink(a.url)&&!a.thumbnail_url&&!attachments.some(c=>c.source_attachment_id===a.id));
+      if(pending.length){
+        await Promise.all(pending.map(async link=>{
+          const coverId=await ensureLinkCover(pool,req.user,{...link,record_id:req.params.id,role:link.role||'team'},{fetchImpl}).catch(()=>null);
+          if(!coverId){
+            const thumbnailUrl=await resolveCanvaThumbnailUrl(link.url,{fetchImpl}).catch(()=> '');
+            if(thumbnailUrl)await pool.query('UPDATE attachments SET thumbnail_url=$2 WHERE id=$1 AND thumbnail_url IS NULL',[link.id,thumbnailUrl]);
+          }
+        }));
+        attachments=(await pool.query('SELECT id,name,size,mime,created_at,role,url,source_attachment_id,thumbnail_url FROM attachments WHERE resource=$1 AND record_id=$2 ORDER BY created_at,id',[req.params.resource,req.params.id])).rows;
+      }
+    }
     const responses=req.params.resource==='forms'?(await pool.query('SELECT * FROM form_responses WHERE form_id=$1 ORDER BY created_at DESC',[req.params.id])).rows:[];
     const history=(await pool.query('SELECT a.action,a.detail,a.created_at,u.name AS author FROM audit_log a LEFT JOIN users u ON u.id=a.user_id WHERE resource=$1 AND record_id=$2 ORDER BY a.created_at DESC LIMIT 100',[req.params.resource,req.params.id])).rows;
     const trackedSeconds=req.params.resource==='tasks'?Number((await pool.query('SELECT COALESCE(sum(seconds),0)::int AS total FROM time_entries WHERE task_id=$1',[req.params.id])).rows[0].total):undefined;
@@ -382,13 +396,17 @@ export async function buildApp({runMigrations=true,fetchImpl=globalThis.fetch}={
     const body=z.object({url:z.string().trim().max(2000).url().refine(v=>/^https?:\/\//i.test(v),'Use um link que comece com http:// ou https://.'),name:z.string().trim().max(250).optional(),role:z.enum(['final','team']).optional()}).strict().parse(req.body||{});
     const id=randomUUID();let name=body.name;if(!name){try{name=new URL(body.url).hostname;}catch{name='Link';}}
     await pool.query("INSERT INTO attachments(id,resource,record_id,user_id,name,filename,mime,size,role,url) VALUES($1,$2,$3,$4,$5,'','text/uri-list',0,$6,$7)",[id,req.params.resource,req.params.id,req.user.id,name.slice(0,250),body.role||'team',body.url]);
-    let coverId=null,coverWarning='';
-    if(req.params.resource==='tasks'&&(body.role||'team')==='final'&&isCanvaLink(body.url)){
-      coverId=await ensureLinkCover(pool,req.user,{id,name:name.slice(0,250),url:body.url,record_id:req.params.id},{fetchImpl}).catch(error=>{console.error('Não foi possível buscar a capa do link:',error.message);return null;});
-      if(!coverId)coverWarning='Link anexado, mas a capa do Canva não pôde ser importada. Use “Adicionar capa”.';
+    let coverId=null,coverWarning='',thumbnailUrl='',role=body.role||'team';
+    if(req.params.resource==='tasks'&&isCanvaLink(body.url)){
+      coverId=await ensureLinkCover(pool,req.user,{id,name:name.slice(0,250),url:body.url,record_id:req.params.id,role},{fetchImpl}).catch(error=>{console.error('Não foi possível buscar a capa do link:',error.message);return null;});
+      if(!coverId){
+        thumbnailUrl=await resolveCanvaThumbnailUrl(body.url,{fetchImpl}).catch(()=> '');
+        if(thumbnailUrl)await pool.query('UPDATE attachments SET thumbnail_url=$2 WHERE id=$1',[id,thumbnailUrl]);
+      }
+      if(!coverId&&(role==='final'||!thumbnailUrl))coverWarning=role==='final'?'Link anexado, mas a capa do Canva não pôde ser importada. Use “Adicionar capa”.':'Link anexado, mas não foi possível carregar a miniatura do Canva.';
     }
     await audit(pool,req.user,'attach_link',req.params.resource,req.params.id);
-    res.status(201).json({ok:true,id,coverId,coverWarning});
+    res.status(201).json({ok:true,id,coverId,coverWarning,thumbnailUrl});
   });
   app.get('/api/attachments/:id/image',async(req,res)=>{
     const file=(await pool.query('SELECT * FROM attachments WHERE id=$1',[uuid.parse(req.params.id)])).rows[0];

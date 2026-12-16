@@ -77,3 +77,10 @@ Inventário completo, decisões e fases em [PLANO_PARIDADE_MAPA_FUNIL_2026-11-30
 
 - Modal guarda origem do pointerdown; backdrop click so fecha se pointerdown e click ocorreram no backdrop.
 - BrowserOS local: arrastar selecao da descricao para fora mantem o modal aberto; clique real no backdrop fecha.
+
+### Miniaturas Canva, WebP, notificacao padrao e retorno da Agenda (16/12/2026)
+
+- Link Canva mostra miniatura da tela inicial na linha do link (capa em Blob ou thumbnail_url remoto /screen) em posts e demandas.
+- Imagens enviadas via api/FormData sao convertidas para WebP no navegador antes do upload direto ao Blob; excecao: assets de publicacao Instagram (JPEG/MP4).
+- Nova preferencia create.self_assign define usuario atual como responsavel padrao em novos posts/demandas/atividades e dispara notificacao.
+- Links da Agenda carregam state.from; Demands.close devolve para a Agenda.

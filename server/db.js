@@ -227,5 +227,9 @@ export async function migrate() {
         await db.query('ALTER TABLE attachments ADD CONSTRAINT attachments_source_attachment_id_fk FOREIGN KEY(source_attachment_id) REFERENCES attachments(id) ON DELETE CASCADE');
       await db.query('INSERT INTO schema_migrations(version) VALUES(40) ON CONFLICT DO NOTHING');
     }
+    if(!(await db.query('SELECT version FROM schema_migrations WHERE version=41')).rowCount) {
+      await db.query('ALTER TABLE attachments ADD COLUMN IF NOT EXISTS thumbnail_url text');
+      await db.query('INSERT INTO schema_migrations(version) VALUES(41) ON CONFLICT DO NOTHING');
+    }
   });
 }

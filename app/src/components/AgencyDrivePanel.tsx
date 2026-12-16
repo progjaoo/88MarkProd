@@ -2,6 +2,7 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import {AlertCircle,CheckCircle2,ChevronRight,ExternalLink,FileText,Folder,FolderPlus,Link2,RotateCcw,Search,Trash2,Upload,X} from 'lucide-react';
 import {Link} from 'react-router-dom';
 import {api,apiUrl,json,dateLabel,ApiError} from '../lib/api';
+import {toWebpFile} from '../lib/directUpload';
 import {useData} from '../lib/data';
 import {forgetDriveSources} from '../lib/googleDrive';
 import {ActionMenu} from './ReferenceUI';
@@ -15,7 +16,8 @@ const MAX=20*1024*1024;
 const size=(n:number|null)=>n==null?'—':n<1024*1024?`${Math.max(1,Math.round(n/1024))} KB`:`${(n/1024/1024).toFixed(1).replace('.',',')} MB`;
 
 // Envia direto ao Google pela sessão retomável; se o navegador bloquear (rede/CORS), arquivos de até 4 MB passam pelo servidor.
-async function sendToAgencyDrive(file:File,parentId:string){
+async function sendToAgencyDrive(original:File,parentId:string){
+ const file=await toWebpFile(original);
  const {url}=await api<{url:string}>('/agency-drive/upload-session',json('POST',{name:file.name.slice(0,250),mime:file.type||'application/octet-stream',size:file.size,parentId}));
  try{
   const response=await fetch(url,{method:'PUT',body:file,headers:{'Content-Type':file.type||'application/octet-stream'}});
