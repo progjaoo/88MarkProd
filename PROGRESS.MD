@@ -947,3 +947,10 @@ Não verificado: instalação em iPhone e Android reais, recorte do iPhone, logi
 
 - Modal compartilhado agora registra o alvo do pointerdown e so fecha no clique se o gesto comecar e terminar no backdrop; arrastar selecao de texto para fora do dialogo nao fecha mais a edicao.
 - Validacao: UI 23/23, build e lint limpos; BrowserOS local confirmou que arrastar selecao mantem o modal aberto e clicar no backdrop ainda fecha.
+
+## Miniaturas Canva, WebP no Blob, responsavel padrao e retorno da Agenda (16/12/2026)
+
+- Links Canva (canva.link) em posts/demandas/atividades agora exibem a tela inicial do design como miniatura na linha do link; capa baixada e guardada quando acessivel e fallback thumbnail_url (/screen) e preenchido tambem para links existentes ao abrir o detalhe.
+- Uploads de imagens passam por conversao para WebP (lado maximo 2048, qualidade 0.82) antes do envio direto ao Blob; rota de midias sociais Instagram mantida em JPEG/MP4.
+- Preferencia em Notificacoes -> Criacao: Sempre me incluir como responsavel em novos posts, demandas e atividades (ligada por padrao; cria notificacao de responsavel ao criar).
+- Agenda: links de demandas/outros registros preservam a origem via state.from; fechar o modal volta para a Agenda em vez de ficar em Demandas.

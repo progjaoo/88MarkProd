@@ -157,6 +157,42 @@ export async function resolveLinkCover(value,{fetchImpl=globalThis.fetch,timeout
  }catch{return null;}
 }
 
+export function canvaScreenUrl(value){
+ try{
+  const url=new URL(value);
+  if(!isAllowedCanvaHost(url.hostname)||!['http:','https:'].includes(url.protocol))return '';
+  const parts=url.pathname.split('/').filter(Boolean);
+  const design=parts.indexOf('design');
+  if(design>=0&&parts[design+1]&&parts[design+2])return `https://www.canva.com/design/${encodeURIComponent(parts[design+1])}/${encodeURIComponent(parts[design+2])}/screen`;
+  return '';
+ }catch{return '';}
+}
+
+export async function resolveCanvaThumbnailUrl(value,{fetchImpl=globalThis.fetch,timeoutMs=4000}={}){
+ if(!isCanvaLink(value)||typeof fetchImpl!=='function')return '';
+ const direct=canvaScreenUrl(value);
+ if(direct)return direct;
+ const deadline=Date.now()+timeoutMs;
+ let current=new URL(value).href;
+ try{
+  for(let hop=0;hop<=5;hop++){
+   if(!canFetch(current,deadline))break;
+   if(!isAllowedCanvaHost(new URL(current).hostname))return '';
+   const res=await fetchWithDeadline(fetchImpl,current,{redirect:'manual',headers:{'user-agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36','accept':'text/html,application/xhtml+xml,*/*;q=0.8'}},deadline);
+   if(REDIRECTS.has(res.status)){
+    const location=responseHeader(res,'location');
+    if(!location)return '';
+    current=new URL(location,current).href;
+    const screen=canvaScreenUrl(current);
+    if(screen)return screen;
+    continue;
+   }
+   break;
+  }
+  return canvaScreenUrl(current);
+ }catch{return '';}
+}
+
 export async function ensureLinkCover(db,user,link,{fetchImpl=fetch,providerUrl=process.env.LINK_COVER_ENDPOINT||''}={}){
  if(!link?.id||!link?.record_id||!isCanvaLink(link.url)||!user?.id)return null;
  const existing=await db.query("SELECT id FROM attachments WHERE resource='tasks' AND source_attachment_id=$1 LIMIT 1",[link.id]);
@@ -167,7 +203,8 @@ export async function ensureLinkCover(db,user,link,{fetchImpl=fetch,providerUrl=
  const id=randomUUID(),filename=randomUUID();
  try{
   await writeStoredFile(filename,cover.buffer,cover.mime);
-  await db.query("INSERT INTO attachments(id,resource,record_id,user_id,name,filename,mime,size,role,source_attachment_id) VALUES($1,'tasks',$2,$3,$4,$5,$6,$7,'final',$8)",[id,link.record_id,user.id,`Capa — ${link.name||'Canva'}`.slice(0,250),filename,cover.mime,cover.buffer.length,link.id]);
+  const role=link.role==='final'?'final':'team';
+  await db.query("INSERT INTO attachments(id,resource,record_id,user_id,name,filename,mime,size,role,source_attachment_id) VALUES($1,'tasks',$2,$3,$4,$5,$6,$7,$8,$9)",[id,link.record_id,user.id,`Capa — ${link.name||'Canva'}`.slice(0,250),filename,cover.mime,cover.buffer.length,role,link.id]);
   return id;
  }catch(error){
   await removeStoredFile(storedFilePath(filename)).catch(()=>{});

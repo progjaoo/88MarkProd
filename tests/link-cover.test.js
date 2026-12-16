@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {isCanvaLink,extractMetaImage,resolveLinkCover} from '../server/linkCover.js';
+import {isCanvaLink,extractMetaImage,resolveLinkCover,canvaScreenUrl,resolveCanvaThumbnailUrl} from '../server/linkCover.js';
 
 const png=new Uint8Array([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,1,2,3]);
 
@@ -45,4 +45,11 @@ test('provedor opcional de captura devolve imagem quando o fetch direto falha',a
  const cover=await resolveLinkCover('https://www.canva.com/design/abc/view',{fetchImpl,timeoutMs:3000,providerUrl:'https://preview.test/capture'});
  assert.equal(cover.mime,'image/png');
  assert.equal(cover.buffer.length,png.length);
+});
+
+test('resolve URL de tela do Canva para miniatura mesmo quando o fetch e bloqueado',async()=>{
+ assert.equal(canvaScreenUrl('https://www.canva.com/design/AAA/BBB/edit?x=1'),'https://www.canva.com/design/AAA/BBB/screen');
+ assert.equal(canvaScreenUrl('https://canva.link/curto'),'');
+ const fetchImpl=async(url)=>{if(url==='https://canva.link/x')return new Response(null,{status:301,headers:{location:'https://www.canva.com/design/ID/TOK/edit?utm=1'}});return new Response('blocked',{status:403,headers:{'content-type':'text/html'}});};
+ assert.equal(await resolveCanvaThumbnailUrl('https://canva.link/x',{fetchImpl}),'https://www.canva.com/design/ID/TOK/screen');
 });

@@ -7,7 +7,7 @@ import Modal from './Modal';
 import {SelectMenu} from './ReferenceUI';
 import './TaskAttachments.css';
 
-export type Attachment={id:string;name:string;size:number;mime?:string;role?:string|null;url?:string|null;created_at?:string};
+export type Attachment={id:string;name:string;size:number;mime?:string;role?:string|null;url?:string|null;created_at?:string;source_attachment_id?:string|null;thumbnail_url?:string|null};
 const imageMime=/^image\/(png|jpe?g|webp|gif)$/i,videoMime=/^video\/(mp4|webm)$/i;
 export const isImage=(file:Pick<Attachment,'mime'|'name'|'url'>)=>!file.url&&(file.mime?imageMime.test(file.mime):/\.(png|jpe?g|webp|gif)$/i.test(file.name));
 export const isVideo=(file:Pick<Attachment,'mime'|'name'|'url'>)=>!file.url&&(file.mime?videoMime.test(file.mime):/\.(mp4|webm)$/i.test(file.name));
@@ -21,7 +21,7 @@ export function MediaPreview({name,src,download,video,onClose}:{name:string;src:
 }
 
 // Linha do anexo: miniatura, nome (abre a prévia), dar nome, mover para outra demanda, baixar e remover.
-export default function TaskAttachmentRow({file,taskId,canEdit,disabled,onChanged,onError}:{file:Attachment;taskId:string;canEdit:boolean;disabled:boolean;onChanged:()=>Promise<void>;onError:(message:string)=>void}){
+export default function TaskAttachmentRow({file,taskId,canEdit,disabled,onChanged,onError,thumbnailSrc}:{file:Attachment;taskId:string;canEdit:boolean;disabled:boolean;onChanged:()=>Promise<void>;onError:(message:string)=>void;thumbnailSrc?:string}){
  const data=useData();
  const [preview,setPreview]=useState(false),[renaming,setRenaming]=useState<string|null>(null),[moving,setMoving]=useState(false),[target,setTarget]=useState(''),[busy,setBusy]=useState(false);
  const image=isImage(file),video=isVideo(file),locked=disabled||busy;
@@ -33,7 +33,7 @@ export default function TaskAttachmentRow({file,taskId,canEdit,disabled,onChange
  // Cópia para Clientes/<cliente>/<mês>/<demanda> no Drive da agência; o anexo continua na demanda.
  const copyToDrive=async()=>{setBusy(true);onError('');try{await api('/attachments/'+file.id+'/copy-to-drive',json('POST'));data.toast('Cópia salva no Drive da equipe.');}catch(e){onError((e as Error).message);}finally{setBusy(false);}};
  const remove=()=>void act(async()=>{await api('/attachments/'+file.id,json('DELETE'));data.toast('Anexo removido.');});
- const thumb=<span className="task-file-thumb" aria-hidden="true">{image?<img src={previewSrc(file.id)} alt="" loading="lazy" draggable={false} width={32} height={32}/>:file.url?<Link2 size={15}/>:video?<Film size={15}/>:<FileText size={15}/>}</span>;
+ const thumb=<span className="task-file-thumb" aria-hidden="true">{image?<img src={previewSrc(file.id)} alt="" loading="lazy" draggable={false} width={32} height={32}/>:file.url?(thumbnailSrc?<img src={thumbnailSrc} alt="" loading="lazy" draggable={false} width={32} height={32}/>:<Link2 size={15}/>):video?<Film size={15}/>:<FileText size={15}/>}</span>;
  const others=data.records.tasks.filter(t=>t.id!==taskId&&t.status!=='Arquivada');
  return <div className="task-file-row" data-kind={image?'image':video?'video':file.url?'link':'file'}>
   {renaming!==null?<div className="task-file-rename" role="group" aria-label={'Renomear '+file.name}>{thumb}<input autoFocus aria-label={'Novo nome de '+file.name} maxLength={250} value={renaming} disabled={locked} onChange={e=>setRenaming(e.target.value)} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setRenaming(null);}else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();void saveName();}}}/><button type="button" className="btn primary" disabled={locked||!renaming.trim()} onClick={()=>void saveName()}>Salvar</button><button type="button" className="btn" disabled={locked} onClick={()=>setRenaming(null)}>Cancelar</button></div>

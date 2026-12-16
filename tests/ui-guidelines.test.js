@@ -299,3 +299,20 @@ sourceTest('modal so fecha por clique iniciado no backdrop, nao ao soltar seleca
   assert.match(modal, /backdropDown\.current=e\.target===e\.currentTarget/, 'Modal nao compara origem do pointerdown com o backdrop');
   assert.match(modal, /onBackdrop&&started/, 'Modal ainda fecha ao soltar selecao fora do dialogo');
 });
+
+sourceTest('links do Canva tem miniatura, Agenda preserva origem e uploads viram webp', async () => {
+  const row = await readFile(new URL('app/src/components/TaskAttachmentRow.tsx', root), 'utf8');
+  assert.match(row, /thumbnailSrc/, 'linha de link sem suporte a miniatura');
+  assert.match(row, /file\.url\?\(thumbnailSrc\?<img/, 'link nao renderiza imagem de miniatura');
+  const editor = await readFile(new URL('app/src/components/TaskEditor.tsx', root), 'utf8');
+  assert.match(editor, /source_attachment_id/, 'TaskEditor nao agrupa capa derivada do link');
+  assert.match(editor, /thumbnailSrc=/, 'TaskEditor nao passa miniatura ao link');
+  const agenda = await readFile(new URL('app/src/pages/Agenda.tsx', root), 'utf8');
+  assert.match(agenda, /state=\{returnState\}/, 'Link da Agenda nao preserva origem');
+  assert.match(agenda, /state:returnState/, 'navegacao da Agenda nao preserva origem');
+  const api = await readFile(new URL('app/src/lib/api.ts', root), 'utf8');
+  assert.match(api, /prepareFormData/, 'api nao prepara imagens antes do upload');
+  const upload = await readFile(new URL('app/src/lib/directUpload.ts', root), 'utf8');
+  assert.match(upload, /prepareFormData/, 'directUpload sem preparo de FormData');
+  assert.match(upload, /toBlob\(resolve,'image\/webp'/, 'upload nao converte para webp');
+});

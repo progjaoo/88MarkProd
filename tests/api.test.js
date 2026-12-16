@@ -1041,12 +1041,42 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
     assert.equal(publicView.body.snapshot.description,undefined);
     assert.equal(publicView.body.snapshot.caption,'Legenda publica do post');
     const failed=await create('tasks',{title:'Post capa bloqueada',status:'Aberta',kind:'Post',clientId:client.id,boardId:board.id,column:'A fazer'});
-    linkCoverFetch=async()=>new Response('blocked',{status:403,headers:{'content-type':'text/html'}});
+    linkCoverFetch=async(url)=>{
+     if(url==='https://canva.link/blocked')return new Response(null,{status:301,headers:{location:'https://www.canva.com/design/qa/screen-token/edit'}});
+     if(url==='https://canva.link/blocked-team')return new Response(null,{status:301,headers:{location:'https://www.canva.com/design/qa/team-token/edit'}});
+     return new Response('blocked',{status:403,headers:{'content-type':'text/html'}});
+    };
     const blocked=await req('/records/tasks/'+failed.id+'/attachment-links','POST',{url:'https://canva.link/blocked',role:'final'});
     assert.equal(blocked.status,201,JSON.stringify(blocked.body));
     assert.equal(blocked.body.coverId,null);
+    assert.equal(blocked.body.thumbnailUrl,'https://www.canva.com/design/qa/screen-token/screen');
     assert.match(blocked.body.coverWarning,/capa do Canva/);
+    const blockedDetail=(await req('/records/tasks/'+failed.id+'/detail')).body;
+    assert.equal(blockedDetail.attachments.find(x=>x.id===blocked.body.id).thumbnail_url,'https://www.canva.com/design/qa/screen-token/screen');
+    const demand=await create('tasks',{title:'Demanda com link Canva',status:'Aberta',kind:'Demanda',clientId:client.id,boardId:board.id,column:'A fazer'});
+    const teamLink=await req('/records/tasks/'+demand.id+'/attachment-links','POST',{url:'https://canva.link/blocked-team',role:'team'});
+    assert.equal(teamLink.status,201,JSON.stringify(teamLink.body));
+    assert.equal(teamLink.body.coverId,null);
+    assert.equal(teamLink.body.thumbnailUrl,'https://www.canva.com/design/qa/team-token/screen');
+    assert.equal(teamLink.body.coverWarning,'');
+    const demandDetail=(await req('/records/tasks/'+demand.id+'/detail')).body;
+    assert.equal(demandDetail.attachments.find(x=>x.id===teamLink.body.id).thumbnail_url,'https://www.canva.com/design/qa/team-token/screen');
    } finally { linkCoverFetch=previousFetch; }
+  });
+  await t.test('criacao inclui usuario como responsavel e notifica por padrao',async()=>{
+   const me=(await req('/auth/me')).body;
+   assert.equal((await req('/notifications/preferences','PUT',{'create.self_assign':true})).status,200);
+   const title='Demanda self assign QA';
+   const created=await create('tasks',{title,status:'Aberta',kind:'Demanda',clientId:client.id,boardId:board.id,column:'A fazer'});
+   assert.equal(created.ownerId,me.id);
+   const notices=(await req('/bootstrap')).body.notifications.filter(n=>n.title.endsWith(': '+title));
+   assert.equal(notices.length,1);
+   assert.equal((await req('/notifications/preferences','PUT',{'create.self_assign':false})).status,200);
+   const createdOff=await create('tasks',{title:title+' off',status:'Aberta',kind:'Demanda',clientId:client.id,boardId:board.id,column:'A fazer'});
+   assert.ok(!createdOff.ownerId);
+   const noticesOff=(await req('/bootstrap')).body.notifications.filter(n=>n.title.endsWith(': '+title+' off'));
+   assert.equal(noticesOff.length,0);
+   assert.equal((await req('/notifications/preferences','PUT',{'create.self_assign':true})).status,200);
   });
  await t.test('decisões concorrentes têm somente um vencedor',async()=>{
   const tsk=await create('tasks',{title:'Revisão concorrente',status:'Aberta',kind:'Demanda',boardId:board.id,column:'A fazer'});const approval=await req('/tasks/'+tsk.id+'/approval','POST');
