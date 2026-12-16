@@ -13,6 +13,7 @@ import {clientScope} from '../shared/permissions.js';
 import {planDelivery,maxMedia} from '../shared/socialRules.js';
 import {removeStoredFile} from './blobStorage.js';
 import {GraphError,graphGet,graphPost,accountConfig,socialConfigured,openMetaPageToken} from './socialMeta.js';
+import {queueSocialSchedule,syncSocialSchedules} from './socialSchedules.js';
 
 const accepted={'image/jpeg':10,'image/png':10,'video/mp4':20};
 const leaseFree="(t.locked_at IS NULL OR t.locked_at<now()-interval '3 minutes')";
@@ -44,7 +45,7 @@ async function loadTarget(db,user,id,lock=false){
 }
 
 const publicTarget=t=>({id:t.id,network:t.network,accountId:t.account_id,accountName:t.account_username?'@'+t.account_username:t.account_name||t.snapshot?.accountName||'Conta desconectada',
- status:t.status,scheduledAt:t.scheduled_at,publishedAt:t.published_at,permalink:t.permalink||'',lastError:t.last_error||'',caption:t.snapshot?.caption||'',kind:t.snapshot?.kind||'',hasExternalId:Boolean(t.provider_id),unread:Number(t.unread||0)});
+ status:t.status,scheduledAt:t.scheduled_at,publishedAt:t.published_at,permalink:t.permalink||'',lastError:t.last_error||t.schedule_error||'',scheduleSyncState:t.schedule_sync_state||'none',caption:t.snapshot?.caption||'',kind:t.snapshot?.kind||'',hasExternalId:Boolean(t.provider_id),unread:Number(t.unread||0)});
 async function listPosts(user,{clientId=null,postId=null}={}){
  const posts=(await pool.query(`SELECT p.*,c.title AS client_title FROM m_social_posts p LEFT JOIN m_clients c ON c.id=p.client_id
   WHERE EXISTS(SELECT 1 FROM social_targets t WHERE t.post_id=p.id) AND ($1::uuid IS NULL OR p.client_id=$1) AND ($2::uuid IS NULL OR p.id=$2) AND ($3::uuid[] IS NULL OR p.client_id=ANY($3::uuid[]))
@@ -120,9 +121,9 @@ async function prepareFacebook(c,token,account,s,work){
 }
 
 /** Processa um destino. Devolve null se outra execução já o pegou; "Em processamento" quando a Meta ainda prepara a mídia. */
-export async function processTarget(id){
+export async function processTarget(id,{scheduledAt=null}={}){
  const claim=(await pool.query(`UPDATE social_targets t SET status='Em processamento',locked_at=now(),attempts=attempts+1,started_at=COALESCE(started_at,now()),updated_at=now()
-  WHERE id=$1 AND (t.status='Agendado' OR (t.status='Em processamento' AND ${leaseFree})) RETURNING *`,[id])).rows[0];
+  WHERE id=$1 AND (($2::timestamptz IS NOT NULL AND t.status='Agendado' AND t.scheduled_at=$2) OR ($2::timestamptz IS NULL AND (t.status='Agendado' OR (t.status='Em processamento' AND ${leaseFree})))) RETURNING *`,[id,scheduledAt])).rows[0];
  if(!claim)return null;
  const finish=async fields=>{const row=await setTarget(id,{locked_at:null,...fields});await updateParentPost(pool,claim.post_id);return row;};
  // Retomada depois de uma interrupção com o pedido de publicar já enviado: ninguém repete.
@@ -145,7 +146,7 @@ export async function processTarget(id){
   await expired(error);
   // Preparar ainda não publica nada: falha passageira volta para a fila.
   const transient=error instanceof GraphError&&!refused(error)&&(error.status>=500||error.uncertain||[1,2].includes(error.code));
-  if(transient&&claim.attempts<5)return setTarget(id,{work,locked_at:null,last_error:'A Meta não respondeu. Nova tentativa em instantes.'});
+  if(transient&&claim.attempts<5){await setTarget(id,{status:scheduledAt?'Agendado':'Em processamento',work,locked_at:null,last_error:'A Meta não respondeu. Nova tentativa em instantes.'});if(scheduledAt)throw error;return;}
   return failed(cleanError(error));
  }
  // Daqui em diante o pedido pode ter efeito: a marca é gravada antes de ele sair.
@@ -167,6 +168,8 @@ export async function processTarget(id){
  if(s.firstComment&&s.kind!=='STORIES')try{await graphPost(c,'/'+published+'/comments',{message:s.firstComment},token);}catch{note='Publicado, mas o primeiro comentário não entrou.';}
  return finish({status:'Publicado',step:'',last_error:note,provider_id:published,permalink,published_at:new Date()});
 }
+
+export async function processScheduledTarget(id,scheduledAt){return processTarget(id,{scheduledAt});}
 
 /** Passagem do agendador: destinos no horário e os que aguardam a Meta. Cada destino tem a própria trava. */
 export async function runSocialPublications({limit=10,budgetMs=40000}={}){
@@ -291,17 +294,19 @@ export function installSocialPublishing(app,{uploadDir}){
    const id=post?.id||randomUUID();
    if(post)await db.query("UPDATE m_social_posts SET title=$2,status='Pronto para conexão',client_id=$3,data=data||$4::jsonb,version=version+1,updated_at=now() WHERE id=$1",[id,title,input.clientId,JSON.stringify(data)]);
    else await db.query("INSERT INTO m_social_posts(id,title,status,data,client_id,owner_id,created_by) VALUES($1,$2,'Pronto para conexão',$3,$4,$5,$5)",[id,title,JSON.stringify(data),input.clientId,req.user.id]);
-   await db.query("UPDATE social_targets SET status='Cancelado',updated_at=now() WHERE post_id=$1 AND status IN ('Agendado','Falhou') AND (account_id IS NULL OR NOT account_id=ANY($2::uuid[]))",[id,accountIds]);
+   const removed=(await db.query("UPDATE social_targets SET status='Cancelado',updated_at=now() WHERE post_id=$1 AND status IN ('Agendado','Falhou') AND (account_id IS NULL OR NOT account_id=ANY($2::uuid[])) RETURNING id",[id,accountIds])).rows;
+   for(const t of removed)await queueSocialSchedule(db,t.id,'delete');
    const out=[];
    for(const {account,snapshot} of plans){
     const old=existing.find(t=>t.account_id===account.id);
-    if(old){await db.query(`UPDATE social_targets SET status='Agendado',scheduled_at=$2,snapshot=$3,${reset},version=version+1,updated_at=now() WHERE id=$1`,[old.id,at,JSON.stringify(snapshot)]);out.push(old.id);}
-    else{const targetId=randomUUID();await db.query("INSERT INTO social_targets(id,post_id,network,account_id,status,scheduled_at,snapshot,version) VALUES($1,$2,$3,$4,'Agendado',$5,$6,1)",[targetId,id,account.network,account.id,at,JSON.stringify(snapshot)]);out.push(targetId);}
+    if(old){await db.query(`UPDATE social_targets SET status='Agendado',scheduled_at=$2,snapshot=$3,${reset},version=version+1,updated_at=now() WHERE id=$1`,[old.id,at,JSON.stringify(snapshot)]);await queueSocialSchedule(db,old.id,input.scheduledAt?'upsert':'delete');out.push(old.id);}
+    else{const targetId=randomUUID();await db.query("INSERT INTO social_targets(id,post_id,network,account_id,status,scheduled_at,snapshot,version) VALUES($1,$2,$3,$4,'Agendado',$5,$6,1)",[targetId,id,account.network,account.id,at,JSON.stringify(snapshot)]);if(input.scheduledAt)await queueSocialSchedule(db,targetId,'upsert');out.push(targetId);}
    }
    await updateParentPost(db,id);
    await audit(db,req.user,input.scheduledAt?'scheduled':'publish_now','socialPosts',id,{clientId:input.clientId,networks,scheduledAt:at.toISOString()});
    return {postId:id,targetIds:out};
   });
+  await syncSocialSchedules();
   if(!input.scheduledAt)for(const id of targetIds)await processTarget(id);
   res.status(input.postId?200:201).json(await onePost(req.user,postId));
  });
@@ -316,9 +321,11 @@ export function installSocialPublishing(app,{uploadDir}){
    if(!target.account_id)fail(422,'A conta deste destino foi desconectada.');
    // O horário planejado fica registrado; a entrega efetiva vai em published_at.
    await db.query(`UPDATE social_targets SET status='Agendado',${reset},updated_at=now() WHERE id=$1`,[target.id]);
+   await queueSocialSchedule(db,target.id,'delete');
    await audit(db,req.user,'publish_now','socialPosts',target.post_id,{network:target.network});
    return target;
   });
+  await syncSocialSchedules();
   if(!await processTarget(row.id))fail(409,'Este destino já está sendo processado.');
   res.json(await onePost(req.user,row.post_id));
  });
@@ -328,10 +335,13 @@ export function installSocialPublishing(app,{uploadDir}){
    const target=await loadTarget(db,req.user,req.params.id,true);
    if(!statuses.includes(target.status))fail(409,message);
    const detail=await apply(db,target,req);
+   if(path==='cancel')await queueSocialSchedule(db,target.id,'delete');
+   if(path==='reschedule')await queueSocialSchedule(db,target.id,'upsert');
    await updateParentPost(db,target.post_id);
    await audit(db,req.user,action,'socialPosts',target.post_id,{network:target.network,...detail});
    return target.post_id;
   });
+  if(path==='cancel'||path==='reschedule')await syncSocialSchedules();
   res.json(await onePost(req.user,postId));
  });
  change('cancel',['Agendado','Falhou'],'A entrega já começou ou foi publicada.','cancel_target',async(db,t)=>{await db.query(`UPDATE social_targets SET status='Cancelado',${reset},updated_at=now() WHERE id=$1`,[t.id]);});

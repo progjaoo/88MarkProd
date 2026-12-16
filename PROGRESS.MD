@@ -976,10 +976,26 @@ Não verificado: instalação em iPhone e Android reais, recorte do iPhone, logi
 - Rota de attachment-links e backfill do detalhe tratam falha ao salvar miniatura sem derrubar o link; fallback /screen do Canva continua preenchendo thumbnail_url.
 - Validacao: suite Docker 310 testes, 285 pass, 0 fail, 25 skipped; build/lint limpos.
 
+## Schedules e filas para publicacoes sociais (16/12/2026)
+
+- Implementacao local do plano Vercel Schedules/Queues: schedules unicas por destino social, sincronizacao transacional via outbox, create/update/delete idempotentes, consumidor protegido por claim condicional em status + scheduled_at, retry de falha transitoria antes do envio e descarte de mensagens canceladas, antigas ou duplicadas.
+- Removidos o cron HTTP de 15 minutos e o loop local de 60 segundos. Vercel Schedules estaticas acionam manutencao diaria e verificacao de regras a cada 15 minutos (jitter de 1 minuto no plano Pro); publicacoes agendadas usam o topico social-publish. Metricas recorrentes foram retiradas.
+- Migration 42 adiciona metadados e outbox de schedules. Executada somente no Postgres descartavel da suite; NAO foi aplicada no Neon de producao. Nao houve configuracao na Vercel, publicacao em rede, commit, push, PR ou deploy.
+- Validacao local: build passou; npm run check:package passou; suite completa passou com 309 testes, 309 aprovados, 0 falhas, em Postgres descartavel. Testes incluem horario desatualizado e cancelamento antes do consumo. Container descartavel foi parado e removido.
+- Limitacao de custo: a Schedule de regras permanece estatica e pode acordar o Neon ate 96 vezes por dia mesmo sem regra elegivel. Early return reduz consultas de rotina, mas nao impede a invocacao; schedules dinamicas por proximo vencimento sao necessarias para evitar esses despertares sem trabalho. Manutencao adiciona uma execucao diaria e cada post uma por destino, mais retries.
+- Teste visual BrowserOS Neo e verificacao com vercel dev nao realizados nesta sessao. Funcionalidade permanece local ate aplicar migration 42 e publicar o codigo apos decisao especifica do titular.
+
+### Atualizacao da validacao do lote (16/12/2026)
+
+- Build mais recente passou. Teste integrado de API: 161 aprovados e 1 falha de subteste (Canva/link, linha 1080 em tests/api.test.js), fora do fluxo de schedules; os cenarios do social scheduling passaram. O teste da API soma ainda uma falha do grupo pai pelo subteste Canva.
+- npm run check:package foi bloqueado pela pasta local uploads/, que contem arquivos existentes/runtime. Mantida intacta; nao foi removida.
+- BrowserOS Neo abriu o formulario local /app/social/novo e confirmou visualmente campos de cliente, formato, data e horario. Nenhuma publicacao foi enviada. Nao foi possivel confirmar despacho automatico de fila via vercel dev nesta rodada.
+- Durante a revisao apareceram alteracoes concorrentes em arquivos do portal/aprovacao e UI, fora do escopo dos schedules; foram preservadas sem edicao.
+
 ## Miniatura Canva nas superficies de publicacao (16/12/2026)
 
 - Snapshots de aprovacao antigos e novos passam a expor thumbnail_url dos links (inclusive Canva) na leitura via enrichApprovalLinks, sem reescrever o historico; a busca cobre id do anexo e URL, com fallback /screen persistido quando faltar.
 - Kanban/Meu Dia usam previewId de anexos de link com thumbnail_url e /api/attachments/:id?preview=1 redireciona para a miniatura; Demandas, aprovacoes internas/publicas/portal, editor de post e revisao de demanda renderizam a thumbnail do link.
 - Portal do Cliente: calendario recebe thumbnailUrl minimo derivado da primeira imagem do snapshot ou do link Canva, mantendo files/description fora quando o cliente so tem a area agenda; nova rota /api/portal/calendar/:id/thumbnail protege a miniatura de imagem por cliente e area.
-- Validacao: build e lint limpos; testes locais de apresentacao/UI 30 pass; BrowserOS local: card do Kanban carregou a miniatura via /api/attachments/:id?preview=1 (1024x1280) e a revisao de demanda exibiu a imagem do Canva.
-- Publicacao em branch separada feat/canva-thumbnail-surfaces para PR; sem deploy direto em producao.
+- Validacao: build e lint limpos; testes locais de apresentacao/UI 30 pass; tests/api.test.js 163 pass no Docker; suite completa 311 testes, 284 pass, 1 fail (tests/deployment.test.js do lote concorrente de Schedules procura /app/vercel.json no container), 26 skipped. BrowserOS local: card do Kanban carregou a miniatura via /api/attachments/:id?preview=1 (1024x1280) e a revisao de demanda exibiu a imagem do Canva.
+- Nenhum commit, push ou deploy realizado; alteracoes concorrentes de Schedules no working tree foram preservadas.

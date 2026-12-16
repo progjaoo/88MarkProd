@@ -8,8 +8,18 @@ import {createHmac,randomBytes,randomUUID} from 'node:crypto';
 import {pool,transaction} from '../server/db.js';
 import {buildApp} from '../server/index.js';
 import {verifyPassword} from '../server/security.js';
+import {SchedulesApiError} from '@vercel/schedules';
+import {processScheduledTarget} from '../server/socialPublishing.js';
+import {setSchedulesClientForTests} from '../server/socialSchedules.js';
 
 if(!process.env.DATABASE_URL || !new URL(process.env.DATABASE_URL).pathname.endsWith('_test'))throw new Error('Os testes exigem um banco exclusivo com nome terminado em _test.');
+const scheduleMock=new Map(),scheduleCalls=[];
+setSchedulesClientForTests({
+ async create(spec){scheduleCalls.push(['create',spec]);const key=spec.namespace+'/'+spec.name;if(scheduleMock.has(key))throw new SchedulesApiError(409,'Já existe',{code:'schedule_already_exists'});const row={...spec,scheduleId:'test-'+spec.name};scheduleMock.set(key,row);return row;},
+ async get({name,namespace}){const row=scheduleMock.get(namespace+'/'+name);if(!row)throw new SchedulesApiError(404,'Não existe',{code:'not_found'});return row;},
+ async update(spec){scheduleCalls.push(['update',spec]);const key=spec.namespace+'/'+spec.name;const row={...scheduleMock.get(key),...spec};scheduleMock.set(key,row);return row;},
+ async delete({name,namespace}){scheduleCalls.push(['delete',name]);const key=namespace+'/'+name;if(!scheduleMock.delete(key))throw new SchedulesApiError(404,'Não existe',{code:'not_found'});}
+});
 process.env.CORS_ALLOWED_ORIGINS='http://127.0.0.1:56252';
 await pool.query('DROP SCHEMA public CASCADE');await pool.query('CREATE SCHEMA public');
 let linkCoverFetch=globalThis.fetch;const app=await buildApp({fetchImpl:(...args)=>linkCoverFetch(...args)});const server=app.listen(0,'0.0.0.0');await new Promise(resolve=>server.once('listening',resolve));
@@ -48,8 +58,8 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
  });
  await t.test('configuração inicial não pode ser repetida',async()=>assert.equal((await req('/auth/setup','POST',{name:'Outra pessoa',agency:'Outra agência',email:'other@example.test',password:'Teste-Local-12345'})).status,409));
  await t.test('agendador conclui rotinas sem colidir com a trava de automações',{timeout:10000},async()=>{
-  const {runScheduledJobs}=await import('../server/scheduledJobs.js');
-  const result=await runScheduledJobs();assert.deepEqual(result.errors,[]);
+  const {runRulesCheck}=await import('../server/scheduledJobs.js');
+  const result=await runRulesCheck();assert.deepEqual(result.errors,[]);
   assert.ok(result.completed.includes('automations'));
  });
  await t.test('senha incorreta e e-mail arbitrário não autenticam',async()=>{assert.equal((await req('/auth/login','POST',{email:'admin@example.test',password:'errada'},'bad')).status,401);assert.equal((await req('/auth/login','POST',{email:'unknown@example.test',password:'1234'},'bad')).status,401);});
@@ -349,6 +359,7 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
    // Agendar nas duas redes; a Página recebe só texto e imagem depois da hora.
    const made=await post({media,accountIds:[ig,fb],captions:{[fb]:'Legenda só da Página'},firstComment:'Primeiro comentário',collaborators:['@parceiro.qa']});
    assert.equal(made.status,201,JSON.stringify(made.body));assert.equal(made.body.targets.length,2);assert.ok(made.body.targets.every(x=>x.status==='Agendado'));assert.ok(!JSON.stringify(made.body).includes('TOKEN'));
+   assert.equal(scheduleCalls.filter(([kind])=>kind==='create').length,2);assert.equal(scheduleCalls[0][1].timezone,'America/Sao_Paulo');assert.equal(scheduleCalls[0][1].target.topic,'social-publish');
    calls=[];await runSocialPublications();assert.equal(calls.length,0);
    const record=(await req('/records/socialPosts')).body.find(p=>p.id===made.body.id);
    assert.equal((await req('/records/socialPosts/'+record.id,'PUT',{...edit('socialPosts',record,{}),status:'Cancelado'})).status,409);
@@ -360,9 +371,14 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
     assert.equal((await pool.query('SELECT id FROM social_targets WHERE post_id=$1',[queued.body.id])).rowCount,0);
    // Salvar alterações antes do envio atualiza o que será publicado.
    const edited=await post({postId:made.body.id,version:made.body.version,media,accountIds:[ig,fb],caption:'Legenda nova',captions:{[fb]:'Legenda só da Página'},firstComment:'Primeiro comentário',collaborators:['parceiro.qa']});
-   assert.equal(edited.status,200,JSON.stringify(edited.body));assert.equal(edited.body.targets.length,2);
+   assert.equal(edited.status,200,JSON.stringify(edited.body));assert.equal(edited.body.targets.length,2);assert.ok(scheduleCalls.some(([kind])=>kind==='update'));
    assert.equal((await post({postId:made.body.id,version:made.body.version,media})).status,409);
    const igT=target(edited.body,'Instagram'),fbT=target(edited.body,'Facebook');
+   assert.equal(await processScheduledTarget(igT.id,new Date(Date.now()+2*60*60*1000).toISOString()),null,'payload de horário desatualizado é descartado');
+   const cancelledResponse=await post({caption:'Agendamento cancelado QA',media});assert.equal(cancelledResponse.status,201,JSON.stringify(cancelledResponse.body));
+   const cancelled=cancelledResponse.body,cancelledTarget=target(cancelled,'Instagram');
+   assert.equal((await req('/social/targets/'+cancelledTarget.id+'/cancel','POST',{})).status,200);
+   calls=[];assert.equal(await processScheduledTarget(cancelledTarget.id,cancelledTarget.scheduledAt),null,'entrega após cancelamento não publica');assert.equal(calls.length,0);
    // Envio do Instagram: contêiner, estado, publicação, link e primeiro comentário; o outro destino continua agendado.
    await makeDue(igT.id);calls=[];await runSocialPublications();
    const container=calls.find(c=>c.path==='/17841/media');
@@ -810,7 +826,7 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
   const decided=(await req('/records/tasks')).body.find(x=>x.id===post.id);assert.equal(decided.priority,'Urgente');
   // prazo vencido há 2 dias: roda uma vez mesmo chamando o agendador duas vezes
   const {agendaDay,addDays}=await import('../shared/agenda.js');const late=await create('tasks',{title:'Card vencido QA',status:'Aberta',kind:'Demanda',boardId:b.id,column:'A fazer',dueDate:addDays(agendaDay(new Date().toISOString()),-2)});
-  const {runScheduledJobs}=await import('../server/scheduledJobs.js');await runScheduledJobs();await runScheduledJobs();
+  const {runRulesCheck}=await import('../server/scheduledJobs.js');await runRulesCheck();await runRulesCheck();
   const notes=(await pool.query("SELECT count(*)::int n FROM notifications WHERE user_id=$1 AND title=$2",[member.id,'Power-up: Card vencido QA'])).rows[0].n;assert.equal(notes,1);
   const ranked=(await req('/records/tasks')).body.find(x=>x.id===late.id);assert.ok(Number(ranked.boardRank)<0);
  });

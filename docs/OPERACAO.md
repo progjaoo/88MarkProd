@@ -8,11 +8,11 @@ O administrador local foi criado pelo proprietário. Credenciais não pertencem 
 
 ## Saúde
 
-GET /api/health consulta PostgreSQL e retorna estado de conexão. Na Vercel, revisar logs das Functions e HTTP 5xx, tempo de conexão Neon, uso de pool, falhas OAuth e cron. Não registrar cookies, tokens, senhas ou payload do cofre.
+GET /api/health consulta PostgreSQL e retorna estado de conexão. Na Vercel, revisar logs das Functions, consumidores de Queue e HTTP 5xx, tempo de conexão Neon, uso de pool e falhas OAuth. Não registrar cookies, tokens, senhas ou payload do cofre.
 
 ## Agendamento
 
-Docker mantém o loop de minuto do servidor. Vercel usa a rota protegida /api/cron. O projeto marketingprod possui cron ativo a cada minuto, definido em vercel.json. A execução usa lock transacional 884498, separado do lock 884499 de automações, para impedir sobreposição e retorna nomes das tarefas concluídas/falhas. A frequência muda o tempo das automações/cadências, então não reduzir para diário sem decisão explícita.
+Vercel usa Vercel Schedules e Queues: cada destino social agendado cria uma ocorrência única; manutenção roda diariamente e regras residuais a cada 15 minutos. Métricas sociais são sob demanda. O runtime Docker não inicia loop de polling; para testar schedules localmente, use `vercel dev` e o scheduler local da CLI. Dynamic schedules são idempotentes por target e o consumidor reclama o post com status + scheduled_at antes de chamar a Meta. A manutenção diária recupera schedules/outbox pendentes e publicações vencidas. Consulte `plans/PLANO_VERCEL_SCHEDULES_SOCIAL_2026-12-16.md` para operação, limits e rollback.
 
 ## Backup e restore
 
