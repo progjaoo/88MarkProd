@@ -8,6 +8,7 @@ import {validAvatar} from './accountSettings.js';
 import {modules} from '../shared/catalog.js';
 import {tables} from './db.js';
 import {clientScope,hasCapability} from '../shared/permissions.js';
+import {normalizeCreationDefaults} from '../shared/creationDefaults.js';
 const blankUuid=z.union([z.uuid(),z.literal('')]);
 const entry=z.object({id:z.uuid(),name:z.string().trim().min(1).max(100),color:z.string().regex(/^#[\da-fA-F]{6}$/).default('#6958cf'),description:z.string().trim().max(300).optional(),emoji:z.string().trim().max(16).optional()}).strict();
 const boardColumn=z.object({id:z.uuid(),name:z.string().trim().min(1).max(100),color:z.string().regex(/^#[\da-fA-F]{6}$/),cards:z.array(z.string().trim().min(1).max(500)).max(50)}).strict();
@@ -18,13 +19,13 @@ const schemas={
  boardTemplates:z.array(boardTemplate).max(100),
  brand:z.object({accent:z.string().regex(/^#[\da-fA-F]{6}$/),horizontalLight:z.string().max(340000).refine(validAvatar),horizontalDark:z.string().max(340000).refine(validAvatar),symbolLight:z.string().max(340000).refine(validAvatar),symbolDark:z.string().max(340000).refine(validAvatar)}).strict(),
  agencyAutomation:z.object({approvalReminder:z.boolean(),invoiceReminder:z.boolean(),entryFormId:blankUuid,signatureEmailCode:z.boolean()}).strict(),
- creationDefaults:z.object({ownerId:z.union([z.literal('@creator'),z.literal('@none'),z.uuid()])}).strict(),
+ creationDefaults:z.object({ownerIds:z.array(z.union([z.literal('@creator'),z.uuid()])).max(100)}).strict(),
  captionDefaults:z.array(z.object({id:z.uuid(),clientId:blankUuid,content:z.string().trim().min(1).max(30000)}).strict()).max(300),
  teamStructure:z.object({departments:z.array(entry).max(100),jobs:z.array(entry).max(100)}).strict(),
  clientManual:z.object({title:z.string().trim().min(1).max(200),content:z.string().max(100000)}).strict()
 };
-const defaults={planningLibrary:{improvements:[],funnelActions:[]},planningDefaults:null,boardTemplates:[],brand:{accent:'#faa422',horizontalLight:'',horizontalDark:'',symbolLight:'',symbolDark:''},agencyAutomation:{approvalReminder:false,invoiceReminder:false,entryFormId:'',signatureEmailCode:false},creationDefaults:{ownerId:'@creator'},captionDefaults:[],teamStructure:{departments:[],jobs:[]},clientManual:{title:'Guia de trabalho com a agência',content:''}};
-export async function workspaceSetting(key,db=pool){const row=(await db.query('SELECT value,version FROM settings WHERE key=$1',[key])).rows[0];return {value:row?.value??defaults[key],version:row?.version||0};}
+const defaults={planningLibrary:{improvements:[],funnelActions:[]},planningDefaults:null,boardTemplates:[],brand:{accent:'#faa422',horizontalLight:'',horizontalDark:'',symbolLight:'',symbolDark:''},agencyAutomation:{approvalReminder:false,invoiceReminder:false,entryFormId:'',signatureEmailCode:false},creationDefaults:{ownerIds:['@creator']},captionDefaults:[],teamStructure:{departments:[],jobs:[]},clientManual:{title:'Guia de trabalho com a agência',content:''}};
+export async function workspaceSetting(key,db=pool){const row=(await db.query('SELECT value,version FROM settings WHERE key=$1',[key])).rows[0];let value=row?.value??defaults[key];if(key==='creationDefaults')value=normalizeCreationDefaults(value);return {value,version:row?.version||0};}
 export function installWorkspaceSettings(app){
  app.get('/api/workspace-settings/:key',async(req,res)=>{const key=req.params.key;if(!schemas[key])fail(404,'Configuração indisponível.');if(!['brand','teamStructure','captionDefaults','planningLibrary','planningDefaults'].includes(key)&&req.user.role!=='admin')fail(403,'Acesso administrativo necessário.');if(['planningLibrary','planningDefaults'].includes(key)&&!['monthlyPlanning','storyCalendar','internalPlanning'].some(c=>hasCapability(req.user,c)))fail(403,'Acesso ao planejamento necessário.');const out=await workspaceSetting(key);if(key==='captionDefaults'){if(!hasCapability(req.user,'production'))fail(403,'Acesso à produção necessário.');const scope=clientScope(req.user);if(!scope.all)out.value=out.value.filter(x=>!x.clientId||scope.clientIds.includes(x.clientId));}res.json(out);});
  app.get('/api/settings/export',async(req,res)=>{if(req.user.role!=='admin')fail(403,'Acesso administrativo necessário.');const clientId=req.query.clientId?z.uuid().parse(req.query.clientId):null;if(clientId)await getRecord(pool,req.user,'clients',clientId);const records={};for(const mod of modules){const rows=(await pool.query(`SELECT id,title,status,data,client_id,owner_id,version,created_at,updated_at FROM ${tables[mod.key]} ${clientId?(mod.key==='clients'?'WHERE id=$1':'WHERE client_id=$1'):''} ORDER BY created_at`,clientId?[clientId]:[])).rows;records[mod.key]=rows.map(row=>({...row,data:Object.fromEntries(mod.fields.filter(f=>Object.hasOwn(row.data,f.key)).map(f=>[f.key,row.data[f.key]]))}));}const files=(await pool.query('SELECT id,resource,record_id,name,mime,size,created_at FROM attachments ORDER BY created_at')).rows;res.json({exportedAt:new Date().toISOString(),format:'Marketing88Pro business records v1',records,files:clientId?files.filter(f=>records[f.resource]?.some(r=>r.id===f.record_id)):files});await audit(pool,req.user,'export','settings',clientId,{clientOnly:!!clientId});});
@@ -37,7 +38,10 @@ export function installWorkspaceSettings(app){
    }
    if(key==='captionDefaults'){const ids=input.value.map(x=>x.clientId);if(new Set(ids).size!==ids.length)fail(422,'Use apenas uma legenda padrão por cliente ou para a agência.');for(const id of ids.filter(Boolean))await getRecord(db,req.user,'clients',id);}
    if(key==='agencyAutomation'&&input.value.entryFormId)await getRecord(db,req.user,'forms',input.value.entryFormId);
-   if(key==='creationDefaults'&&!['@creator','@none'].includes(input.value.ownerId)&&!(await db.query('SELECT 1 FROM users WHERE id=$1 AND active',[input.value.ownerId])).rowCount)fail(422,'Selecione um usuário ativo como responsável padrão.');
+   if(key==='creationDefaults'){
+    if(new Set(input.value.ownerIds).size!==input.value.ownerIds.length)fail(422,'Remova responsáveis repetidos.');
+    for(const id of input.value.ownerIds)if(id!=='@creator'&&!(await db.query('SELECT 1 FROM users WHERE id=$1 AND active',[id])).rowCount)fail(422,'Selecione usuários ativos como responsáveis padrão.');
+   }
    if(key==='teamStructure')for(const list of [input.value.departments,input.value.jobs])if(new Set(list.map(x=>x.name.toLowerCase())).size!==list.length||new Set(list.map(x=>x.id)).size!==list.length)fail(422,'Remova nomes e identificadores repetidos.');
    const row=(await db.query('INSERT INTO settings(key,value) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET value=$2,version=settings.version+1 RETURNING value,version',[key,JSON.stringify(input.value)])).rows[0];await audit(db,req.user,'settings','settings',null,{key});return row;});res.json(out);
  });

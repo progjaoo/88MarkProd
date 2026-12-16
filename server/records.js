@@ -7,6 +7,7 @@ import {open} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import { randomUUID } from 'node:crypto';
 import {sendNotification} from './notifications.js';
+import {mergeCreationPeople,normalizeCreationDefaults,resolveCreationPeople} from '../shared/creationDefaults.js';
 import { modules, moduleMap } from '../shared/catalog.js';
 import { pool, tables, unpack } from './db.js';
 import { digest, fail } from './security.js';
@@ -166,10 +167,17 @@ export async function saveRecord(db, user, resource, input, id, expectedVersion)
   }
   let powerEffects=[];
   if(resource==='tasks'&&data.boardId){const board=(await db.query('SELECT data FROM m_boards WHERE id=$1',[data.boardId])).rows[0];if(board?.data?.powerUps?.length){const before=old?{...old.data,status:old.status,ownerId:old.owner_id||'',clientId:old.client_id||''}:{};const rules=firedRules(board.data,before,{...data,id:recordId},!old);if(rules.length)powerEffects=applyPowerUps(rules,data,agendaDay(new Date().toISOString()));}}
-  if(!old&&!data.ownerId&&['tasks','events','socialPosts'].includes(resource)){
-    const configured=(await db.query("SELECT value FROM settings WHERE key='creationDefaults'")).rows[0]?.value?.ownerId||'@creator';
-    if(configured==='@creator')data.ownerId=user.id;
-    else if(configured!=='@none'&&(await db.query('SELECT 1 FROM users WHERE id=$1 AND active',[configured])).rowCount)data.ownerId=configured;
+  if(!old&&['tasks','events','socialPosts'].includes(resource)){
+    const raw=(await db.query("SELECT value FROM settings WHERE key='creationDefaults'")).rows[0]?.value;
+    const configured=normalizeCreationDefaults(raw).ownerIds;
+    const active=(await db.query('SELECT id FROM users WHERE active')).rows.map(row=>row.id);
+    const defaults=resolveCreationPeople(configured,user.id,active);
+    if(defaults.length){
+      const chosen=[data.ownerId,...(Array.isArray(data.assignees)?data.assignees:[])].filter(Boolean);
+      const merged=mergeCreationPeople(chosen,defaults);
+      data.ownerId=merged[0]||'';
+      data.assignees=merged.slice(1);
+    }
   }
   const {title,status='',clientId='',ownerId='', ...payload} = data;
   if(resource==='socialPosts'&&old&&(status!==old.status||(clientId||null)!==old.client_id)&&(await db.query("SELECT 1 FROM social_targets WHERE post_id=$1 AND status IN ('Agendado','Em processamento','Resultado incerto') LIMIT 1",[recordId])).rowCount)

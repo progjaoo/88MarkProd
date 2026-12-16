@@ -10,7 +10,7 @@ export type Module={key:string;path:string;title:string;singular:string;descript
 export type Item={id:string;title:string;status:string;version:number;clientId?:string;ownerId?:string;createdAt:string;updatedAt:string;createdBy:string;[key:string]:any};
 export const modules=catalog as Module[];
 export const byKey=Object.fromEntries(modules.map(m=>[m.key,m]));
-type State={records:Record<string,Item[]>;users:any[];settings:Record<string,any>;approvals:any[];timeEntries:any[];timeEntryHistory:any[];timer:any;notifications:any[];creationDefaults?:{ownerId:string};storageBytes:number;onboardingFacts?:{portal:boolean;social:boolean;post:boolean}|null};
+type State={records:Record<string,Item[]>;users:any[];settings:Record<string,any>;approvals:any[];timeEntries:any[];timeEntryHistory:any[];timer:any;notifications:any[];creationDefaults?:{ownerIds?:string[]};storageBytes:number;onboardingFacts?:{portal:boolean;social:boolean;post:boolean}|null};
 type Data=State&{refresh:()=>Promise<void>;save:(resource:string,item:any,id?:string,version?:number)=>Promise<Item>;remove:(resource:string,item:Item)=>Promise<void>;run:(fn:()=>Promise<any>,message?:string)=>Promise<any>;canWrite:boolean;canManage:boolean;canCapability:(key:string)=>boolean;canResource:(resource:string)=>boolean;canEditResource:(resource:string)=>boolean;toast:(text:string)=>void};
 const Ctx=createContext<Data>(null!);
 export function DataProvider({children}:{children:React.ReactNode}){

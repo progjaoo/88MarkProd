@@ -1063,22 +1063,31 @@ await test('Fluxos integrados com PostgreSQL e autorização',async t=>{
     assert.equal(demandDetail.attachments.find(x=>x.id===teamLink.body.id).thumbnail_url,'https://www.canva.com/design/qa/team-token/screen');
    } finally { linkCoverFetch=previousFetch; }
   });
-  await t.test('responsavel padrao das criacoes e configuravel pelo administrador',async()=>{
+  await t.test('responsaveis padrao das criacoes sao configuraveis pelo administrador',async()=>{
    const me=(await req('/auth/me')).body;
    let setting=(await req('/workspace-settings/creationDefaults')).body;
-   const save=async(ownerId)=>{const r=await req('/workspace-settings/creationDefaults','PUT',{version:setting.version,value:{ownerId}});assert.equal(r.status,200,JSON.stringify(r.body));setting=r.body;};
-   assert.equal((await req('/workspace-settings/creationDefaults','PUT',{version:setting.version,value:{ownerId:'@creator'}},'member')).status,403);
-   await save('@none');
+   assert.deepEqual(setting.value.ownerIds,['@creator']);
+   const save=async(ownerIds)=>{const r=await req('/workspace-settings/creationDefaults','PUT',{version:setting.version,value:{ownerIds}});assert.equal(r.status,200,JSON.stringify(r.body));setting=r.body;};
+   assert.equal((await req('/workspace-settings/creationDefaults','PUT',{version:setting.version,value:{ownerIds:['@creator']}},'member')).status,403);
+   const noticeCount=async(userId,title)=>Number((await pool.query("SELECT count(*) FROM notifications WHERE user_id=$1 AND title LIKE 'Voc%: ' || $2",[userId,title])).rows[0].count);
+   await save([]);
    const none=await create('tasks',{title:'Demanda sem responsavel QA',status:'Aberta',kind:'Demanda',clientId:client.id,boardId:board.id,column:'A fazer'});
    assert.ok(!none.ownerId);
-   await save(member.id);
-   const assigned=await create('tasks',{title:'Demanda responsavel admin QA',status:'Aberta',kind:'Demanda',clientId:client.id,boardId:board.id,column:'A fazer'});
+   assert.ok(!none.assignees?.length);
+   await save([member.id,viewer.id]);
+   const assigned=await create('tasks',{title:'Demanda responsaveis admin QA',status:'Aberta',kind:'Demanda',clientId:client.id,boardId:board.id,column:'A fazer'});
    assert.equal(assigned.ownerId,member.id);
-   assert.equal((await pool.query('SELECT 1 FROM notifications WHERE user_id=$1 AND title=$2',[member.id,'Você é responsável: Demanda responsavel admin QA'])).rowCount,1);
-   await save('@creator');
-   const self=await create('tasks',{title:'Demanda responsavel criador QA',status:'Aberta',kind:'Demanda',clientId:client.id,boardId:board.id,column:'A fazer'});
-   assert.equal(self.ownerId,me.id);
-   assert.equal((await pool.query('SELECT 1 FROM notifications WHERE user_id=$1 AND title=$2',[me.id,'Você é responsável: Demanda responsavel criador QA'])).rowCount,1);
+   assert.deepEqual(assigned.assignees,[viewer.id]);
+   assert.equal(await noticeCount(member.id,'Demanda responsaveis admin QA'),1);
+   assert.equal(await noticeCount(viewer.id,'Demanda responsaveis admin QA'),1);
+   await save(['@creator',member.id]);
+   const chosen=await create('tasks',{title:'Demanda escolhida com padrao QA',status:'Aberta',kind:'Demanda',clientId:client.id,boardId:board.id,column:'A fazer',ownerId:viewer.id,assignees:[]});
+   assert.equal(chosen.ownerId,viewer.id);
+   assert.deepEqual(chosen.assignees,[me.id,member.id]);
+   assert.equal(await noticeCount(viewer.id,'Demanda escolhida com padrao QA'),1);
+   assert.equal(await noticeCount(me.id,'Demanda escolhida com padrao QA'),1);
+   assert.equal(await noticeCount(member.id,'Demanda escolhida com padrao QA'),1);
+   await save(['@creator']);
   });
  await t.test('decisões concorrentes têm somente um vencedor',async()=>{
   const tsk=await create('tasks',{title:'Revisão concorrente',status:'Aberta',kind:'Demanda',boardId:board.id,column:'A fazer'});const approval=await req('/tasks/'+tsk.id+'/approval','POST');

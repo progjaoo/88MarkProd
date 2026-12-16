@@ -90,3 +90,8 @@ Inventário completo, decisões e fases em [PLANO_PARIDADE_MAPA_FUNIL_2026-11-30
 - Configuracao agency-wide creationDefaults.ownerId no painel Configuracoes -> Agencia -> Empresa, restrita a administradores.
 - Aplica criador, ninguem ou usuario especifico como responsavel padrao de novas demandas/posts/atividades, com notificacao ao responsavel.
 - Opcao individual create.self_assign removida.
+
+### Multiplos responsaveis padrao (16/12/2026)
+
+- creationDefaults.ownerIds (array) no painel admin com MultiSelectMenu; vazio = ninguem.
+- Responsaveis padrao sempre entram junto dos responsaveis escolhidos no formulario e recebem notificacao de criacao; sem duplicidade.
