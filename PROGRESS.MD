@@ -961,3 +961,17 @@ Não verificado: instalação em iPhone e Android reais, recorte do iPhone, logi
 - Criacao de tasks, eventos e socialPosts sem responsavel aplica o padrao administrativo e notifica o responsavel; formularios de tarefa e atividade inicializam com o padrao.
 - Removida a opcao per-usuario create.self_assign.
 - Validacao: suite Docker 308 testes, 283 pass, 0 fail, 25 skipped; UI/build/lint limpos; BrowserOS local confirmou a secao no painel admin.
+
+## Multiplos responsaveis padrao nas criacoes (16/12/2026)
+
+- Configuracao creationDefaults.ownerIds aceita varios itens (@creator e/ou usuarios ativos) via MultiSelectMenu no painel admin.
+- Responsaveis padrao sao sempre mesclados aos responsaveis escolhidos no formulario em novas tasks, eventos e socialPosts, e todos recebem a notificacao de criacao.
+- Compatibilidade com valor antigo ownerId normalizada na leitura; removida a opcao per-usuario.
+- Validacao: suite Docker 310 testes, 285 pass, 0 fail, 25 skipped; UI/build/lint limpos; BrowserOS local confirmou multisselecao no painel admin.
+
+## Correcao do erro interno em links Canva na producao (16/12/2026)
+
+- Causa: a API na Vercel usa buildApp({runMigrations:false}); as colunas source_attachment_id (migracao 40) e thumbnail_url (migracao 41) nao existiam em producao, causando erro 500 ao gravar miniatura do link.
+- api/index.js agora executa ensureAttachmentLinkSchema() na inicializacao (checa schema_migrations versao 41 e aplica a migracao de forma idempotente com advisory lock) antes do app.
+- Rota de attachment-links e backfill do detalhe tratam falha ao salvar miniatura sem derrubar o link; fallback /screen do Canva continua preenchendo thumbnail_url.
+- Validacao: suite Docker 310 testes, 285 pass, 0 fail, 25 skipped; build/lint limpos.

@@ -320,7 +320,8 @@ sourceTest('links do Canva tem miniatura, Agenda preserva origem e uploads viram
 sourceTest('responsavel padrao das criacoes fica no painel administrativo', async () => {
   const panels = await readFile(new URL('app/src/components/WorkspaceSettingsPanels.tsx', root), 'utf8');
   assert.match(panels, /creationDefaults/, 'painel admin sem configuracao de responsavel padrao');
-  assert.match(panels, /Respons.vel padr.o nas cria..es/, 'painel admin sem rotulo de responsavel padrao');
+  assert.match(panels, /Respons.veis padr.o nas cria..es/, 'painel admin sem rotulo de responsaveis padrao');
+  assert.match(panels, /<MultiSelectMenu label="Respons.veis padr.o nas cria..es"/, 'painel admin nao permite marcar mais de um responsavel');
   const editor = await readFile(new URL('app/src/components/TaskEditor.tsx', root), 'utf8');
   assert.match(editor, /creationDefaults/, 'TaskEditor nao aplica responsavel padrao do painel');
   const prefs = await readFile(new URL('shared/notificationPreferences.js', root), 'utf8');

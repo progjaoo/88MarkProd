@@ -6,6 +6,7 @@ import {RecordModal} from './ModulePage';
 import {useAuth} from '../lib/session';
 import {api,json,today,localDateTime,downloadCsv} from '../lib/api';
 import {agendaDay,agendaTime,addDays,monthDays,occurrence,datesForDays,agendaScopeFromSearch} from '../../../shared/agenda.js';
+import {normalizeCreationDefaults,resolveCreationPeople} from '../../../shared/creationDefaults.js';
 import Modal from '../components/Modal';
 import DatePicker from '../components/DatePicker';
 import TimePicker from '../components/TimePicker';
@@ -102,7 +103,7 @@ export default function Agenda(){
   holidaySummary.current?.scrollIntoView({block:'center'});
  };
  const shift=(n:number)=>{let target;if(mode==='Mês'||mode==='Lista'){const d=new Date(date+'T12:00Z');d.setUTCMonth(d.getUTCMonth()+n,1);target=d.toISOString().slice(0,10);}else target=addDays(date,n*(mode==='Semana'?7:1));update({data:target});};
- const openDay=(day:string)=>update({data:day,vista:'Dia'});const create=()=>{const configured=data.creationDefaults?.ownerId||'@creator';const ownerId=configured==='@creator'?user!.id:configured==='@none'?'':configured;setEditing({startAt:date+'T09:00:00-03:00',endAt:date+'T09:30:00-03:00',scope:'Pessoal',ownerId,recurrence:'Nenhuma',status:'Agendada'});};
+ const openDay=(day:string)=>update({data:day,vista:'Dia'});const create=()=>{const configured=normalizeCreationDefaults(data.creationDefaults).ownerIds,activeIds=data.users.filter((u:any)=>u.active).map((u:any)=>u.id),people=resolveCreationPeople(configured,user!.id,activeIds);setEditing({startAt:date+'T09:00:00-03:00',endAt:date+'T09:30:00-03:00',scope:'Pessoal',ownerId:people[0]||'',assignees:people.slice(1),recurrence:'Nenhuma',status:'Agendada'});};
  const openHolidayDay=(day:string)=>{
   if(day===date&&mode==='Dia'){
    dayHeading.current?.focus({preventScroll:true});

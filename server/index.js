@@ -47,7 +47,7 @@ import {installTaskChecklists} from './taskChecklists.js';
 import {installDemandApprovalBatches} from './demandApprovalBatches.js';
 import {installWorkspaceFolders} from './workspaceFolders.js';
 import {clientOnboardingFacts} from './onboardingFacts.js';
-import {installWorkspaceSettings} from './workspaceSettings.js';
+import {installWorkspaceSettings,workspaceSetting} from './workspaceSettings.js';
 import {installTwoFactor,consumeFactor} from './twoFactor.js';
 import {installPasswordRecovery} from './passwordRecovery.js';
 import {installBlobStorage,removeStoredFile} from './blobStorage.js';
@@ -286,7 +286,7 @@ export async function buildApp({runMigrations=true,fetchImpl=globalThis.fetch}={
       EXISTS(SELECT 1 FROM portal_accounts WHERE enabled AND client_id=ANY($1::uuid[])) AS portal,
       EXISTS(SELECT 1 FROM social_accounts WHERE status='Conectada' AND (expires_at IS NULL OR expires_at>now()) AND client_id=ANY($1::uuid[])) AS social,
       EXISTS(SELECT 1 FROM social_targets t JOIN m_social_posts p ON p.id=t.post_id WHERE t.status IN ('Agendado','Publicado') AND p.client_id=ANY($1::uuid[])) AS post`,[clientIds])).rows[0]:null;
-    const creationDefaults=(await pool.query("SELECT value FROM settings WHERE key='creationDefaults'")).rows[0]?.value||{ownerId:'@creator'};
+    const creationDefaults=(await workspaceSetting('creationDefaults',pool)).value;
     res.json({records,settings:safeSettings,users,approvals,timeEntries,timeEntryHistory,timer,notifications,creationDefaults,storageBytes:Number(storage.bytes),onboardingFacts});
   });
   app.post('/api/contracts/templates/seed',async(req,res)=>{
@@ -366,7 +366,7 @@ export async function buildApp({runMigrations=true,fetchImpl=globalThis.fetch}={
           const coverId=await ensureLinkCover(pool,req.user,{...link,record_id:req.params.id,role:link.role||'team'},{fetchImpl}).catch(()=>null);
           if(!coverId){
             const thumbnailUrl=await resolveCanvaThumbnailUrl(link.url,{fetchImpl}).catch(()=> '');
-            if(thumbnailUrl)await pool.query('UPDATE attachments SET thumbnail_url=$2 WHERE id=$1 AND thumbnail_url IS NULL',[link.id,thumbnailUrl]);
+            if(thumbnailUrl)await pool.query('UPDATE attachments SET thumbnail_url=$2 WHERE id=$1 AND thumbnail_url IS NULL',[link.id,thumbnailUrl]).catch(error=>console.error('Não foi possível salvar miniatura do link:',error.message));
           }
         }));
         attachments=(await pool.query('SELECT id,name,size,mime,created_at,role,url,source_attachment_id,thumbnail_url FROM attachments WHERE resource=$1 AND record_id=$2 ORDER BY created_at,id',[req.params.resource,req.params.id])).rows;
@@ -401,7 +401,7 @@ export async function buildApp({runMigrations=true,fetchImpl=globalThis.fetch}={
       coverId=await ensureLinkCover(pool,req.user,{id,name:name.slice(0,250),url:body.url,record_id:req.params.id,role},{fetchImpl}).catch(error=>{console.error('Não foi possível buscar a capa do link:',error.message);return null;});
       if(!coverId){
         thumbnailUrl=await resolveCanvaThumbnailUrl(body.url,{fetchImpl}).catch(()=> '');
-        if(thumbnailUrl)await pool.query('UPDATE attachments SET thumbnail_url=$2 WHERE id=$1',[id,thumbnailUrl]);
+        if(thumbnailUrl)await pool.query('UPDATE attachments SET thumbnail_url=$2 WHERE id=$1',[id,thumbnailUrl]).catch(error=>console.error('Não foi possível salvar miniatura do link:',error.message));
       }
       if(!coverId&&(role==='final'||!thumbnailUrl))coverWarning=role==='final'?'Link anexado, mas a capa do Canva não pôde ser importada. Use “Adicionar capa”.':'Link anexado, mas não foi possível carregar a miniatura do Canva.';
     }
