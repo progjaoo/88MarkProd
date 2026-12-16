@@ -24,7 +24,7 @@ export function DemandApprovalBadge({status}:{status:string}){
 }
 
 function DemandCard({row,client,workType,onOpen,onEdit,onCopy}:RowProps){
- const title=row.snapshot.title,attachments=row.snapshot.files?.length||0;
+ const title=row.snapshot.title,attachments=(row.snapshot.files?.length||0)+(row.snapshot.links?.length||0);
  return <article className="demand-approval-card">
   <header>
    <span className="demand-approval-record-icon"><FileText size={16} aria-hidden="true"/></span>

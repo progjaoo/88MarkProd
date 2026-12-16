@@ -327,3 +327,21 @@ sourceTest('responsavel padrao das criacoes fica no painel administrativo', asyn
   const prefs = await readFile(new URL('shared/notificationPreferences.js', root), 'utf8');
   assert.doesNotMatch(prefs, /create\.self_assign/, 'opcao per-usuario antiga ainda aparece');
 });
+
+sourceTest('thumbnail de link Canva aparece no kanban, portal e aprovacoes', async () => {
+  const media = await readFile(new URL('app/src/components/ApprovalMedia.tsx', root), 'utf8');
+  assert.match(media, /links=\[\]/, 'ApprovalMedia sem suporte a links');
+  assert.match(media, /link.thumbnail_url/, 'ApprovalMedia nao renderiza thumbnail do link');
+  const portalMedia = await readFile(new URL('app/src/components/PortalMedia.tsx', root), 'utf8');
+  assert.match(portalMedia, /thumbnail_url/, 'PortalMedia sem thumbnail de link');
+  for (const file of ['app/src/pages/Approvals.tsx','app/src/components/PortalApprovals.tsx','app/src/components/PortalCalendar.tsx','app/src/components/PortalHome.tsx','app/src/components/ClientContent.tsx','app/src/components/ApprovalPostEditor.tsx']) {
+    const src = await readFile(new URL(file, root), 'utf8');
+    assert.match(src, /approvalLinkThumbnail/, file + ' sem fallback de thumbnail do link');
+  }
+  const demandReview = await readFile(new URL('app/src/components/DemandApprovalReview.tsx', root), 'utf8');
+  assert.match(demandReview, /links=\{snapshots\.links\}/, 'DemandApprovalReview sem links no ApprovalMedia');
+  const resp = await readFile(new URL('server/attachmentResponse.js', root), 'utf8');
+  assert.match(resp, /res\.redirect\(302,file\.thumbnail_url\)/, 'preview do anexo-link nao redireciona para thumbnail');
+  const bootstrap = await readFile(new URL('server/index.js', root), 'utf8');
+  assert.match(bootstrap, /a\.thumbnail_url IS NOT NULL/, 'preview do kanban nao considera thumbnail de link');
+});

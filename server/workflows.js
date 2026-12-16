@@ -2,6 +2,7 @@ import {powerUpEvent} from './powerUps.js';
 import {awardFirstApproval,reconcileRewardTime} from './rewards.js';
 import {publicAgency} from './publicAgency.js';
 import {ensureLinkCover,isCanvaLink} from './linkCover.js';
+import {enrichApprovalLinks} from './approvalLinks.js';
 import {sealSecret,openSecret} from './secretStore.js';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
@@ -21,8 +22,9 @@ export async function approvalList(user) {
     LEFT JOIN users sender ON sender.id=a.created_by
     LEFT JOIN approval_batch_submissions batch ON batch.id=a.batch_id ORDER BY a.created_at DESC LIMIT 1000`)).rows;
   // Task access is checked as well, rather than trusting a copied snapshot.
+  const rowsWithLinks=await enrichApprovalLinks(rows,pool);
   const out=[];
-  for(const row of rows){
+  for(const row of rowsWithLinks){
     try{
       const task=await getRecord(pool,user,'tasks',row.taskId);
       out.push({...row,snapshot:{...row.snapshot,workTypeId:task.data.workTypeId||'',projectId:task.data.projectId||''}});
@@ -46,7 +48,7 @@ export async function createApprovalRound(db,user,taskId,batch,options={}) {
     const files=(await db.query("SELECT a.id,a.name,a.role,a.source_attachment_id FROM attachments a LEFT JOIN attachments src ON src.id=a.source_attachment_id WHERE a.resource='tasks' AND a.record_id=$1 AND a.url IS NULL AND (a.source_attachment_id IS NULL OR src.role='final') ORDER BY a.created_at,a.id",[taskId])).rows;
     const finalFiles=files.filter(file=>file.role==='final');
     // Links de Arte pronta (http/https) também valem como peça a revisar e vão para o cliente na rodada.
-    const finalLinks=(await db.query("SELECT id,name,url FROM attachments WHERE resource='tasks' AND record_id=$1 AND url IS NOT NULL AND role='final' ORDER BY created_at,id",[taskId])).rows.filter(link=>/^https?:\/\//i.test(link.url));
+    const finalLinks=(await db.query("SELECT id,name,url,thumbnail_url FROM attachments WHERE resource='tasks' AND record_id=$1 AND url IS NOT NULL AND role='final' ORDER BY created_at,id",[taskId])).rows.filter(link=>/^https?:\/\//i.test(link.url));
     const selectedIds=task.kind==='Post'&&Array.isArray(task.mediaIds)?[...new Set([...task.mediaIds,...files.filter(file=>file.source_attachment_id).map(file=>file.id)])]:files.map(file=>file.id);
     const selectedFiles=(task.kind==='Post'?files.filter(file=>selectedIds.includes(file.id)):finalFiles.length?finalFiles:files).map(({id,name})=>({id,name}));
     if(task.kind==='Post'&&Array.isArray(task.mediaIds)&&selectedFiles.length!==selectedIds.length) fail(422,'Uma das mídias selecionadas não pertence a este post. Atualize a lista de anexos.');
@@ -91,7 +93,7 @@ export async function createApprovalRound(db,user,taskId,batch,options={}) {
       : [];
     if(task.kind==='Post'&&task.approvalMode==='Detalhada'&&!components.length) fail(422,'Adicione ao menos um item para a aprovação detalhada.');
     const snapshot={title:task.title,description:task.description||'',caption:task.caption||'',kind:task.kind,format:task.format||'Feed',version:task.version,
-      components,files:selectedFiles,links:finalLinks.map(({id,name,url})=>({id,name,url})),mediaIds:selectedFiles.map(file=>file.id),clientId:task.clientId||'',boardId:task.boardId,column:task.column||'',priority:task.priority||'',
+      components,files:selectedFiles,links:finalLinks.map(({id,name,url,thumbnail_url})=>({id,name,url,thumbnail_url:thumbnail_url||''})),mediaIds:selectedFiles.map(file=>file.id),clientId:task.clientId||'',boardId:task.boardId,column:task.column||'',priority:task.priority||'',
       startDate:task.startDate||'',dueDate:task.dueDate||'',scheduledAt:task.scheduledAt||'',publishMode:task.publishMode||'Não programado',networks:task.networks||[],
       approvalMode:task.approvalMode||((components.length)?'Detalhada':'Rápida'),...(options.changeNote&&round>1?{changeNote:options.changeNote}:{}),...(task.kind==='Post'?{responseDestinations,markApprovalTags:!!task.markApprovalTags}:{})};
     await db.query('INSERT INTO approvals(id,task_id,round,snapshot,token_hash,expires_at,created_by,token_cipher,batch_id) VALUES($1,$2,$3,$4,$5,now()+interval \'30 days\',$6,$7,$8)',[id,taskId,round,snapshot,digest(raw),user.id,await sealSecret(raw,'approval:'+id),batch?.id||null]);

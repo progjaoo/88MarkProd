@@ -33,5 +33,5 @@ export const demandStatuses=[
 export type DemandView='Quadro'|'Lista'|'Calendário'|'Gantt'|'Aprovados';
 export type DemandApprovalRow={
  id:string;taskId:string;createdAt:string;round:number;status:string;
- snapshot:{title:string;clientId?:string;workTypeId?:string;dueDate?:string;startDate?:string;files?:{id:string;name:string}[]}
+ snapshot:{title:string;clientId?:string;workTypeId?:string;dueDate?:string;startDate?:string;files?:{id:string;name:string}[];links?:{id:string;name?:string;url:string;thumbnail_url?:string}[]}
 };

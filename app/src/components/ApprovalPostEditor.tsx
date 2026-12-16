@@ -8,10 +8,11 @@ import ConfirmAction from './ConfirmAction';
 import {useData,byKey,editable,type Item} from '../lib/data';
 import {useAuth} from '../lib/session';
 import {api,apiUrl,dateLabel,json} from '../lib/api';
+import {approvalLinkThumbnail} from '../../../shared/approvalPresentation.js';
 import './ApprovalPostEditor.css';
 
 type Props={task:Item;approval:any;onClose:()=>void};
-type Attachment={id:string;name:string;size?:number;created_at?:string};
+type Attachment={id:string;name:string;size?:number;created_at?:string;url?:string|null;thumbnail_url?:string|null};
 const initialValue=(task:Record<string,any>)=>{const fields=editable(byKey.tasks,task);return {kind:'Post',priority:'Normal',status:'Aberta',...fields,publishMode:fields.publishMode||(fields.scheduledAt?'Programação manual':'Não programado'),approvalMode:fields.approvalMode||(fields.approvalComponents?.length?'Detalhada':'Rápida')};};
 const mediaType=(name:string)=>/\.(png|jpe?g|webp|gif|avif)$/i.test(name)?'image':/\.(mp4|webm|mov|m4v)$/i.test(name)?'video':'file';
 
@@ -84,6 +85,8 @@ export default function ApprovalPostEditor({task,approval:initialApproval,onClos
  const revokeLink=async()=>{await api(`/approvals/${approval.id}/link`,json('POST',{revoke:true}));setFreshLink('');await data.refresh();};
  const deleteTask=async()=>{if(dirty)throw new Error('Salve as alterações antes de excluir este post.');await data.remove('tasks',saved);onClose();};
  const activeFiles=attached.filter(file=>selectedMedia.includes(file.id));
+ const returnLink=(approval.snapshot.links||[]).find((link:any)=>approvalLinkThumbnail([link]));
+ const returnThumb=approval.snapshot.files?.[0]?apiUrl('/attachments/'+approval.snapshot.files[0].id)+'?preview=1':approvalLinkThumbnail(approval.snapshot.links||[]);
  const historyEvents=rounds.flatMap((round:any)=>[
   {key:`${round.id}-sent`,title:`Rodada ${round.round} enviada`,detail:round.sentBy||'Equipe',date:round.createdAt,kind:'sent'},
   ...(round.pastDecisions||[]).map((item:any,index:number)=>({key:`${round.id}-past-${index}`,title:`Resposta anterior · ${item.decision||'Registrada'}`,detail:[item.name,item.reason].filter(Boolean).join(' · '),date:item.createdAt,kind:'decision'})),
@@ -98,11 +101,11 @@ export default function ApprovalPostEditor({task,approval:initialApproval,onClos
     <section className="approval-return-block" aria-label="Retorno do cliente">
      <span className="approval-return-heading">Retorno do cliente</span>
      <div className="approval-return-card">
-      {approval.snapshot.files?.[0]?<div className="approval-return-thumbnail">{mediaType(approval.snapshot.files[0].name)==='image'?<img src={apiUrl('/attachments/'+approval.snapshot.files[0].id)+'?preview=1'} alt="" width={44} height={44} loading="lazy"/>:mediaType(approval.snapshot.files[0].name)==='video'?<video src={apiUrl('/attachments/'+approval.snapshot.files[0].id)+'?preview=1'} muted preload="metadata"/>:<FileImage size={16}/>}</div>:<div className="approval-return-thumbnail"><FileImage size={16}/></div>}
+      {returnThumb?<div className="approval-return-thumbnail">{!approval.snapshot.files?.[0]||mediaType(approval.snapshot.files[0].name)==='image'?<img src={returnThumb} alt="" width={44} height={44} loading="lazy"/>:mediaType(approval.snapshot.files[0].name)==='video'?<video src={returnThumb} muted preload="metadata"/>:<FileImage size={16}/>}</div>:<div className="approval-return-thumbnail"><FileImage size={16}/></div>}
       <div className="approval-return-content"><div className="approval-return-topline"><span>Post</span><strong className={`approval-return-status ${approval.status==='Aprovado'?'approved':approval.status==='Pendente'?'pending':'changes'}`}>{approval.status==='Aprovado'&&<Check size={10}/>} {approval.status}</strong></div>
        <p>{data.records.clients.find(client=>client.id===approval.snapshot.clientId)?.title||'Cliente'} · {dateLabel(approval.decidedAt||approval.createdAt)}</p>
       </div>
-      {approval.snapshot.files?.[0]&&<a className="approval-return-download" href={apiUrl('/attachments/'+approval.snapshot.files[0].id)} target="_blank" rel="noreferrer" aria-label="Baixar mídia da aprovação"><Download size={14}/></a>}
+      {approval.snapshot.files?.[0]?<a className="approval-return-download" href={apiUrl('/attachments/'+approval.snapshot.files[0].id)} target="_blank" rel="noreferrer" aria-label="Baixar mídia da aprovação"><Download size={14}/></a>:returnLink?<a className="approval-return-download" href={returnLink.url} target="_blank" rel="noreferrer" aria-label="Abrir link da mídia aprovada"><Link2 size={14}/></a>:null}
      </div>
      <p className="approval-return-instruction">Cada mídia é decidida à parte. Para responder, troque a mídia na seção Anexos ou solicite uma nova aprovação. O histórico desta rodada permanece preservado.</p>
      {approval.reason&&<blockquote className="approval-return-reason">{approval.reason}</blockquote>}
@@ -110,9 +113,9 @@ export default function ApprovalPostEditor({task,approval:initialApproval,onClos
 
     <section className="approval-media-editor"><div className="approval-section-heading"><div><h3>Anexos</h3></div></div>
      {!attached.length&&<div className="approval-media-empty"><FileImage size={19}/><span>Nenhuma mídia anexada</span><small>Inclua uma imagem ou vídeo para enviar o post ao cliente.</small></div>}
-     <div className="approval-media-grid">{attached.map(file=>{const type=mediaType(file.name),active=selectedMedia.includes(file.id),src=apiUrl('/attachments/'+file.id)+'?preview=1';return <article className={`approval-media-card ${active?'active':''}`} key={file.id}>
+     <div className="approval-media-grid">{attached.map(file=>{const type=file.url?'image':mediaType(file.name),active=selectedMedia.includes(file.id),src=file.url&&file.thumbnail_url?file.thumbnail_url:apiUrl('/attachments/'+file.id)+'?preview=1';return <article className={`approval-media-card ${active?'active':''}`} key={file.id}>
       <label className="approval-media-select" title={active?'Incluir na publicação':'Mídia fora do envio'}><input type="checkbox" aria-label={`${active?'Incluir':'Não incluir'} ${file.name} na publicação`} checked={active} disabled={!canEdit||busy} onChange={event=>setValue(current=>({...current,mediaIds:event.target.checked?[...new Set([...selectedMedia,file.id])]:selectedMedia.filter(id=>id!==file.id)}))}/><span>{active?'Incluir na publicação':'Mídia fora do envio'}</span></label>
-      <div className="approval-media-preview">{type==='image'?<img src={src} alt={file.name} loading="lazy" width={68} height={80}/>:type==='video'?<video src={src} muted controls preload="metadata" aria-label={file.name}/>:<FileImage size={24}/>}<a className="approval-media-download" href={apiUrl('/attachments/'+file.id)} target="_blank" rel="noreferrer" aria-label={'Baixar '+file.name}><Download size={12}/></a></div>
+      <div className="approval-media-preview">{type==='image'?<img src={src} alt={file.name} loading="lazy" width={68} height={80}/>:type==='video'?<video src={src} muted controls preload="metadata" aria-label={file.name}/>:<FileImage size={24}/>}<a className="approval-media-download" href={file.url||apiUrl('/attachments/'+file.id)} target="_blank" rel="noreferrer" aria-label={(file.url?'Abrir ':'Baixar ')+file.name}><Download size={12}/></a></div>
      </article>;})}
       <label className="btn approval-upload-button approval-upload-tile"><UploadCloud size={17}/><span>Adicionar mídia</span><input type="file" accept="image/*,video/*" multiple disabled={busy||!canEdit} onChange={event=>{const files=Array.from(event.target.files||[]);event.target.value='';void upload(files);}}/></label>
       <button type="button" className="approval-drive-tile" disabled title="Integração com Google Drive: implementação futura"><Cloud size={16}/><span>Google Drive</span><small>Implementação futura</small></button>

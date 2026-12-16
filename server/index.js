@@ -52,6 +52,7 @@ import {installTwoFactor,consumeFactor} from './twoFactor.js';
 import {installPasswordRecovery} from './passwordRecovery.js';
 import {installBlobStorage,removeStoredFile} from './blobStorage.js';
 import {ensureLinkCover,isCanvaLink,resolveCanvaThumbnailUrl} from './linkCover.js';
+import {enrichApprovalLinks} from './approvalLinks.js';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const uploadDir=resolve(process.env.UPLOAD_DIR||resolve(root,'uploads'));
@@ -162,7 +163,8 @@ export async function buildApp({runMigrations=true,fetchImpl=globalThis.fetch}={
   app.get('/api/public/approval/:token',publicLimit,async(req,res)=>{
     const row=(await pool.query(`SELECT a.id,a.task_id AS "taskId",a.round,a.snapshot,a.status,a.created_at AS "createdAt",u.name AS "sentBy",c.title AS "clientName",d.id AS "decisionId",d.name AS "decidedBy",d.reason,d.components,d.created_at AS "decidedAt",(a.id=(SELECT latest.id FROM approvals latest WHERE latest.task_id=a.task_id ORDER BY latest.round DESC LIMIT 1)) AS "canRevise" FROM approvals a LEFT JOIN users u ON u.id=a.created_by LEFT JOIN m_clients c ON c.id=nullif(a.snapshot->>'clientId','')::uuid LEFT JOIN approval_decisions d ON d.approval_id=a.id WHERE a.token_hash=$1 AND a.expires_at>now()`,[digest(req.params.token)])).rows[0];
     if(!row)fail(404,'Link expirado ou revogado.');
-    const publicSnapshot={...(row.snapshot||{})};delete publicSnapshot.responseDestinations;if(publicSnapshot.kind==='Post')delete publicSnapshot.description;
+    let publicSnapshot={...(row.snapshot||{})};delete publicSnapshot.responseDestinations;if(publicSnapshot.kind==='Post')delete publicSnapshot.description;
+    publicSnapshot=(await enrichApprovalLinks([{snapshot:publicSnapshot}],pool))[0].snapshot;
     const agency=await publicAgency(pool);
     const history=(await pool.query(`SELECT data->>'id' AS id,data->>'name' AS name,data->>'decision' AS decision,data->>'reason' AS reason,data->>'created_at' AS "createdAt" FROM approval_decision_history WHERE approval_id=$1 ORDER BY created_at`,[row.id])).rows;
     const latestPath=row.canRevise?null:await latestApprovalPath(pool,row.taskId,row.id);delete row.taskId;
@@ -267,7 +269,7 @@ export async function buildApp({runMigrations=true,fetchImpl=globalThis.fetch}={
     const taskList=entries.find(([key])=>key==='tasks')?.[1];if(taskList?.length){const counts=new Map((await pool.query("SELECT record_id::text AS id,count(*)::int AS n FROM comments WHERE resource='tasks' AND record_id=ANY($1::uuid[]) GROUP BY record_id",[taskList.map(t=>t.id)])).rows.map(r=>[r.id,r.n]));for(const t of taskList)t.commentCount=counts.get(t.id)||0;
       // Prévia do card como na referência: primeiro a Arte pronta; sem ela, a primeira imagem anexada.
       const ids=taskList.map(t=>t.id);
-      const previews=new Map((await pool.query(`SELECT DISTINCT ON (record_id) record_id::text AS id,id::text AS preview,name FROM attachments WHERE resource='tasks' AND record_id=ANY($1::uuid[]) AND url IS NULL AND mime IN ('image/png','image/jpeg','image/webp','image/gif') ORDER BY record_id,(COALESCE(role,'team')='final') DESC,created_at,id`,[ids])).rows.map(r=>[r.id,r]));
+      const previews=new Map((await pool.query(`SELECT DISTINCT ON (a.record_id) a.record_id::text AS id,a.id::text AS preview,a.name FROM attachments a WHERE a.resource='tasks' AND a.record_id=ANY($1::uuid[]) AND ((a.url IS NULL AND a.mime IN ('image/png','image/jpeg','image/webp','image/gif')) OR (a.url IS NOT NULL AND a.thumbnail_url IS NOT NULL)) ORDER BY a.record_id,(COALESCE(a.role,'team')='final') DESC,(a.url IS NULL) DESC,a.created_at,a.id`,[ids])).rows.map(r=>[r.id,r]));
       const files=new Map((await pool.query("SELECT record_id::text AS id,count(*)::int AS n FROM attachments WHERE resource='tasks' AND record_id=ANY($1::uuid[]) GROUP BY record_id",[ids])).rows.map(r=>[r.id,r.n]));
       for(const t of taskList){const preview=previews.get(t.id);t.attachmentCount=files.get(t.id)||0;t.previewId=preview?.preview||'';t.previewName=preview?.name||'';}}
     const settings=Object.fromEntries((await pool.query('SELECT key,value FROM settings')).rows.map(x=>[x.key,x.value]));
@@ -417,7 +419,10 @@ export async function buildApp({runMigrations=true,fetchImpl=globalThis.fetch}={
   app.get('/api/attachments/:id',async(req,res)=>{
     const file=(await pool.query('SELECT * FROM attachments WHERE id=$1',[uuid.parse(req.params.id)])).rows[0];
     if(!file)fail(404,'Arquivo não encontrado.');await getRecord(pool,req.user,file.resource,file.record_id);
-    if(file.url)fail(404,'Este anexo é um link; abra o endereço salvo.');
+    if(file.url){
+      if(req.query.preview==='1'&&file.thumbnail_url&&/^https:\/\//i.test(file.thumbnail_url))return res.redirect(302,file.thumbnail_url);
+      fail(404,'Este anexo é um link; abra o endereço salvo.');
+    }
     attachmentResponse(req,res,file,uploadDir);
   });
   // Anexo usado numa rodada de aprovação fica no histórico do cliente: não sai da demanda.

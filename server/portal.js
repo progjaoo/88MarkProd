@@ -4,6 +4,8 @@ import {portalMailReady,sendPortalInvitation} from './portalMail.js';
 import multer from 'multer';
 import {removeStoredFile as unlink} from './blobStorage.js';
 import {attachmentResponse} from './attachmentResponse.js';
+import {enrichApprovalLinks} from './approvalLinks.js';
+import {approvalLinkThumbnail} from '../shared/approvalPresentation.js';
 import {randomUUID} from 'node:crypto';
 import {z} from 'zod';
 import {rateLimit} from 'express-rate-limit';
@@ -85,6 +87,7 @@ export function installPublicPortal(app) {
   const a=req.portal;if(a.must_change_password)return res.json({title:a.client_title,personName:a.display_name||a.client_title,email:a.email,slug:a.slug,areas:[],authMethod:a.auth_method,mustChangePassword:true});const out={title:a.client_title,personName:a.display_name||a.client_title,email:a.email,slug:a.slug,personRole:a.job_title||'Cliente',isPrimary:a.is_primary,areas:a.areas,authMethod:a.auth_method,lockedAreas:(a.configuredAreas||[]).filter(area=>!a.areas.includes(area))};
   const rows=async(sql)=>(await pool.query(sql,[a.client_id])).rows;
   if(a.areas.includes('aprovações'))out.approvals=await rows(`SELECT a.id,a.task_id AS "taskId",a.round,CASE WHEN a.snapshot->>'kind'='Post' THEN a.snapshot-'responseDestinations'-'description' ELSE a.snapshot-'responseDestinations' END AS snapshot,a.status,a.created_at AS "createdAt",u.name AS "sentBy",d.id AS "decisionId",d.name AS "decidedBy",d.reason,d.components,d.created_at AS "decidedAt",(SELECT coalesce(jsonb_agg(h.data ORDER BY h.created_at),'[]'::jsonb) FROM approval_decision_history h WHERE h.approval_id=a.id AND h.client_id=t.client_id) AS "pastDecisions" FROM approvals a JOIN m_tasks t ON t.id=a.task_id LEFT JOIN approval_decisions d ON d.approval_id=a.id LEFT JOIN users u ON u.id=a.created_by WHERE t.client_id=$1 AND a.snapshot->>'clientId'=$1::text ORDER BY a.created_at DESC LIMIT 500`);
+  if(out.approvals)out.approvals=await enrichApprovalLinks(out.approvals,pool);
   if(a.areas.includes('anotações'))out.notes=(await pool.query('SELECT id,title,kind,data,version FROM portal_notes WHERE client_id=$1 AND account_id=$2 ORDER BY updated_at DESC',[a.client_id,a.id])).rows;
   if(a.areas.includes('agenda'))out.events=await rows("SELECT id,title,data->>'startAt' AS start,data->>'endAt' AS end,status FROM m_events WHERE client_id=$1 AND data->>'scope'='Equipe' ORDER BY data->>'startAt' LIMIT 500");
   if(a.areas.includes('andamento')){
@@ -118,8 +121,26 @@ export function installPublicPortal(app) {
    await pool.query("INSERT INTO audit_log(user_id,action,resource,record_id,detail) VALUES(NULL,'portal_credentials_view','clients',$1,$2)",[a.client_id,JSON.stringify({entries:out.accesses.length})]);
   }
   const agency=await publicAgency(pool);out.agencyName=agency.name||'88MarkPro';out.agencyBrand=agency.brand;out.agencyLogo=agency.logoDataUrl;
-  if(a.areas.includes('agenda'))out.calendarPosts=await rows(`SELECT a.id,a.task_id AS "taskId",jsonb_build_object('title',a.snapshot->>'title','kind',a.snapshot->>'kind','format',coalesce(a.snapshot->>'format','Feed'),'scheduledAt',a.snapshot->>'scheduledAt') AS snapshot,a.status,a.round FROM approvals a JOIN m_tasks t ON t.id=a.task_id WHERE t.client_id=$1 AND a.snapshot->>'clientId'=$1::text ORDER BY a.round DESC LIMIT 500`);
+  if(a.areas.includes('agenda')){
+   const calendarRows=await rows(`SELECT a.id,a.task_id AS "taskId",a.round,jsonb_build_object('title',a.snapshot->>'title','kind',a.snapshot->>'kind','format',coalesce(a.snapshot->>'format','Feed'),'scheduledAt',a.snapshot->>'scheduledAt') AS snapshot,a.status,coalesce(a.snapshot->'files','[]'::jsonb) AS "__files",coalesce(a.snapshot->'links','[]'::jsonb) AS "__links" FROM approvals a JOIN m_tasks t ON t.id=a.task_id WHERE t.client_id=$1 AND a.snapshot->>'clientId'=$1::text ORDER BY a.round DESC LIMIT 500`);
+   const linked=await enrichApprovalLinks(calendarRows.map(row=>({snapshot:{links:row.__links}})),pool);
+   out.calendarPosts=calendarRows.map((row,index)=>{
+    const files=Array.isArray(row.__files)?row.__files:[],firstImage=files.find(file=>/\.(png|jpe?g|webp|gif)$/i.test(file?.name||''));
+    const thumbnailUrl=firstImage?`/portal/calendar/${row.id}/thumbnail`:approvalLinkThumbnail(linked[index].snapshot.links);
+    return {id:row.id,taskId:row.taskId,round:row.round,snapshot:row.snapshot,status:row.status,thumbnailUrl};
+   });
+  }
   res.json(out);
+ });
+ app.get('/api/portal/calendar/:id/thumbnail',portalAuth,async(req,res)=>{
+  if(!req.portal.areas.includes('agenda'))fail(403,'Área não habilitada.');
+  const approval=(await pool.query('SELECT a.task_id,a.snapshot FROM approvals a JOIN m_tasks t ON t.id=a.task_id WHERE a.id=$1 AND t.client_id=$2',[uuid.parse(req.params.id),req.portal.client_id])).rows[0];
+  if(!approval||approval.snapshot.clientId!==req.portal.client_id)fail(404,'Conteúdo não encontrado neste calendário.');
+  const first=(Array.isArray(approval.snapshot.files)?approval.snapshot.files:[]).find(file=>/\.(png|jpe?g|webp|gif)$/i.test(file?.name||''));
+  if(!first)fail(404,'Miniatura não encontrada.');
+  const file=(await pool.query("SELECT * FROM attachments WHERE id=$1 AND resource='tasks' AND record_id=$2",[uuid.parse(first.id),approval.task_id])).rows[0];
+  if(!file)fail(404,'Arquivo não encontrado.');
+  attachmentResponse(req,res,file);
  });
  app.get('/api/portal/approvals/:id/files/:fileId',portalAuth,async(req,res)=>{
   if(!req.portal.areas.includes('aprovações'))fail(403,'Área não habilitada.');
