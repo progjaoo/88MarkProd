@@ -16,6 +16,19 @@ export async function transaction(fn) {
   catch (error) { await db.query('ROLLBACK'); throw error; }
   finally { db.release(); }
 }
+export async function ensureAttachmentLinkSchema(){
+ const done=await pool.query('SELECT 1 FROM schema_migrations WHERE version=41').catch(()=>null);
+ if(done?.rowCount)return;
+ await transaction(async db=>{
+  await db.query('SELECT pg_advisory_xact_lock(884488)');
+  await db.query('ALTER TABLE attachments ADD COLUMN IF NOT EXISTS source_attachment_id uuid');
+  if(!(await db.query("SELECT 1 FROM pg_constraint WHERE conname='attachments_source_attachment_id_fk'")).rowCount)
+   await db.query('ALTER TABLE attachments ADD CONSTRAINT attachments_source_attachment_id_fk FOREIGN KEY(source_attachment_id) REFERENCES attachments(id) ON DELETE CASCADE');
+  await db.query('ALTER TABLE attachments ADD COLUMN IF NOT EXISTS thumbnail_url text');
+  await db.query('INSERT INTO schema_migrations(version) VALUES(40),(41) ON CONFLICT DO NOTHING');
+ });
+}
+
 export async function migrate() {
   await transaction(async db => {
     await db.query("SELECT pg_advisory_xact_lock(884488)");

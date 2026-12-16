@@ -10,6 +10,10 @@ export async function handleVercelRequest(req,res){
       for(const name of ['VAULT_MASTER_KEY','LINK_MASTER_KEY'])
         if(Buffer.from(process.env[name],'base64url').length!==32)throw new Error('Chave inválida: '+name);
       process.env.UPLOAD_DIR='/tmp/88markpro-uploads';
+      try{
+        const {ensureAttachmentLinkSchema}=await import('../server/db.js');
+        await ensureAttachmentLinkSchema();
+      }catch(error){console.error('Falha ao verificar schema de anexos:',error.message);}
       const {buildApp}=await import('../server/index.js');
       return buildApp({runMigrations:false});
     })().catch(error=>{pending=undefined;throw error;});

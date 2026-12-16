@@ -968,3 +968,10 @@ Não verificado: instalação em iPhone e Android reais, recorte do iPhone, logi
 - Responsaveis padrao sao sempre mesclados aos responsaveis escolhidos no formulario em novas tasks, eventos e socialPosts, e todos recebem a notificacao de criacao.
 - Compatibilidade com valor antigo ownerId normalizada na leitura; removida a opcao per-usuario.
 - Validacao: suite Docker 310 testes, 285 pass, 0 fail, 25 skipped; UI/build/lint limpos; BrowserOS local confirmou multisselecao no painel admin.
+
+## Correcao do erro interno em links Canva na producao (16/12/2026)
+
+- Causa: a API na Vercel usa buildApp({runMigrations:false}); as colunas source_attachment_id (migracao 40) e thumbnail_url (migracao 41) nao existiam em producao, causando erro 500 ao gravar miniatura do link.
+- api/index.js agora executa ensureAttachmentLinkSchema() na inicializacao (checa schema_migrations versao 41 e aplica a migracao de forma idempotente com advisory lock) antes do app.
+- Rota de attachment-links e backfill do detalhe tratam falha ao salvar miniatura sem derrubar o link; fallback /screen do Canva continua preenchendo thumbnail_url.
+- Validacao: suite Docker 310 testes, 285 pass, 0 fail, 25 skipped; build/lint limpos.
