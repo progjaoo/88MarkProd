@@ -72,3 +72,8 @@ Inventário completo, decisões e fases em [PLANO_PARIDADE_MAPA_FUNIL_2026-11-30
 - Aprovacao de Post no portal/link publico exibe somente legenda; descricao interna nao trafega para Post.
 - Capa de link Canva: resolvedor server-side com metatags/allowlist Canva, anexo role=final + source_attachment_id, include no preview/aprovacao; 403 do Canva tratado com LINK_COVER_ENDPOINT opcional e fallback manual.
 - Evidencias BrowserOS local e producao (somente leitura); sem deploy.
+
+### Modal: selecao de texto nao fecha mais a edicao (16/12/2026)
+
+- Modal guarda origem do pointerdown; backdrop click so fecha se pointerdown e click ocorreram no backdrop.
+- BrowserOS local: arrastar selecao da descricao para fora mantem o modal aberto; clique real no backdrop fecha.

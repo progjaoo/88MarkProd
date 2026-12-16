@@ -942,3 +942,8 @@ Não verificado: instalação em iPhone e Android reais, recorte do iPhone, logi
 - Aprovacao do cliente para Post mostra apenas a legenda; descricao interna e removida das respostas publicas/portal para Post (Demanda preservada). Helper approvalClientDescription + sanitizacao em publicSnapshot e portal.js.
 - Arte pronta: link final do Canva tenta importar capa como anexo de imagem role=final ligado por source_attachment_id; entra no previewId e no snapshot de aprovacao. Fetch direto do Canva retorna 403/challenge; fallback via LINK_COVER_ENDPOINT ou aviso + capa manual.
 - Validacao: suite Docker 302 testes, 280 pass, 0 fail, 22 skipped; build e lint limpos; BrowserOS local confirmou post fechando em /app/aprovacoes, Agenda agencia + filtro fixo e revisao do portal sem descricao.
+
+## Correcao do fechamento de modal ao selecionar texto (16/12/2026)
+
+- Modal compartilhado agora registra o alvo do pointerdown e so fecha no clique se o gesto comecar e terminar no backdrop; arrastar selecao de texto para fora do dialogo nao fecha mais a edicao.
+- Validacao: UI 23/23, build e lint limpos; BrowserOS local confirmou que arrastar selecao mantem o modal aberto e clicar no backdrop ainda fecha.

@@ -291,3 +291,11 @@ sourceTest('agenda tem filtro de cliente fixo e escopo padrão agência', async 
   assert.match(agenda, /Filtrar por cliente/, 'Agenda sem filtro de cliente');
   assert.doesNotMatch(agenda, /filters&&<><input[^]*?Filtrar por cliente/, 'filtro de cliente ainda está dentro do toggle');
 });
+
+sourceTest('modal so fecha por clique iniciado no backdrop, nao ao soltar selecao', async () => {
+  const modal = await readFile(new URL('app/src/components/Modal.tsx', root), 'utf8');
+  assert.match(modal, /onPointerDown=/, 'Modal sem registro do inicio do clique');
+  assert.match(modal, /backdropDown/, 'Modal sem guarda de origem do clique');
+  assert.match(modal, /backdropDown\.current=e\.target===e\.currentTarget/, 'Modal nao compara origem do pointerdown com o backdrop');
+  assert.match(modal, /onBackdrop&&started/, 'Modal ainda fecha ao soltar selecao fora do dialogo');
+});
