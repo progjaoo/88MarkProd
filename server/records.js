@@ -167,8 +167,9 @@ export async function saveRecord(db, user, resource, input, id, expectedVersion)
   let powerEffects=[];
   if(resource==='tasks'&&data.boardId){const board=(await db.query('SELECT data FROM m_boards WHERE id=$1',[data.boardId])).rows[0];if(board?.data?.powerUps?.length){const before=old?{...old.data,status:old.status,ownerId:old.owner_id||'',clientId:old.client_id||''}:{};const rules=firedRules(board.data,before,{...data,id:recordId},!old);if(rules.length)powerEffects=applyPowerUps(rules,data,agendaDay(new Date().toISOString()));}}
   if(!old&&!data.ownerId&&['tasks','events','socialPosts'].includes(resource)){
-    const preferences=(await db.query('SELECT preferences FROM notification_preferences WHERE user_id=$1',[user.id])).rows[0]?.preferences||{};
-    if(preferences['create.self_assign']!==false)data.ownerId=user.id;
+    const configured=(await db.query("SELECT value FROM settings WHERE key='creationDefaults'")).rows[0]?.value?.ownerId||'@creator';
+    if(configured==='@creator')data.ownerId=user.id;
+    else if(configured!=='@none'&&(await db.query('SELECT 1 FROM users WHERE id=$1 AND active',[configured])).rowCount)data.ownerId=configured;
   }
   const {title,status='',clientId='',ownerId='', ...payload} = data;
   if(resource==='socialPosts'&&old&&(status!==old.status||(clientId||null)!==old.client_id)&&(await db.query("SELECT 1 FROM social_targets WHERE post_id=$1 AND status IN ('Agendado','Em processamento','Resultado incerto') LIMIT 1",[recordId])).rowCount)

@@ -316,3 +316,13 @@ sourceTest('links do Canva tem miniatura, Agenda preserva origem e uploads viram
   assert.match(upload, /prepareFormData/, 'directUpload sem preparo de FormData');
   assert.match(upload, /toBlob\(resolve,'image\/webp'/, 'upload nao converte para webp');
 });
+
+sourceTest('responsavel padrao das criacoes fica no painel administrativo', async () => {
+  const panels = await readFile(new URL('app/src/components/WorkspaceSettingsPanels.tsx', root), 'utf8');
+  assert.match(panels, /creationDefaults/, 'painel admin sem configuracao de responsavel padrao');
+  assert.match(panels, /Respons.vel padr.o nas cria..es/, 'painel admin sem rotulo de responsavel padrao');
+  const editor = await readFile(new URL('app/src/components/TaskEditor.tsx', root), 'utf8');
+  assert.match(editor, /creationDefaults/, 'TaskEditor nao aplica responsavel padrao do painel');
+  const prefs = await readFile(new URL('shared/notificationPreferences.js', root), 'utf8');
+  assert.doesNotMatch(prefs, /create\.self_assign/, 'opcao per-usuario antiga ainda aparece');
+});

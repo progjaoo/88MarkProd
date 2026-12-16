@@ -7,6 +7,7 @@ import {Link} from 'react-router-dom';
 import {MentionList,useMentionPeople,mentionQuery,filterPeople,mentionIdsFromHtml,type MentionUser} from './Mentions';
 import {Check,Play,Pause,Paperclip,Send,Trash2,ImagePlus,MessageSquare,CircleCheck,BadgeCheck,Link2,Plus,Info} from 'lucide-react';
 import {useData,byKey,editable,type Item} from '../lib/data';
+import {useAuth} from '../lib/session';
 import {api,apiUrl,json,dateLabel} from '../lib/api';
 import Modal from './Modal';
 import ConfirmAction from './ConfirmAction';
@@ -17,7 +18,7 @@ import type {ChecklistTransferRequest} from './TaskChecklistEditor';
 import '../production.css';
 const initialValue=(item:Record<string,any>)=>({kind:'Demanda',priority:'',status:'Aberta',...editable(byKey.tasks,item)});
 export default function TaskEditor({initial,onClose,onSaved}:{initial:Record<string,any>;onClose:()=>void;onSaved?:(item:Item)=>void}){
- const data=useData();const seed=initial.id?initial:{...initial,boardId:initial.boardId||data.records.boards[0]?.id||'',column:initial.column||data.records.boards.find(b=>b.id===(initial.boardId||data.records.boards[0]?.id))?.columns?.[0]||''};const [discard,setDiscard]=useState(false);const [saved,setSaved]=useState<Item|null>(initial.id?initial as Item:null),[value,setValue]=useState<Record<string,any>>(()=>initialValue(seed)),[baseline,setBaseline]=useState(()=>JSON.stringify(initialValue(seed))),[tab,setTab]=useState(initial._approval?'Aprovação':'Comentários'),[details,setDetails]=useState<any>(null),[comment,setComment]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[link,setLink]=useState(''),[deleting,setDeleting]=useState(false),[pendingFiles,setPendingFiles]=useState<File[]>([]);
+ const data=useData(),{user}=useAuth();const configuredOwner=data.creationDefaults?.ownerId||'@creator',defaultOwner=configuredOwner==='@creator'?user!.id:configuredOwner==='@none'?'':configuredOwner;const seed=initial.id?initial:{...initial,ownerId:initial.ownerId??defaultOwner,boardId:initial.boardId||data.records.boards[0]?.id||'',column:initial.column||data.records.boards.find(b=>b.id===(initial.boardId||data.records.boards[0]?.id))?.columns?.[0]||''};const [discard,setDiscard]=useState(false);const [saved,setSaved]=useState<Item|null>(initial.id?initial as Item:null),[value,setValue]=useState<Record<string,any>>(()=>initialValue(seed)),[baseline,setBaseline]=useState(()=>JSON.stringify(initialValue(seed))),[tab,setTab]=useState(initial._approval?'Aprovação':'Comentários'),[details,setDetails]=useState<any>(null),[comment,setComment]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[link,setLink]=useState(''),[deleting,setDeleting]=useState(false),[pendingFiles,setPendingFiles]=useState<File[]>([]);
  const [linkDraft,setLinkDraft]=useState<{role:'final'|'team';url:string}|null>(null),[pendingLinks,setPendingLinks]=useState<{role:'final'|'team';url:string;name?:string}[]>([]);
  const [dropRole,setDropRole]=useState(''),[uploading,setUploading]=useState('');const pendingRole=useRef('');
  const [moving,setMoving]=useState(false),[moveTarget,setMoveTarget]=useState({boardId:'',column:''});const [coverFile,setCoverFile]=useState<File|null>(null),[coverPreview,setCoverPreview]=useState('');const coverAsset=useRef('');

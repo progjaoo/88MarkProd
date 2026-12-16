@@ -102,7 +102,7 @@ export default function Agenda(){
   holidaySummary.current?.scrollIntoView({block:'center'});
  };
  const shift=(n:number)=>{let target;if(mode==='Mês'||mode==='Lista'){const d=new Date(date+'T12:00Z');d.setUTCMonth(d.getUTCMonth()+n,1);target=d.toISOString().slice(0,10);}else target=addDays(date,n*(mode==='Semana'?7:1));update({data:target});};
- const openDay=(day:string)=>update({data:day,vista:'Dia'});const create=()=>setEditing({startAt:date+'T09:00:00-03:00',endAt:date+'T09:30:00-03:00',scope:'Pessoal',ownerId:data.notificationPreferences?.['create.self_assign']===false?'':user!.id,recurrence:'Nenhuma',status:'Agendada'});
+ const openDay=(day:string)=>update({data:day,vista:'Dia'});const create=()=>{const configured=data.creationDefaults?.ownerId||'@creator';const ownerId=configured==='@creator'?user!.id:configured==='@none'?'':configured;setEditing({startAt:date+'T09:00:00-03:00',endAt:date+'T09:30:00-03:00',scope:'Pessoal',ownerId,recurrence:'Nenhuma',status:'Agendada'});};
  const openHolidayDay=(day:string)=>{
   if(day===date&&mode==='Dia'){
    dayHeading.current?.focus({preventScroll:true});
